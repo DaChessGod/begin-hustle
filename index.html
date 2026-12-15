@@ -133,8 +133,8 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 @media (max-width: 700px) { .ovitem { grid-template-columns: 1fr; } }
 .banner .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 #tourveil { position: fixed; inset: 0; z-index: 50; }
-#tourveil.dim { background: rgba(10, 12, 16, .55); }
-.tourhole { position: fixed; z-index: 51; border-radius: 10px; box-shadow: 0 0 0 3px var(--gold), 0 0 0 9999px rgba(10, 12, 16, .55); pointer-events: none; transition: all .2s; }
+#tourveil.dim { background: rgba(10, 12, 16, .62); }
+.tourhole { position: fixed; z-index: 51; border-radius: 10px; box-shadow: 0 0 0 3px var(--gold), 0 0 0 9999px rgba(10, 12, 16, .62); pointer-events: none; transition: all .2s; }
 #tourhole2 { box-shadow: 0 0 0 3px var(--gold); }
 #tourbox { position: fixed; z-index: 52; width: min(380px, calc(100vw - 28px)); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 #tourbox h3 { margin: 2px 0 6px; font-size: 18px; }
@@ -2474,14 +2474,14 @@ const tourSteps = () => {
   const showTab = t => () => { tab = t; renderPane(); };
   return [
     { title: 'Welcome to Typeset & Co.', text: `You've just opened a small typesetting firm. Clients send you messy documents, you rebuild them in LaTeX, and they pay you. Better LaTeX means better-paying clients. This tour takes about a minute, and you can skip it any time.` },
-    { el: '.jobhead', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done.' },
+    { el: '.jobhead', also: '#brief', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done.' },
     { el: '#target', title: 'The target', text: 'This is how the finished document has to look. Your version must match it exactly: same words, same maths, same formatting.' },
     { el: '#draft', title: 'What the client sent', text: 'Their draft, in plain text. You can\'t copy from it: you type the whole thing yourself in LaTeX. That typing is the practice.' },
     { el: '#src', title: 'Your LaTeX', text: 'Type your LaTeX here. The Tab key adds two spaces, which helps with lists and environments.' },
     { el: '#mine', title: 'Your preview', text: 'This updates as you type, so you can compare it with the target before you hand it in. It turns green when your version passes.' },
     { el: '#submit', title: 'Hand it in', text: 'Press this or Ctrl+Enter. If it matches, you get paid and can move to the next job. If not, it tells you what\'s different. Wrong tries cost nothing, apart from breaking your streak.' },
     { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Finish within the time shown for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more.' },
-    { el: '#hint', also: '#answer', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
+    { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
     { el: '#ovbtn', title: 'Skill overview', text: 'Every skill has an overview of all the commands its jobs use, each with what you type and how it prints. It\'s offered when you start a skill, and this button opens it again.' },
     { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your helpers earn per second, and your mastery stars. Money is how you buy new skills, helpers and upgrades.' },
     { el: '#pane', prep: showTab('skills'), title: 'Learning new skills', text: `There are ${N} skills, from special characters to full thesis chapters. To learn the next one you need money and practice: skill 2 costs ${firstCost} and needs ${firstNeed} passed jobs in skill 1. Later skills ask for more of both.` },
@@ -2510,15 +2510,13 @@ function tourEnd() {
 function tourPlace() {
   if (tourI < 0) return;
   const st = tourSteps()[tourI], box = $('tourbox');
-  const hole = (id, sel) => {
-    const h = $(id), el = sel && document.querySelector(sel);
-    if (!el || !el.offsetParent) { h.classList.add('hidden'); return null; }
-    const r = el.getBoundingClientRect(), p = 6;
-    Object.assign(h.style, { left: (r.left - p) + 'px', top: (r.top - p) + 'px', width: (r.width + 2 * p) + 'px', height: (r.height + 2 * p) + 'px' });
-    h.classList.remove('hidden');
-    return r;
-  };
-  const r = hole('tourhole', st.el); hole('tourhole2', st.el && st.also);
+  const rectOf = sel => { const el = sel && document.querySelector(sel); return el && el.offsetParent !== null ? el.getBoundingClientRect() : null; };
+  let r = rectOf(st.el); const r2 = rectOf(st.also);
+  if (r && r2) r = { left: Math.min(r.left, r2.left), top: Math.min(r.top, r2.top), right: Math.max(r.right, r2.right), bottom: Math.max(r.bottom, r2.bottom) };
+  if (r) { r.width = r.right - r.left; r.height = r.bottom - r.top; }
+  const h = $('tourhole'), p = 6;
+  if (r) { Object.assign(h.style, { left: (r.left - p) + 'px', top: (r.top - p) + 'px', width: (r.width + 2 * p) + 'px', height: (r.height + 2 * p) + 'px' }); h.classList.remove('hidden'); }
+  else h.classList.add('hidden');
   $('tourveil').classList.toggle('dim', !r);
   const bw = box.offsetWidth, bh = box.offsetHeight, vw = innerWidth, vh = innerHeight, m = 14;
   let x, y;
