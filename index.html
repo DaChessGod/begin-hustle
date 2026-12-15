@@ -106,6 +106,24 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .fb .msg.good { border-color: var(--green); background: light-dark(#e3f3e9, #1c3326); }
 .fb .tip { padding: 6px 12px; border-radius: 8px; margin: 6px 0; border-left: 4px solid var(--blue); background: light-dark(#e8eefb, #1f2740); font-size: 15px; }
 .fb code, .lesson code, .msg code { font: 13px var(--mono); }
+.dx-bad { background: #fcd9d5; color: #8a1c12; border-bottom: 2px solid #d93025; border-radius: 3px; padding: 0 2px; }
+.dx-need { background: #fff1c2; border-bottom: 2px solid #e0a100; border-radius: 3px; padding: 0 2px; }
+.dx-miss { color: #d93025; font: bold 12px var(--ui); vertical-align: super; padding: 0 1px; cursor: help; }
+.dx-diff { border-left: 3px solid #d93025; padding-left: 8px; margin-left: -11px; }
+.dx-tdiff { border-left: 3px solid #e0a100; padding-left: 8px; margin-left: -11px; }
+.dx-blk { outline: 2px solid #d93025; outline-offset: 3px; border-radius: 4px; position: relative; margin: 10px 0; }
+.dx-tblk { outline: 2px dashed #e0a100; outline-offset: 3px; border-radius: 4px; margin: 10px 0; }
+.dx-gap { border: 2px dashed #d93025; color: #8a1c12; border-radius: 6px; padding: 4px 10px; margin: 8px 0; font: 13px var(--ui); background: #fff5f4; }
+.dx-tag { display: inline-block; font: 600 11px var(--ui); color: #fff; background: #d93025; border-radius: 4px; padding: 1px 6px; margin-bottom: 4px; }
+li.dx-tli { background: #fff1c2; border-radius: 3px; }
+li.dx-xli { background: #fcd9d5; border-radius: 3px; }
+li.dx-gapli { color: #8a1c12; font: italic 13px var(--ui); border: 1px dashed #d93025; border-radius: 4px; padding: 0 6px; }
+td.dx-cell { background: #fcd9d5; box-shadow: inset 0 -2px 0 #d93025; }
+td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
+.dxkey { font-size: 13px; color: var(--muted); margin: 6px 0; line-height: 1.7; }
+.dxkey .dx-bad, .dxkey .dx-need { font-size: 12px; }
+.fb .where .ptr { display: block; width: 100%; text-align: left; margin-top: 5px; font: 13px var(--mono); background: light-dark(#fff, #161d2e); color: inherit; border: 1px solid light-dark(#c9d5ef, #34405c); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+.fb .where .ptr:hover { border-color: var(--blue); }
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
@@ -1072,7 +1090,7 @@ function blocksHTML(blocks, inFloat) {
     return '';
   }).join('');
 }
-function tableHTML(b) {
+function tableHTML(b, marks, mcls) {
   const ruleCls = rs => rs.map(r => 'r-' + r.split(':')[0]).join(' ');
   const ncol = b.spec.cols.length;
   const align = { l: 'left', c: 'center', r: 'right', p: 'left' };
@@ -1085,7 +1103,8 @@ function tableHTML(b) {
     r.cells.forEach(c => {
       const span = c.span || 1; const al = c.align || b.spec.cols[col] || 'l';
       const bl = col === 0 && bars.left ? ' bl' : '', br = bars[col + span - 1] ? ' br' : '';
-      h += `<td${span > 1 ? ' colspan="' + span + '"' : ''} class="${bl}${br}" style="text-align:${align[al]}">${runsHTML(c.runs)}</td>`;
+      const mk = marks && marks.has(ri + ',' + b.rows[ri].cells.indexOf(c)) ? ' ' + mcls : '';
+      h += `<td${span > 1 ? ' colspan="' + span + '"' : ''} class="${bl}${br}${mk}" style="text-align:${align[al]}">${runsHTML(c.runs)}</td>`;
       col += span;
     });
     while (col < ncol) { h += `<td class="${bars[col] ? 'br' : ''}"></td>`; col++; }
@@ -1366,7 +1385,167 @@ function targetPreview(job) {
   return toHTML(compileTarget([].concat(job.target)[0], { bib: job.bib || [] }));
 }
 
-const API = { compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
+// ---------- showing what's different ----------
+// Marks the player's preview (red) and the target (yellow) where they differ, word by word where it can.
+function lcsPairs(a, b, eq) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = eq(a[i], b[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const pairs = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (eq(a[i], b[j])) { pairs.push([i, j]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+  return pairs;
+}
+function toks(runs) {
+  const out = []; let sp = false;
+  for (const g of canonRuns(runs)) { if (g.k === 's') { sp = true; continue; } out.push({ g, sp }); sp = false; }
+  return out;
+}
+const tokKey = x => x.g.k === 'm' ? 'm' + x.g.m : x.g.k === 't' ? 't' + x.g.st + '|' + x.g.s : x.g.k;
+const tokHTML = x => x.g.k === 'm' ? mathHTML(x.g.tex, false) : x.g.k === 'br' ? '<br>' : runsHTML([{ k: 'txt', s: x.g.s, st: x.g.st }]);
+const MISS = '<span class="dx-miss" title="Something is missing here">▲</span>';
+function markRuns(tr, pr) {
+  const T = toks(tr), P = toks(pr);
+  const pairs = lcsPairs(T, P, (a, b) => tokKey(a) === tokKey(b));
+  const tOk = new Set(pairs.map(p => p[0])), pOk = new Set(pairs.map(p => p[1]));
+  const join = (arr, ok, cls) => arr.map((x, i) => (i && x.sp ? ' ' : '') + (ok.has(i) ? tokHTML(x) : `<span class="${cls}">${tokHTML(x)}</span>`));
+  const th = join(T, tOk, 'dx-need').join('');
+  const ph = join(P, pOk, 'dx-bad');
+  // a ▲ where the target has words that yours skips with nothing in their place
+  const ends = [[-1, -1], ...pairs, [T.length, P.length]];
+  const before = new Set();
+  for (let k = 1; k < ends.length; k++) {
+    const [t0, p0] = ends[k - 1], [t1, p1] = ends[k];
+    if (t1 - t0 > 1 && p1 - p0 === 1) before.add(p1);
+  }
+  let out = '';
+  for (let i = 0; i < ph.length; i++) out += (before.has(i) ? (i && P[i].sp ? ' ' : '') + MISS : '') + ph[i];
+  if (before.has(P.length)) out += ' ' + MISS;
+  return [th, out];
+}
+const sigOf = b => b.t + (b.lvl || '') + (b.star ? '*' : '') + (b.ord ? 'o' : '') + (b.t === 'float' ? b.kind : '');
+const ckey = b => key(canon([b]));
+const keep = bs => bs.filter(b => !(b.t === 'p' && !canonRuns(b.runs).length));
+const wrapT = (h, cls) => `<div class="${cls}">${h}</div>`;
+function markPair(t, p) {
+  if (t.t === 'h' || t.t === 'p' || t.t === 'caption') {
+    const [th, ph] = markRuns(t.runs, p.runs);
+    const inner = (b, h) => b.t === 'h' ? `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${h}</h${b.lvl + 2}>`
+      : b.t === 'p' ? `<p>${h}</p>` : `<figcaption><b>${b.kind === 'figure' ? 'Figure' : 'Table'} ${b.num}:</b> ${h}</figcaption>`;
+    return [wrapT(inner(t, th), 'dx-tdiff'), wrapT(inner(p, ph), 'dx-diff')];
+  }
+  if (t.t === 'list') {
+    const tag = t.ord ? 'ol' : 'ul'; let th = '', ph = '';
+    const ik = it => (it.label == null ? '' : it.label) + '|' + key(canon(it.blocks));
+    const li = (it, cls, inner) => `<li${cls ? ' class="' + cls + '"' : ''}>${inner == null ? blocksHTML(it.blocks) : inner}</li>`;
+    const pairs = lcsPairs(t.items, p.items, (x, y) => ik(x) === ik(y));
+    const ends = [[-1, -1], ...pairs, [t.items.length, p.items.length]];
+    for (let k = 1; k < ends.length; k++) {
+      const [t0, p0] = ends[k - 1], [t1, p1] = ends[k];
+      const tg = t.items.slice(t0 + 1, t1), pg = p.items.slice(p0 + 1, p1);
+      for (let q = 0; q < Math.max(tg.length, pg.length); q++) {
+        const ti = tg[q], pi = pg[q];
+        if (ti && pi) { const [a, b] = markBlocks(ti.blocks, pi.blocks); th += li(ti, '', a); ph += li(pi, '', b); }
+        else if (ti) { th += li(ti, 'dx-tli'); ph += `<li class="dx-gapli">missing item</li>`; }
+        else ph += li(pi, 'dx-xli');
+      }
+      if (k < ends.length - 1) { th += li(t.items[t1]); ph += li(p.items[p1]); }
+    }
+    return [`<${tag}>${th}</${tag}>`, `<${tag}>${ph}</${tag}>`];
+  }
+  if (t.t === 'float' || t.t === 'center' || t.t === 'quote') {
+    const [a, b] = markBlocks(t.items || t.blocks, p.items || p.blocks);
+    if (t.t === 'float') return [`<figure class="float ${t.centered ? 'center' : ''}">${a}</figure>`, `<figure class="float ${p.centered ? 'center' : ''}${t.centered !== p.centered ? ' dx-blk' : ''}">${b}</figure>`];
+    if (t.t === 'center') return [`<div class="center">${a}</div>`, `<div class="center">${b}</div>`];
+    return [`<blockquote>${a}</blockquote>`, `<blockquote>${b}</blockquote>`];
+  }
+  if (t.t === 'tabular' && t.rows.length === p.rows.length && t.spec.cols.length === p.spec.cols.length && t.spec.str === p.spec.str) {
+    const bad = new Set();
+    t.rows.forEach((r, ri) => r.cells.forEach((c, ci) => { const pc = p.rows[ri].cells[ci]; if (!pc || key(canonRuns(c.runs)) !== key(canonRuns(pc.runs)) || (c.span || 1) !== (pc.span || 1)) bad.add(ri + ',' + ci); }));
+    const rulesBad = t.rows.some((r, ri) => key(r.rules) !== key(p.rows[ri].rules)) || key(t.after) !== key(p.after);
+    const pt = tableHTML(p, bad, 'dx-cell'), tt = tableHTML(t, bad, 'dx-tcell');
+    return rulesBad ? [wrapT(tt, 'dx-tblk'), wrapT(pt, 'dx-blk')] : [tt, pt];
+  }
+  return [wrapT(blocksHTML([t]), 'dx-tblk'), wrapT(blocksHTML([p]), 'dx-blk')];
+}
+function markBlocks(TB, PB) {
+  TB = keep(TB); PB = keep(PB);
+  const pairs = lcsPairs(TB, PB, (a, b) => sigOf(a) === sigOf(b));
+  const ends = [[-1, -1], ...pairs, [TB.length, PB.length]];
+  let th = '', ph = '';
+  for (let k = 1; k < ends.length; k++) {
+    const [t0, p0] = ends[k - 1], [t1, p1] = ends[k];
+    const tg = TB.slice(t0 + 1, t1), pg = PB.slice(p0 + 1, p1);
+    for (let q = 0; q < Math.max(tg.length, pg.length); q++) {
+      const t = tg[q], p = pg[q];
+      if (t && p) { th += wrapT(blocksHTML([t]), 'dx-tblk'); ph += `<div class="dx-blk"><span class="dx-tag">should be a ${describe(t)}</span>${blocksHTML([p])}</div>`; }
+      else if (t) { th += wrapT(blocksHTML([t]), 'dx-tblk'); ph += `<div class="dx-gap">Missing here: a ${describe(t)}</div>`; }
+      else { ph += `<div class="dx-blk"><span class="dx-tag">extra</span>${blocksHTML([p])}</div>`; }
+    }
+    if (k < ends.length - 1) {
+      const t = TB[t1], p = PB[p1];
+      if (ckey(t) === ckey(p)) { th += blocksHTML([t]); ph += blocksHTML([p]); }
+      else { const [a, b] = markPair(t, p); th += a; ph += b; }
+    }
+  }
+  return [th, ph];
+}
+function markDiff(src, job) {
+  if (!job || job.mode === 'bib') return null;
+  const opts = { bib: job.bib || [] };
+  const T = compileTarget([].concat(job.target)[0], opts), P = compile(src, opts);
+  if (!P.ok) return null;
+  const [target, mine] = markBlocks(T.blocks, P.blocks);
+  return { target: target || '<p class="empty">Nothing to show.</p>', mine: mine || '<p class="empty">Nothing to show yet.</p>' };
+}
+
+// Plain-English pointers to likely causes in the source, with line numbers. They never print the answer.
+function pointers(src, job) {
+  const out = [], s = String(src), lines = s.split('\n');
+  const lineAt = i => s.slice(0, i).split('\n').length;
+  const code = s.replace(/(^|[^\\])%[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length)); // blank out comments, keep positions
+  // braces
+  const st = [];
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i];
+    if (c === '\\') { i++; continue; }
+    if (c === '{') st.push(i);
+    else if (c === '}') { if (st.length) st.pop(); else { out.push(`Line ${lineAt(i)}: this } has no { to match it.`); break; } }
+  }
+  if (st.length) out.push(`Line ${lineAt(st[st.length - 1])}: a { here is never closed. Every { needs a }.`);
+  // environments
+  const envs = [], re = /\\(begin|end)\s*\{([^}]*)\}/g; let m;
+  while ((m = re.exec(code))) {
+    if (m[1] === 'begin') envs.push([m[2], m.index]);
+    else { const top = envs.pop(); if (!top) { out.push(`Line ${lineAt(m.index)}: \\end{${m[2]}} has no \\begin{${m[2]}} before it.`); break; } if (top[0] !== m[2]) { out.push(`Line ${lineAt(m.index)}: \\end{${m[2]}} closes \\begin{${top[0]}} from line ${lineAt(top[1])}. The names have to match, and inner ones close first.`); break; } }
+  }
+  if (envs.length && out.length < 3) { const [nm, at] = envs[envs.length - 1]; out.push(`Line ${lineAt(at)}: \\begin{${nm}} is never closed. Add \\end{${nm}}.`); }
+  // dollar signs
+  const dl = []; for (let i = 0; i < code.length; i++) { if (code[i] === '\\') { i++; continue; } if (code[i] === '$') dl.push(i); }
+  if (dl.length % 2) out.push(`Line ${lineAt(dl[dl.length - 1])}: this $ opens maths that never closes. Maths needs a $ at each end.`);
+  // command names typed without their backslash, only for commands this job uses
+  const tgt = [].concat(job && job.target || '')[0] + '\n' + (job && job.answer || '');
+  const words = new Set(tgt.replace(/\\[A-Za-z]+/g, ' ').match(/[A-Za-z]+/g) || []);
+  const cmds = new Set((tgt.match(/\\([A-Za-z]{2,})/g) || []).map(x => x.slice(1)).filter(c => !words.has(c)));
+  for (let ln = 0; ln < lines.length && out.length < 4; ln++) {
+    const L = lines[ln].replace(/(^|[^\\])%.*/, '$1');
+    for (const c of cmds) {
+      const mm = new RegExp(`(^|[^\\\\A-Za-z])${c}(?![A-Za-z])`).exec(L);
+      if (mm) { out.push(`Line ${ln + 1}: “${c}” is missing its backslash, so it prints as plain letters. Write \\${c}.`); break; }
+    }
+  }
+  // special characters the target escapes but yours doesn't (only where & can't be a column break)
+  const aligns = /\\begin\{(tabular|align|aligned|pmatrix|bmatrix|vmatrix|matrix|cases|array)/.test(tgt);
+  for (const [ch, fix] of [['&', '\\&'], ['#', '\\#'], ['_', '\\_']]) {
+    if (!tgt.includes('\\' + ch) || (ch === '&' && aligns)) continue;
+    for (let ln = 0; ln < lines.length; ln++) {
+      const L = lines[ln].replace(/(^|[^\\])%.*/, '$1').replace(/\$[^$]*\$/g, '');
+      if (new RegExp('(^|[^\\\\])\\' + ch).test(L)) { out.push(`Line ${ln + 1}: a ${ch} that should print needs a backslash in front: ${fix}.`); break; }
+    }
+  }
+  return [...new Set(out)].slice(0, 3);
+}
+
+const API = { markDiff, pointers, compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexEngine = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1382,13 +1561,26 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const sample = (a, n) => shuffle(a).slice(0, n);
 const dec = (x, d) => x.toFixed(d);
 
-const CLIENTS = ['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure'];
-const NAMES = ['thandi', 'pieter', 'devon', 'lerato', 'sipho', 'anika', 'kabelo', 'mia'];
-const FILES = ['claims', 'lapses', 'mortality', 'reserves', 'premiums', 'exposure', 'valuation', 'pricing'];
+// Don't serve the same kind of job again too soon: remember the last few picks from each list.
+const RECENT = {};
+function fresh(key, n) {
+  const keep = Math.min(Math.floor(n / 2), 6), rec = RECENT[key] || (RECENT[key] = []);
+  let i = int(0, n - 1);
+  for (let k = 0; k < 60 && rec.includes(i); k++) i = int(0, n - 1);
+  rec.push(i); while (rec.length > keep) rec.shift();
+  return i;
+}
+const pickT = (key, a) => a[fresh(key, a.length)];
+const cap = w => w[0].toUpperCase() + w.slice(1);
+
+const CLIENTS = ['Umoya Life', 'Sable Re', 'Kloof Assurance', 'Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure'];
+const NAMES = ['thandi', 'pieter', 'devon', 'lerato', 'sipho', 'anika', 'kabelo', 'mia', 'naledi', 'johan', 'ayesha', 'tumi'];
+const FILES = ['claims', 'lapses', 'mortality', 'reserves', 'premiums', 'exposure', 'valuation', 'pricing', 'expenses', 'deaths', 'bonus', 'quotes'];
 const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 const req = (pat, msg, min) => ({ pat, msg, min: min || 1 });
 
 // ---------- Tier 1: special characters ----------
+const COLS = ['claim_amt', 'sum_assured', 'policy_id', 'date_of_birth', 'lapse_flag', 'issue_age', 'paid_to_date', 'exposure_yrs'];
 function genEscapes() {
   const frag = {
     pct: () => { const n = int(2, 45); return [`${n}%`, `${n}\\%`]; },
@@ -1396,8 +1588,9 @@ function genEscapes() {
     amp: () => ['&', '\\&'],
     usd: () => { const n = int(2, 90); return [`$${n}`, `\\$${n}`]; },
     file: () => { const f = pick(FILES), y = pick(YEARS); return [`${f}_${y}.csv`, `\\texttt{${f}\\_${y}.csv}`]; },
+    col: () => { const c = pick(COLS); return [c, `\\texttt{${c.replace(/_/g, '\\_')}}`]; },
     hash: () => { const n = int(1000, 99999); return [`#${n}`, `\\#${n}`]; },
-    braces: () => { const s = pick(['active, lapsed, dead', 'healthy, sick, dead', 'open, settled', 'low, medium, high']); return [`{${s}}`, `\\{${s}\\}`]; }
+    braces: () => { const s = pick(['active, lapsed, dead', 'healthy, sick, dead', 'open, settled', 'low, medium, high', 'single, married, widowed']); return [`{${s}}`, `\\{${s}\\}`]; }
   };
   const T = [
     ['{c} raised premiums by ', 'pct', ' in {y}.'],
@@ -1410,17 +1603,32 @@ function genEscapes() {
     ['Expenses ', 'amp', ' commission rose ', 'pct', ', see ', 'file', '.'],
     ['Ticket ', 'hash', ' says ', 'usd', ' was refunded ', 'amp', ' closed.'],
     ['Interest of ', 'pct2', ' applies to policy ', 'hash', '.'],
-    ['Upload ', 'file', ' by the end of month ', 'n', '.']
+    ['Upload ', 'file', ' by the end of month ', 'n', '.'],
+    ['Hi {N}, the quote is ', 'usd', ' a month ', 'amp', ' it includes VAT.'],
+    ['Lecture notes: the class test counts ', 'pct', ' of the final mark.'],
+    ['Tutorial ', 'hash', ' is due on Monday, so upload ', 'file', ' tonight.'],
+    ['CV: Python ', 'amp', ' SQL, cut month-end run time by ', 'pct', '.'],
+    ['The column ', 'col', ' is blank for ', 'pct', ' of the records.'],
+    ['Join ', 'col', ' onto ', 'file', ' using the policy number.'],
+    ['{c} paid ', 'usd', ' on claim ', 'hash', ', about ', 'pct', ' of the sum assured.'],
+    ['Email from {N}: please rename ', 'file', ' and send it again.'],
+    ['Minutes: {N} ', 'amp', ' {N2} agreed a discount rate of ', 'pct2', '.'],
+    ['Every member is in one of ', 'braces', ' at the start of the year.'],
+    ['Order ', 'hash', ': two textbooks at ', 'usd', ' each.'],
+    ['Sort ', 'file', ' by ', 'col', ' before you send it to {N}.'],
+    ['The bonus rate is ', 'pct2', ' for {y} ', 'amp', ' ', 'pct2', ' after that.'],
+    ['{N} says the fee went from ', 'usd', ' to ', 'usd', ' in {y}.'],
+    ['Group the policies by ', 'col', ' ', 'amp', ' count the claims.']
   ];
-  const t = pick(T); let plain = '', tex = '';
-  const c = pick(CLIENTS), y = pick(YEARS);
+  const t = pickT('esc', T); let plain = '', tex = '';
+  const c = pick(CLIENTS), y = pick(YEARS), [N, N2] = sample(NAMES, 2).map(cap);
   for (const part of t) {
     if (frag[part]) { const [p, x] = frag[part](); plain += p; tex += x; }
     else if (part === 'n') { const n = int(2, 60); plain += n; tex += n; }
-    else { const s = part.replace('{c}', c).replace('{y}', y); plain += s; tex += s; }
+    else { const s = part.replace('{c}', c).replace('{y}', y).replace('{N}', N).replace('{N2}', N2); plain += s; tex += s; }
   }
   const used = t.filter(p => frag[p]);
-  const hints = { pct: '\\%', pct2: '\\%', amp: '\\&', usd: '\\$', file: 'file names in typewriter font, \\texttt{claims\\_2021.csv} (or \\verb|claims_2021.csv|)', hash: '\\#', braces: '\\{ and \\}' };
+  const hints = { pct: '\\%', pct2: '\\%', amp: '\\&', usd: '\\$', file: 'file names in typewriter font, \\texttt{claims\\_2021.csv} (or \\verb|claims_2021.csv|)', col: 'column names in typewriter font too, \\texttt{claim\\_amt}', hash: '\\#', braces: '\\{ and \\}' };
   return {
     brief: 'The client pasted this straight into LaTeX. Fix it so it prints exactly like the target.',
     start: plain, target: tex,
@@ -1439,7 +1647,55 @@ const SENT = {
   Conclusion: ['We recommend keeping the current basis for now.', 'The lapse basis should be strengthened for early durations.', 'The study should be repeated next year with more data.']
 };
 const SUBS = { Data: ['Sources', 'Cleaning'], Method: ['Expected claims', 'Credibility'], Results: ['Mortality', 'Lapses'], Assumptions: ['Economic', 'Demographic'] };
+const NOTES = {
+  Definitions: ['A survival model describes the time until an event such as death.', 'The future lifetime of a life aged x is a random variable.', 'The force of mortality is the rate of death at an instant.', 'A select table depends on the time since underwriting.'],
+  Examples: ['Consider a life aged forty who buys a ten year term policy.', 'Suppose claims arrive at a rate of three per month.', 'Take a portfolio of one thousand identical policies.', 'A pension fund pays a level annuity to each retired member.'],
+  Properties: ['Survival probabilities multiply over consecutive periods.', 'The chances of dying and surviving in a year add to one.', 'A higher interest rate lowers every present value.'],
+  Exercises: ['Show that the annuity factor falls as interest rises.', 'Find the expected number of deaths in the first year.', 'Explain why select mortality is lighter than ultimate mortality.'],
+  Summary: ['The key idea is to discount each payment for both timing and chance.', 'Next week we move on to multiple decrement models.']
+};
+const CVS = {
+  Education: ['BSc in Actuarial Science, completed with distinction.', 'Passed all first and second year modules on the first attempt.', 'Matric with distinctions in maths and science.'],
+  Experience: ['Vacation work in the valuation team of a life insurer.', 'Tutor for first year statistics for two years.', 'Built a lapse dashboard for a pricing team.'],
+  Skills: ['Python, R and SQL for data work.', 'LaTeX for reports and long documents.', 'Comfortable presenting results to people without a maths background.'],
+  Interests: ['Chess at club level.', 'Hiking and trail running.', 'Reading about the history of science.']
+};
+const MINUTES = {
+  'Matters arising': ['The data request from last month is still open.', 'Finance confirmed the expense figures.'],
+  'Pricing review': ['The team agreed to update the mortality basis.', 'New rates will apply from the first of next month.', 'Two products need a second look.'],
+  'Reserving': ['The reserve moved less than expected this quarter.', 'The actuary will explain the change to the board.'],
+  'Any other business': ['The next meeting moves to Thursday.', 'Please send apologies by email.']
+};
+const blocks = (pool, keys, k0) => keys.map(t => [t, sample(pool[t], Math.min(pool[t].length, int(k0, k0 + 1)))]);
 function genSections() {
+  const kind = pickT('sec', ['report', 'notes', 'cv', 'minutes']);
+  if (kind === 'report') return genReport();
+  let start = '', target = '', brief, hint = 'Numbered headings: \\section{Title}. No number: \\section*{Title}. A blank line starts a new paragraph.';
+  if (kind === 'notes') {
+    const order = Object.keys(NOTES), keys = sample(order, int(2, 3)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const sub = Math.random() < 0.5;
+    blocks(NOTES, keys, 1).forEach(([t, s], k) => {
+      if (sub && k === 0 && s.length >= 2) {
+        start += `${t}\n${s[0]}\nIn practice\n${s.slice(1).join(' ')}\n`;
+        target += `\\section{${t}}\n${s[0]}\n\n\\subsection{In practice}\n${s.slice(1).join(' ')}\n\n`;
+      } else { start += `${t}\n${s.join(' ')}\n`; target += `\\section{${t}}\n${s.join(' ')}\n\n`; }
+    });
+    brief = 'A lecturer typed these notes with plain headings. Make them proper numbered LaTeX headings like the target.';
+    hint += ' \\subsection{Title} is one level down.';
+  } else if (kind === 'cv') {
+    const order = Object.keys(CVS), keys = sample(order, 3).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    blocks(CVS, keys, 1).forEach(([t, s]) => { start += `${t}\n${s.join(' ')}\n`; target += `\\section*{${t}}\n${s.join(' ')}\n\n`; });
+    brief = 'A graduate wants their CV in LaTeX. A CV doesn\'t number its headings, so use unnumbered ones like the target.';
+  } else {
+    const order = Object.keys(MINUTES), keys = sample(order, int(2, 3)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const who = sample(NAMES, 3).map(cap); const att = `${who[0]}, ${who[1]} and ${who[2]}.`;
+    start += `Attendees\n${att}\n`; target += `\\section*{Attendees}\n${att}\n\n`;
+    blocks(MINUTES, keys, 1).forEach(([t, s]) => { start += `${t}\n${s.join(' ')}\n`; target += `\\section{${t}}\n${s.join(' ')}\n\n`; });
+    brief = 'Meeting minutes: the attendees heading has no number, but each agenda item gets a numbered heading.';
+  }
+  return { brief, start: start.trim(), target: target.trim(), hint };
+}
+function genReport() {
   const pool = ['Introduction', 'Data', 'Method', 'Assumptions', 'Results', 'Limitations', 'Conclusion'];
   const n = int(2, 3);
   const titles = sample(pool, n).sort((a, b) => pool.indexOf(a) - pool.indexOf(b));
@@ -1478,7 +1734,21 @@ const EMPH = [
   'The model assumes independence between lives',
   'Read the appendix carefully before signing off',
   'Lapse rates vary strongly by policy duration',
-  'The regulator expects a written explanation'
+  'The regulator expects a written explanation',
+  'Submit the assignment before midnight on Friday',
+  'The exam covers chapters one to six only',
+  'Please do not forward this email outside the team',
+  'Your policy will lapse if the premium stays unpaid',
+  'The new basis applies to all policies issued this year',
+  'Only approved calculators may be used in the exam',
+  'The draft stays confidential until the board approves it',
+  'Interest is credited at the end of each quarter',
+  'Late submissions lose ten marks for every day',
+  'This chapter assumes a constant force of mortality',
+  'The candidate led a team of four graduates',
+  'Check every formula against the spreadsheet',
+  'The reviewer found two errors in the reserve model',
+  'Bring your student card to every test'
 ];
 function genEmphasis() {
   const kind = pick(['style', 'style', 'typo', 'mix']);
@@ -1486,7 +1756,7 @@ function genEmphasis() {
   const names = { b: 'bold', i: 'italic', t: 'typewriter', u: 'underline' };
   let start = '', target = '', hint = '';
   if (kind !== 'typo') {
-    const words = pick(EMPH).split(' ');
+    const words = pickT('emphS', EMPH).split(' ');
     const n = int(1, 3); const idx = sample(words.map((w, i) => i).filter(i => words[i].length > 3), n);
     const styles = idx.map(() => pick(['b', 'b', 'i', 'i', 'i', 'u']));
     const tw = words.map((w, i) => idx.includes(i) ? wrap[styles[idx.indexOf(i)]](w) : w);
@@ -1494,17 +1764,26 @@ function genEmphasis() {
     hint = 'Commands you need: ' + [...new Set(styles)].map(s => `${names[s]} = ${wrap[s]('word')}`).join(', ') + '.';
   }
   if (kind !== 'style') {
-    const a = int(18, 30), b = int(55, 70), p1 = int(2, 40), p2 = p1 + int(3, 20);
-    const T = pick([
+    const a = int(18, 30), b = int(55, 70), p1 = int(2, 40), p2 = p1 + int(3, 20), h = int(8, 14), c1 = int(1, 6), y1 = int(2010, 2018), y2 = y1 + int(3, 7);
+    const T = pickT('emphT', [
       [`Cover applies from age ${a}-${b}.`, `Cover applies from age ${a}--${b}.`],
       [`See pages ${p1}-${p2} of the report.`, `See pages ${p1}--${p2} of the report.`],
       [`The result - surprisingly - was a profit.`, `The result --- surprisingly --- was a profit.`],
       [`The so-called "best estimate" basis was used.`, `The so-called \`\`best estimate'' basis was used.`],
       [`The client wants a "simple" answer - by Friday.`, `The client wants a \`\`simple'' answer --- by Friday.`],
-      [`Terms ${a}-${b} years are "standard".`, `Terms ${a}--${b} years are \`\`standard''.`]
+      [`Terms ${a}-${b} years are "standard".`, `Terms ${a}--${b} years are \`\`standard''.`],
+      [`The test runs from ${h}:00-${h + 2}:00 on Friday.`, `The test runs from ${h}:00--${h + 2}:00 on Friday.`],
+      [`The data covers ${y1}-${y2}.`, `The data covers ${y1}--${y2}.`],
+      [`Chapters ${c1}-${c1 + 2} are examinable.`, `Chapters ${c1}--${c1 + 2} are examinable.`],
+      [`The answer - as always - depends on the data.`, `The answer --- as always --- depends on the data.`],
+      [`My supervisor called it "good enough" - high praise.`, `My supervisor called it \`\`good enough'' --- high praise.`],
+      [`We call this the "ultimate" table.`, `We call this the \`\`ultimate'' table.`],
+      [`The so-called 'risk-free' rate is not free of risk.`, `The so-called \`risk-free' rate is not free of risk.`],
+      [`Read sections ${c1}-${c1 + 1} first - they are short.`, `Read sections ${c1}--${c1 + 1} first --- they are short.`],
+      [`Office hours: Monday-Friday, ${h}:00-${h + 1}:00.`, `Office hours: Monday--Friday, ${h}:00--${h + 1}:00.`]
     ]);
     start += (start ? ' ' : '') + T[0]; target += (target ? ' ' : '') + T[1];
-    hint += (hint ? ' ' : '') + "Ranges use an en dash: 20--65. A break in a sentence uses an em dash: ---. Quotes open with `` and close with ''.";
+    hint += (hint ? ' ' : '') + "Ranges use an en dash: 20--65. A break in a sentence uses an em dash: ---. Quotes open with `` and close with '' (single quotes: ` and ').";
   }
   return { brief: 'Make the text look exactly like the target: same bold, italics, dashes and quotes.', start, target, hint };
 }
@@ -1512,30 +1791,51 @@ function genEmphasis() {
 // ---------- Tier 4: lists ----------
 const BULLETS = ['Check the data reconciles to the ledger', 'Confirm the valuation date', 'Agree the interest rate with finance', 'Review last year\'s open queries', 'Update the expense loadings', 'Rerun the model with the new basis', 'Send the draft to the peer reviewer', 'Archive the final spreadsheets', 'Compare results with the previous year', 'Write up the main changes'];
 const NESTS = { 'Mortality': ['Base table', 'Improvements'], 'Lapses': ['Early durations', 'Late durations'], 'Expenses': ['Initial', 'Renewal'], 'Economic': ['Interest', 'Inflation'] };
+const LISTS = [
+  { lead: 'Before sign-off, please:', items: BULLETS, ol: false },
+  { lead: 'Steps for the year-end valuation:', items: BULLETS, ol: true },
+  { lead: 'Study plan for the week:', items: ['Redo the tutorial on annuities', 'Summarise chapter four', 'Attempt two past papers', 'Check the memo for the class test', 'Make flash cards for the formulas', 'Book a slot with the tutor'] },
+  { lead: 'Action items from the meeting:', items: ['Pieter to send the updated data', 'Thandi to rerun the lapse study', 'Lerato to draft the board paper', 'Sipho to check the expense split', 'Everyone to read the regulator\'s letter'], ol: false },
+  { lead: 'By the end of this lecture you should be able to:', items: ['Define the force of mortality', 'Calculate survival probabilities from a life table', 'Explain select and ultimate mortality', 'Value a simple term assurance', 'Use the recursion between annuities'] },
+  { lead: 'Skills:', items: ['Python and R for data analysis', 'SQL for querying large tables', 'LaTeX for technical reports', 'Spreadsheet modelling', 'Clear written communication'], ol: false },
+  { lead: 'Reasons the claim was declined:', items: ['The waiting period had not ended', 'The condition existed before cover started', 'The premium was three months in arrears', 'The claim form was not signed'] },
+  { lead: 'To install the model:', items: ['Download the latest release', 'Unzip it into your projects folder', 'Open the settings file', 'Point it at the new data', 'Run the test case'], ol: true },
+  { lead: 'Proposed asset mix:', items: ['Equities at 55%', 'Bonds at 25%', 'Cash at 10%', 'Property at 10%'], ol: false, keep: true },
+  { lead: 'Fees for the course:', items: ['Registration & admin, payable once', 'Tuition, 20% due upfront', 'Exam entry per paper', 'Late fee of 5% after the due date'] }
+];
+const NESTS2 = { 'Survival models': ['Life tables', 'Select mortality'], 'Annuities': ['Level', 'Increasing'], 'Assurances': ['Term', 'Endowment'], 'Reserves': ['Prospective', 'Retrospective'] };
+const escItem = s => s.replace(/&/g, '\\&').replace(/%/g, '\\%');
 function genLists() {
-  const kind = pick(['ul', 'ol', 'ul', 'ol', 'nest']);
-  let start, target, lead;
-  if (kind === 'nest') {
-    const keys = sample(Object.keys(NESTS), int(2, 3));
-    lead = 'The basis covers:';
-    start = lead + '\n' + keys.map(k => `- ${k}\n    - ${NESTS[k].join('\n    - ')}`).join('\n');
-    target = lead + '\n\\begin{itemize}\n' + keys.map(k => `  \\item ${k}\n  \\begin{itemize}\n${NESTS[k].map(s => `    \\item ${s}`).join('\n')}\n  \\end{itemize}`).join('\n') + '\n\\end{itemize}';
+  const kinds = LISTS.map((_, i) => i).concat(['nest', 'nest2']);
+  const kind = pickT('list', kinds);
+  let start, target, lead, extra = '';
+  if (kind === 'nest' || kind === 'nest2') {
+    const pool = kind === 'nest' ? NESTS : NESTS2, outer = kind === 'nest' ? 'itemize' : 'enumerate';
+    const order = Object.keys(pool), keys = kind === 'nest' ? sample(order, int(2, 3)) : sample(order, int(2, 3)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    lead = kind === 'nest' ? 'The basis covers:' : 'Exam topics, in order:';
+    start = lead + '\n' + keys.map((k, i) => `${outer === 'enumerate' ? (i + 1) + '.' : '-'} ${k}\n    - ${pool[k].join('\n    - ')}`).join('\n');
+    target = lead + `\n\\begin{${outer}}\n` + keys.map(k => `  \\item ${k}\n  \\begin{itemize}\n${pool[k].map(s => `    \\item ${s}`).join('\n')}\n  \\end{itemize}`).join('\n') + `\n\\end{${outer}}`;
+    if (outer === 'enumerate') extra = ' The outer list here is numbered and the inner one has bullets.';
   } else {
-    const items = sample(BULLETS, int(3, 5));
+    const L = LISTS[kind];
+    const ol = L.ol === undefined ? Math.random() < 0.5 : L.ol;
+    const items = L.keep ? L.items.slice() : sample(L.items, Math.min(L.items.length, int(3, 5)));
     const emph = Math.random() < 0.3 ? int(0, items.length - 1) : -1;
-    lead = kind === 'ol' ? 'Steps for the year-end valuation:' : 'Before sign-off, please:';
-    start = lead + '\n' + items.map((x, i) => (kind === 'ol' ? `${i + 1}. ` : '- ') + x).join('\n');
-    const env = kind === 'ol' ? 'enumerate' : 'itemize';
+    lead = L.lead;
+    start = lead + '\n' + items.map((x, i) => (ol ? `${i + 1}. ` : '- ') + x).join('\n');
+    const env = ol ? 'enumerate' : 'itemize';
     target = lead + `\n\\begin{${env}}\n` + items.map((x, i) => {
+      x = escItem(x);
       if (i === emph) { const w = x.split(' '); w[0] = `\\textbf{${w[0]}}`; return '  \\item ' + w.join(' '); }
       return '  \\item ' + x;
     }).join('\n') + `\n\\end{${env}}`;
     if (emph >= 0) start = start.replace(items[emph], items[emph] + ' (first word bold)');
+    if (items.some(x => /[%&]/.test(x))) extra = ' Special characters like % and & still need a backslash inside an item.';
   }
   return {
     brief: 'Turn these notes into a proper LaTeX list that matches the target.',
     start, target,
-    hint: 'Bullets: \\begin{itemize} \\item ... \\end{itemize}. Numbers: use enumerate instead. A list inside an \\item makes a sub-list.'
+    hint: 'Bullets: \\begin{itemize} \\item ... \\end{itemize}. Numbers: use enumerate instead. A list inside an \\item makes a sub-list.' + extra
   };
 }
 
@@ -1550,9 +1850,19 @@ function genMaths5() {
     () => [`Each loss X is reduced by the deductible d, so the insurer pays\nY = X - d\nwhen X > d.`, `Each loss $X$ is reduced by the deductible $d$, so the insurer pays\n\\[ Y = X - d \\]\nwhen $X > d$.`],
     () => [`Squaring both sides gives\nx^2 = ${x * x}\nso x = ${x} or x = -${x}.`, `Squaring both sides gives\n\\[ x^2 = ${x * x} \\]\nso $x = ${x}$ or $x = -${x}$.`],
     () => [`The probability is 0.${d}, so the odds are\np / (1 - p)\nwhere p = 0.${d}.`, `The probability is $0.${d}$, so the odds are\n\\[ p / (1 - p) \\]\nwhere $p = 0.${d}$.`],
-    () => [`For t < T the policy is in force, and the payout is B = ${a}000.`, `For $t < T$ the policy is in force, and the payout is $B = ${a}000$.`]
+    () => [`For t < T the policy is in force, and the payout is B = ${a}000.`, `For $t < T$ the policy is in force, and the payout is $B = ${a}000$.`],
+    () => [`Tutorial question: evaluate f(x) = x^2 - ${b} at x = ${x}.`, `Tutorial question: evaluate $f(x) = x^2 - ${b}$ at $x = ${x}$.`],
+    () => [`A sample of n = ${k * 10} policies gave ${d} claims.`, `A sample of $n = ${k * 10}$ policies gave ${d} claims.`],
+    () => [`A deposit P grows at rate i to\nP(1 + i)\nafter one year.`, `A deposit $P$ grows at rate $i$ to\n\\[ P(1 + i) \\]\nafter one year.`],
+    () => [`If a + b = ${a + b} and a = ${a}, then b = ${b}.`, `If $a + b = ${a + b}$ and $a = ${a}$, then $b = ${b}$.`],
+    () => [`With n policies each paying P, the total premium is\nT = nP\nper year.`, `With $n$ policies each paying $P$, the total premium is\n\\[ T = nP \\]\nper year.`],
+    () => [`Set k = ${k} in the formula y = kx.`, `Set $k = ${k}$ in the formula $y = kx$.`],
+    () => [`Email: the loss ratio C/P came out at 0.${d} this year.`, `Email: the loss ratio $C/P$ came out at $0.${d}$ this year.`],
+    () => [`Solve for t:\n${a}t - ${b} = ${a * x - b}\nwhich gives t = ${x}.`, `Solve for $t$:\n\\[ ${a}t - ${b} = ${a * x - b} \\]\nwhich gives $t = ${x}$.`],
+    () => [`Expanding the square gives\n(x - ${a})^2 = x^2 - ${2 * a}x + ${a * a}\nfor every x.`, `Expanding the square gives\n\\[ (x - ${a})^2 = x^2 - ${2 * a}x + ${a * a} \\]\nfor every $x$.`],
+    () => [`The policy pays B_1 on death and B_2 on survival, with B_1 > B_2.`, `The policy pays $B_1$ on death and $B_2$ on survival, with $B_1 > B_2$.`]
   ];
-  const [start, target] = pick(opts)();
+  const [start, target] = pickT('m5', opts)();
   return {
     brief: 'Put the maths in maths mode. Variables and formulas inline go in $...$; a formula on its own line goes in \\[ ... \\].',
     start, target,
@@ -1585,9 +1895,18 @@ function genFrac() {
     () => formulaJob('The continuous discount factor is', `e^(-rt)`, r`e^{-rt}`, r`Braces around the whole exponent: e^{-rt}.`),
     () => formulaJob('The element is', `a_ij^2`, r`a_{ij}^{2}`, r`a_{ij}^{2}: subscript and superscript on the same letter.`),
     () => formulaJob('The ratio simplifies to', `(x+${a}) / sqrt(x)`, r`\frac{x+${a}}{\sqrt{x}}`, r`You can put \sqrt inside \frac.`),
-    () => formulaJob('Write the half as a fraction:', `x = 1/2`, r`x = \frac{1}{2}`, r`\frac{1}{2}`, { inline: true })
+    () => formulaJob('Write the half as a fraction:', `x = 1/2`, r`x = \frac{1}{2}`, r`\frac{1}{2}`, { inline: true }),
+    () => formulaJob('The discount factor is', `v = 1 / (1 + i)`, r`v = \frac{1}{1 + i}`, r`\frac{1}{1 + i}`),
+    () => formulaJob('The relative error is', `e = (x - x_0) / x_0`, r`e = \frac{x - x_{0}}{x_{0}}`, r`A fraction with subscripts inside: \frac{x - x_0}{x_0}.`),
+    () => formulaJob('The standard error of the mean is', `SE = s / sqrt(n)`, r`SE = \frac{s}{\sqrt{n}}`, r`\frac{s}{\sqrt{n}}`),
+    () => formulaJob('One root of the quadratic is', `x = (-b + sqrt(b^2 - 4ac)) / (2a)`, r`x = \frac{-b + \sqrt{b^{2} - 4ac}}{2a}`, r`The whole numerator goes in the first braces of \frac, and the root goes inside it.`),
+    () => formulaJob('The effective annual rate is', `i = (1 + j/12)^12 - 1`, r`i = (1 + \frac{j}{12})^{12} - 1`, r`A \frac inside brackets, and braces around the power 12.`),
+    () => formulaJob('A square root is a power too:', `x^(1/2) = sqrt(x)`, r`x^{1/2} = \sqrt{x}`, r`Braces hold the whole exponent: x^{1/2}.`),
+    () => formulaJob('The interest earned over the term is', `I = P(1 + i)^${n} - P`, r`I = P(1 + i)^{${n}} - P`, r`Braces around a power with more than one digit.`),
+    () => formulaJob('The chance of the first outcome is', `p = ${a} / (${a} + ${b})`, r`p = \frac{${a}}{${a} + ${b}}`, r`\frac{${a}}{${a} + ${b}}`),
+    () => formulaJob('Lecture notes: the mean of the sample is', `x-bar = (x_1 + x_2 + x_3) / 3`, r`m = \frac{x_{1} + x_{2} + x_{3}}{3}`, r`\frac with subscripts in the numerator.`, { start: `Lecture notes: the mean of the sample is\nm = (x_1 + x_2 + x_3) / 3` })
   ];
-  return pick(F)();
+  return pickT('frac', F)();
 }
 
 // ---------- Tier 7: Greek letters and symbols ----------
@@ -1604,9 +1923,19 @@ function genGreek() {
     () => formulaJob('The parameter lives in the space', `theta in Theta`, r`\theta \in \Theta`, r`Capital Greek letters start with a capital: \Theta, \Gamma.`),
     () => formulaJob('The gamma function appears:', `Gamma(alpha) = (alpha - 1)!`, r`\Gamma(\alpha) = (\alpha - 1)!`, r`\Gamma and \alpha.`),
     () => formulaJob('The two rates differ:', `i != delta`, r`i \neq \delta`, r`\neq for ≠.`, { inline: true }),
-    () => formulaJob('The premium per policy is', `P = ${k} x 12`, r`P = ${k} \times 12`, r`\times for ×, \cdot for a centred dot.`)
+    () => formulaJob('The premium per policy is', `P = ${k} x 12`, r`P = ${k} \times 12`, r`\times for ×, \cdot for a centred dot.`),
+    () => formulaJob('The claim sizes follow a gamma distribution:', `X ~ Gamma(alpha, beta)`, r`X \sim \Gamma(\alpha, \beta)`, r`\sim, then \Gamma(\alpha, \beta).`),
+    () => formulaJob('A correlation always satisfies', `-1 <= rho <= 1`, r`-1 \leq \rho \leq 1`, r`\rho for the Greek r, and \leq twice.`),
+    () => formulaJob('The variance of the sample mean is', `sigma^2 / n`, r`\frac{\sigma^{2}}{n}`, r`\frac{\sigma^2}{n}`),
+    () => formulaJob('The z-score is', `z = (x - mu) / sigma`, r`z = \frac{x - \mu}{\sigma}`, r`\frac{x - \mu}{\sigma}`),
+    () => formulaJob('The lognormal mean is', `exp(mu + sigma^2 / 2)`, r`\exp(\mu + \frac{\sigma^{2}}{2})`, r`\exp prints upright, like \ln.`),
+    () => formulaJob('The rates are ordered:', `alpha < beta < gamma`, r`\alpha < \beta < \gamma`, r`\alpha, \beta, \gamma.`, { inline: true }),
+    () => formulaJob('The angle used in the example is', `theta = pi / ${k}`, r`\theta = \frac{\pi}{${k}}`, r`\pi for pi.`),
+    () => formulaJob('By the law of large numbers,', `S_n / n -> mu`, r`\frac{S_{n}}{n} \to \mu`, r`\to for the arrow.`),
+    () => formulaJob('A heavy tail means', `xi > 0`, r`\xi > 0`, r`\xi is the Greek letter xi.`, { inline: true }),
+    () => formulaJob('The estimate is close when', `|x - mu| < epsilon`, r`|x - \mu| < \epsilon`, r`\epsilon for a small positive number.`)
   ];
-  return pick(F)();
+  return pickT('greek', F)();
 }
 
 // ---------- Tier 8: sums, integrals and brackets ----------
@@ -1622,51 +1951,82 @@ function genSums() {
     () => formulaJob('Evaluate', `[ x^2 / 2 ] from 0 to ${b}`, r`\left[ \frac{x^{2}}{2} \right]_{0}^{${b}}`, r`\left[ ... \right]_{0}^{${b}} puts limits on a tall bracket.`, { requires: [req(r`\\left\[`, 'Use \\left[ and \\right] so the square brackets grow to fit the fraction.')] }),
     () => formulaJob('The double sum is', `sum i=1..n sum j=1..m a_ij`, r`\sum_{i=1}^{n} \sum_{j=1}^{m} a_{ij}`, r`Two \sum's side by side.`),
     () => formulaJob('The mean is', `x-bar = (1/n) sum i=1..n x_i`, r`\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_{i}`, r`\bar{x} puts a bar on top.`),
-    () => formulaJob('Scale the bracket:', `(a / b)^${x}`, r`\left( \frac{a}{b} \right)^{${x}}`, r`\left( \frac{a}{b} \right)^{${x}}`, { requires: [left] })
+    () => formulaJob('Scale the bracket:', `(a / b)^${x}`, r`\left( \frac{a}{b} \right)^{${x}}`, r`\left( \frac{a}{b} \right)^{${x}}`, { requires: [left] }),
+    () => formulaJob('The expected loss is', `E[X] = integral 0..infinity x f(x) dx`, r`E[X] = \int_{0}^{\infty} x f(x) \, dx`, r`\int_{0}^{\infty} x f(x) \, dx`),
+    () => formulaJob('The total claims are', `S = sum i=1..N X_i`, r`S = \sum_{i=1}^{N} X_{i}`, r`\sum_{i=1}^{N} X_i`),
+    () => formulaJob('The sample variance is', `s^2 = (1/(n-1)) sum i=1..n (x_i - x-bar)^2`, r`s^{2} = \frac{1}{n-1} \sum_{i=1}^{n} (x_{i} - \bar{x})^{2}`, r`\frac{1}{n-1}, then \sum, then \bar{x} inside the bracket.`),
+    () => formulaJob('The geometric series adds up to', `sum k=0..infinity r^k = 1/(1-r)`, r`\sum_{k=0}^{\infty} r^{k} = \frac{1}{1-r}`, r`\sum_{k=0}^{\infty} with \infty as the top limit.`),
+    () => formulaJob('The survival function is', `S(x) = exp(-integral 0..x mu(t) dt)`, r`S(x) = \exp\left(-\int_{0}^{x} \mu(t) \, dt\right)`, r`\exp\left( ... \right) so the brackets fit the integral.`, { requires: [left] }),
+    () => formulaJob('The Poisson probabilities add up to one:', `sum k=0..infinity e^(-lambda) lambda^k / k! = 1`, r`\sum_{k=0}^{\infty} \frac{e^{-\lambda} \lambda^{k}}{k!} = 1`, r`A \frac after the \sum.`),
+    () => formulaJob('The distribution function is', `F(x) = integral -infinity..x f(u) du`, r`F(x) = \int_{-\infty}^{x} f(u) \, du`, r`The lower limit is -\infty.`),
+    () => formulaJob('The set of large claims is', `{ x : x > ${m}000 }`, r`\left\{ x : x > ${m}000 \right\}`, r`Braces in maths need a backslash too: \left\{ ... \right\}.`, { requires: [req(r`\\left\\\{`, 'Use \\left\\{ and \\right\\} for the set braces.')] })
   ];
-  return pick(F)();
+  return pickT('sums', F)();
 }
 
 // ---------- Tier 9: aligned equations ----------
 function genAlign() {
-  const kind = pick(['dist', 'sys', 'pv', 'num']);
+  const kind = pickT('al', ['dist', 'sys', 'pv', 'num', 'sq', 'var', 'acc', 'ineq', 'sys3']);
   const a = int(2, 9), b = int(2, 9), c = int(2, 9);
-  let start, target, brief = 'Line up the equals signs like the target.';
+  let start, target, brief = 'Line up the equals signs like the target.', extra = '';
+  const al = (lines, star = true) => `\\begin{align${star ? '*' : ''}}\n` + lines.join(' \\\\\n') + `\n\\end{align${star ? '*' : ''}}`;
   if (kind === 'dist') {
     start = `${a}(${b} + ${c}) = ${a}*${b} + ${a}*${c}\n        = ${a * b} + ${a * c}\n        = ${a * (b + c)}`;
-    target = r`\begin{align*}` + `\n${a}(${b} + ${c}) &= ${a} \\times ${b} + ${a} \\times ${c} \\\\\n  &= ${a * b} + ${a * c} \\\\\n  &= ${a * (b + c)}\n` + r`\end{align*}`;
+    target = al([`${a}(${b} + ${c}) &= ${a} \\times ${b} + ${a} \\times ${c}`, `  &= ${a * b} + ${a * c}`, `  &= ${a * (b + c)}`]);
   } else if (kind === 'sys') {
     const x = int(1, 9), y = int(1, 9);
     start = `x + y = ${x + y}\nx - y = ${x - y}`;
-    target = r`\begin{align*}` + `\nx + y &= ${x + y} \\\\\nx - y &= ${x - y}\n` + r`\end{align*}`;
+    target = al([`x + y &= ${x + y}`, `x - y &= ${x - y}`]);
   } else if (kind === 'pv') {
     const n = int(3, 9);
     start = `a_n = v + v^2 + ... + v^${n}\n    = v(1 - v^${n}) / (1 - v)\n    = (1 - v^${n}) / i`;
-    target = r`\begin{align*}` + `\na_{${n}} &= v + v^{2} + \\dots + v^{${n}} \\\\\n  &= \\frac{v(1 - v^{${n}})}{1 - v} \\\\\n  &= \\frac{1 - v^{${n}}}{i}\n` + r`\end{align*}`;
-  } else {
+    target = al([`a_{${n}} &= v + v^{2} + \\dots + v^{${n}}`, `  &= \\frac{v(1 - v^{${n}})}{1 - v}`, `  &= \\frac{1 - v^{${n}}}{i}`]);
+  } else if (kind === 'num') {
     const x = int(2, 9);
     start = `(numbered lines)\n${a}x + ${b} = ${a * x + b}\n${a}x = ${a * x}\nx = ${x}`;
-    target = r`\begin{align}` + `\n${a}x + ${b} &= ${a * x + b} \\\\\n${a}x &= ${a * x} \\\\\nx &= ${x}\n` + r`\end{align}`;
+    target = al([`${a}x + ${b} &= ${a * x + b}`, `${a}x &= ${a * x}`, `x &= ${x}`], false);
     brief = 'Line up the equals signs and number every line, like the target.';
+  } else if (kind === 'sq') {
+    start = `(x + ${a})^2 = (x + ${a})(x + ${a})\n         = x^2 + ${2 * a}x + ${a * a}`;
+    target = al([`(x + ${a})^{2} &= (x + ${a})(x + ${a})`, `  &= x^{2} + ${2 * a}x + ${a * a}`]);
+  } else if (kind === 'var') {
+    start = `V(X) = E[(X - mu)^2]\n     = E[X^2] - 2 mu E[X] + mu^2\n     = E[X^2] - mu^2`;
+    target = al([`V(X) &= E[(X - \\mu)^{2}]`, `  &= E[X^{2}] - 2\\mu E[X] + \\mu^{2}`, `  &= E[X^{2}] - \\mu^{2}`]);
+    brief = 'Lecture notes: line up the steps of the variance identity on the equals signs.';
+  } else if (kind === 'acc') {
+    const P = int(1, 9) * 1000, rr = int(3, 9), f = Math.pow(1 + rr / 100, 2), fs = f.toFixed(4);
+    start = `${P}(1.0${rr})^2 = ${P} x ${fs}\n             = ${(P * +fs).toFixed(2)}`;
+    target = al([`${P}(1.0${rr})^{2} &= ${P} \\times ${fs}`, `  &= ${(P * +fs).toFixed(2)}`]);
+    extra = ' \\times for the multiplication sign.';
+  } else if (kind === 'ineq') {
+    start = `x + ${a} <= ${a + b}\n    x <= ${b}`;
+    target = al([`x + ${a} &\\leq ${a + b}`, `x &\\leq ${b}`]);
+    brief = 'Line up the inequality signs like the target.';
+    extra = ' The & can go before any sign, like &\\leq.';
+  } else {
+    const x = int(1, 5), y = int(1, 5), z = int(1, 5);
+    start = `x + y + z = ${x + y + z}\nx - y = ${x - y}\nz = ${z}`;
+    target = al([`x + y + z &= ${x + y + z}`, `x - y &= ${x - y}`, `z &= ${z}`]);
   }
-  return { brief, start, target, hint: r`\begin{align*} a &= b \\ &= c \end{align*}. The & marks the alignment point, \\ ends a line. Drop the * to number the lines.` };
+  return { brief, start, target, hint: r`\begin{align*} a &= b \\ &= c \end{align*}. The & marks the alignment point, \\ ends a line. Drop the * to number the lines.` + extra };
 }
 
 // ---------- Tier 10: matrices and cases ----------
 function genMatrix() {
-  const kind = pick(['p', 'b', 'v', 'trans', 'cases', 'cases2']);
+  const kind = pickT('mx', ['p', 'b', 'v', 'trans', 'cases', 'cases2', 'id', 'vec', 'ax', 'abs', 'rate']);
   const n = pick([2, 2, 3]);
   const ent = () => pick([() => String(int(-9, 9)), () => pick(['a', 'b', 'c', 'x', 'y']), () => r`\frac{1}{${int(2, 5)}}`])();
+  const mhint = r`\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}. pmatrix = round, bmatrix = square, vmatrix = determinant lines. & between entries, \\ between rows.`;
+  const env = (e, rows) => `\\begin{${e}} ${rows.map(rw => rw.join(' & ')).join(r` \\ `)} \\end{${e}}`;
   if (kind === 'p' || kind === 'b' || kind === 'v') {
     const M = Array.from({ length: n }, () => Array.from({ length: n }, ent));
-    const env = { p: 'pmatrix', b: 'bmatrix', v: 'vmatrix' }[kind];
+    const e = { p: 'pmatrix', b: 'bmatrix', v: 'vmatrix' }[kind];
     const nm = kind === 'v' ? r`\det A` : 'A';
     const asc = M.map(rw => rw.join('  ').replace(/\\frac\{(\d)\}\{(\d)\}/g, '$1/$2')).join('\n');
     return {
       brief: `Typeset the matrix with the right kind of brackets (${kind === 'p' ? 'round' : kind === 'b' ? 'square' : 'straight lines, for a determinant'}).`,
       start: `${kind === 'v' ? 'det A' : 'A'} =\n${asc}`,
-      target: `\\[ ${nm} = \\begin{${env}} ${M.map(rw => rw.join(' & ')).join(r` \\ `)} \\end{${env}} \\]`,
-      hint: r`\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}. pmatrix = round, bmatrix = square, vmatrix = determinant lines. & between entries, \\ between rows.`
+      target: `\\[ ${nm} = ${env(e, M)} \\]`, hint: mhint
     };
   }
   if (kind === 'trans') {
@@ -1675,8 +2035,40 @@ function genMatrix() {
     return {
       brief: 'Typeset the transition matrix of this Markov chain.',
       start: `P =\n${rows.map(rw => rw.map(fmt).join('  ')).join('\n')}`,
-      target: `\\[ P = \\begin{pmatrix} ${rows.map(rw => rw.map(fmt).join(' & ')).join(r` \\ `)} \\end{pmatrix} \\]`,
+      target: `\\[ P = ${env('pmatrix', rows.map(rw => rw.map(fmt)))} \\]`,
       hint: r`\begin{pmatrix} 0.90 & 0.10 \\ 0.20 & 0.80 \end{pmatrix}`
+    };
+  }
+  if (kind === 'id') {
+    const I = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? '1' : '0'));
+    return { brief: 'Typeset the identity matrix with round brackets.', start: `I =\n${I.map(rw => rw.join('  ')).join('\n')}`, target: `\\[ I = ${env('pmatrix', I)} \\]`, hint: mhint };
+  }
+  if (kind === 'vec') {
+    const v = Array.from({ length: int(2, 4) }, () => [String(int(-9, 9))]);
+    return { brief: 'Typeset the column vector with square brackets.', start: `v =\n${v.map(x => x[0]).join('\n')}`, target: `\\[ v = ${env('bmatrix', v)} \\]`, hint: r`A column vector is a matrix with one entry per row: \begin{bmatrix} 3 \\ -1 \end{bmatrix}.` };
+  }
+  if (kind === 'ax') {
+    const [a, b, c, d, x, y] = Array.from({ length: 6 }, () => int(1, 9));
+    return {
+      brief: 'Typeset the system as a matrix times a vector, all with round brackets.',
+      start: `(${a} ${b}) (x)   (${a * x + b * y})\n(${c} ${d}) (y) = (${c * x + d * y})`,
+      target: `\\[ ${env('pmatrix', [[a, b], [c, d]])} ${env('pmatrix', [['x'], ['y']])} = ${env('pmatrix', [[a * x + b * y], [c * x + d * y]])} \\]`,
+      hint: r`Three pmatrix blocks side by side: the matrix, the vector of unknowns, and the answer.`
+    };
+  }
+  if (kind === 'abs') return {
+    brief: 'Lecture notes: typeset the absolute value as a piecewise function.',
+    start: `|x| = x if x >= 0\n|x| = -x if x < 0`,
+    target: r`\[ |x| = \begin{cases} x & x \geq 0 \\ -x & x < 0 \end{cases} \]`,
+    hint: r`\begin{cases} value & condition \\ value & condition \end{cases}`
+  };
+  if (kind === 'rate') {
+    const [r1, r2, r3] = [int(8, 15), int(16, 30), int(31, 60)].map(v => (v / 1000).toFixed(3));
+    return {
+      brief: 'Typeset the premium rate by age as a piecewise function. Put the word "age" in \\text{...} so it prints upright.',
+      start: `r = ${r1} if age < 30\nr = ${r2} if 30 <= age < 50\nr = ${r3} if age >= 50`,
+      target: `\\[ r = \\begin{cases} ${r1} & \\text{age} < 30 \\\\ ${r2} & 30 \\leq \\text{age} < 50 \\\\ ${r3} & \\text{age} \\geq 50 \\end{cases} \\]`,
+      hint: r`\begin{cases} ... \end{cases}, with \text{age} for the word inside maths.`
     };
   }
   const d = int(1, 9) * 1000, u = d + int(5, 20) * 1000;
@@ -1708,42 +2100,57 @@ function genActuarial() {
     () => formulaJob('The nominal rate satisfies', `(1 + i^(${m}) / ${m})^${m} = 1 + i`, r`\left(1 + \frac{i^{(${m})}}{${m}}\right)^{${m}} = 1 + i`, r`i^{(${m})} with the brackets in the superscript, and \left( \right) around the fraction.`, { requires: [req(r`\\left`, 'Use \\left( and \\right) so the brackets fit the fraction.')] }),
     () => formulaJob('The accumulated annuity-due is', `s-double-dot-angle-n = ((1+i)^${n} - 1) / d`, r`\ddot{s}_{\overline{${n}}|} = \frac{(1+i)^{${n}} - 1}{d}`, r`\ddot{s}_{\overline{${n}}|}`),
     () => formulaJob('The deferred death probability is', `t|qx = tpx q(x+t), t=${t}, x=${x}`, r`{}_{${t}|}q_{${x}} = {}_{${t}}p_{${x}} \, q_{${x + t}}`, r`{}_{${t}|}q_{${x}}: the bar goes inside the left subscript.`),
-    () => formulaJob('Survival multiplies:', `(t+s)px = tpx * s p(x+t), t=${t}, s=${s}, x=${x}`, r`{}_{${t + s}}p_{${x}} = {}_{${t}}p_{${x}} \, {}_{${s}}p_{${x + t}}`, r`Left subscripts with {}_{...}.`)
+    () => formulaJob('Survival multiplies:', `(t+s)px = tpx * s p(x+t), t=${t}, s=${s}, x=${x}`, r`{}_{${t + s}}p_{${x}} = {}_{${t}}p_{${x}} \, {}_{${s}}p_{${x + t}}`, r`Left subscripts with {}_{...}.`),
+    () => formulaJob('The curtate expectation of life is', `e(x) = sum k=1..inf kpx, x=${x}`, r`e_{${x}} = \sum_{k=1}^{\infty} {}_{k}p_{${x}}`, r`e_{${x}}, then a \sum of left-subscript probabilities.`),
+    () => formulaJob('The net annual premium is', `P(x) = A(x) / a-double-dot(x), x=${x}`, r`P_{${x}} = \frac{A_{${x}}}{\ddot{a}_{${x}}}`, r`\frac{A_{${x}}}{\ddot{a}_{${x}}}`),
+    () => formulaJob('Assurances and annuities are linked by', `A(x) = 1 - d a-double-dot(x), x=${x}`, r`A_{${x}} = 1 - d \, \ddot{a}_{${x}}`, r`\, adds a thin space between d and the annuity.`),
+    () => formulaJob('The reserve at time t is', `tV(x) = A(x+t) - P(x) a-double-dot(x+t), t=${t}, x=${x}`, r`{}_{${t}}V_{${x}} = A_{${x + t}} - P_{${x}} \, \ddot{a}_{${x + t}}`, r`{}_{${t}}V_{${x}} uses the same left-subscript trick as {}_{t}p_{x}.`),
+    () => formulaJob('The force of mortality is', `mu(x) = -d/dx ln l(x)`, r`\mu_{x} = -\frac{d}{dx} \ln l_{x}`, r`\frac{d}{dx} for the derivative, and \ln upright.`),
+    () => formulaJob('The monthly annuity is about', `a-double-dot(x)^(12) ~= a-double-dot(x) - 11/24, x=${x}`, r`\ddot{a}^{(12)}_{${x}} \approx \ddot{a}_{${x}} - \frac{11}{24}`, r`\ddot{a}^{(12)}_{${x}}: superscript and subscript on the same symbol.`),
+    () => formulaJob('The endowment assurance splits as', `A(x:n) = A1(x:n) + nEx, x=${x}, n=${n}`, r`A_{${x}:\overline{${n}}|} = A^{1}_{${x}:\overline{${n}}|} + {}_{${n}}E_{${x}}`, r`{}_{${n}}E_{${x}} is the pure endowment.`),
+    () => formulaJob('The pure endowment is', `nEx = v^n npx, n=${n}, x=${x}`, r`{}_{${n}}E_{${x}} = v^{${n}} \, {}_{${n}}p_{${x}}`, r`{}_{${n}}E_{${x}}`)
   ];
-  return pick(F)();
+  return pickT('act', F)();
 }
 
 // ---------- Tier 12: custom commands ----------
 function genMacros() {
   const x = int(20, 70), n = int(3, 15), m = int(3, 15), t = int(1, 9), s = int(1, 9), c = pick(CLIENTS);
   const defE = req(r`\\(newcommand|renewcommand)\s*\{?\s*\\E\s*\}?`, 'Define \\E with \\newcommand{\\E}{\\mathbb{E}}.');
+  const defVar = req(r`\\DeclareMathOperator\s*\{?\s*\\Var`, 'Define \\Var with \\DeclareMathOperator{\\Var}{Var}.');
   const J = [
-    () => ({ start: r`\[ \mathbb{E}[X] = \mathbb{E}\left[\mathbb{E}[X \mid Y]\right] \]`, target: r`\[ \mathbb{E}[X] = \mathbb{E}\left[\mathbb{E}[X \mid Y]\right] \]`, cmd: r`\E for \mathbb{E}`, requires: [defE, req(r`\\E(?![A-Za-z])`, 'Use \\E every time instead of \\mathbb{E}.', 4)], forbids: [{ pat: r`\\mathbb\{E\}[^}]*\\mathbb\{E\}`, msg: 'Replace every \\mathbb{E} after the definition with \\E.' }] }),
-    () => ({ start: r`\[ \operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2} \]`, target: r`\[ \operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2} \]`, cmd: r`\Var (with \DeclareMathOperator) and \E`, requires: [req(r`\\DeclareMathOperator\s*\{?\s*\\Var`, 'Define \\Var with \\DeclareMathOperator{\\Var}{Var}.'), req(r`\\Var(?![A-Za-z])`, 'Use \\Var for every Var.', 4), defE, req(r`\\E(?![A-Za-z])`, 'Use \\E for every \\mathbb{E}.', 3)] }),
-    () => ({ start: r`\[ a_{\overline{${n}}|} + v^{${n}} a_{\overline{${m}}|} = a_{\overline{${n + m}}|} \]`.replace(/\$\{n\}/g, n).replace(/\$\{m\}/g, m).replace(/\$\{n \+ m\}/g, n + m), target: `\\[ a_{\\overline{${n}}|} + v^{${n}} a_{\\overline{${m}}|} = a_{\\overline{${n + m}}|} \\]`, cmd: r`\ann with one argument, so \ann{n} gives the annuity-certain`, requires: [req(r`\\newcommand\s*\{?\s*\\ann\s*\}?\s*\[1\]`, 'Define \\ann with one argument: \\newcommand{\\ann}[1]{a_{\\overline{#1}|}}.'), req(r`\\ann\s*\{`, 'Use \\ann{...} for all three annuities.', 3)] }),
-    () => ({ start: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, target: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, cmd: r`\tpx with two arguments, so \tpx{t}{x} gives {}_{t}p_{x}`, requires: [req(r`\\newcommand\s*\{?\s*\\tpx\s*\}?\s*\[2\]`, 'Define \\tpx with two arguments: \\newcommand{\\tpx}[2]{{}_{#1}p_{#2}}.'), req(r`\\tpx\s*\{`, 'Use \\tpx{..}{..} for all three probabilities.', 3)] }),
-    () => ({ start: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, target: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, cmd: `\\client for the company name (watch the space after it: use \\client{} before a space)`, requires: [req(r`\\newcommand\s*\{?\s*\\client\s*\}?`, `Define \\client with \\newcommand{\\client}{${c}}.`), req(r`\\client(?![A-Za-z])`, 'Use \\client in all three places.', 4)] })
+    () => ({ start: r`\[ \mathbb{E}[X] = \mathbb{E}\left[\mathbb{E}[X \mid Y]\right] \]`, target: r`\[ \mathbb{E}[X] = \mathbb{E}\left[\mathbb{E}[X \mid Y]\right] \]`, cmd: r`\E for \mathbb{E}`, requires: [defE, req(r`\\E(?![A-Za-z])`, 'Use \\E every time instead of \\mathbb{E}.', 4)], forbids: [{ pat: r`\\mathbb\{E\}[^}]*\\mathbb\{E\}`, msg: 'Replace every \\mathbb{E} after the definition with \\E.' }],
+      answer: r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \E[X] = \E\left[\E[X \mid Y]\right] \]` }),
+    () => ({ start: r`\[ \operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2} \]`, target: r`\[ \operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2} \]`, cmd: r`\Var (with \DeclareMathOperator) and \E`, requires: [defVar, req(r`\\Var(?![A-Za-z])`, 'Use \\Var for every Var.', 4), defE, req(r`\\E(?![A-Za-z])`, 'Use \\E for every \\mathbb{E}.', 3)],
+      answer: r`\DeclareMathOperator{\Var}{Var}` + '\n' + r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \Var(S) = \E[N] \Var(X) + \Var(N) \, \E[X]^{2} \]` }),
+    () => ({ start: `\\[ a_{\\overline{${n}}|} + v^{${n}} a_{\\overline{${m}}|} = a_{\\overline{${n + m}}|} \\]`, target: `\\[ a_{\\overline{${n}}|} + v^{${n}} a_{\\overline{${m}}|} = a_{\\overline{${n + m}}|} \\]`, cmd: r`\ann with one argument, so \ann{n} gives the annuity-certain`, requires: [req(r`\\newcommand\s*\{?\s*\\ann\s*\}?\s*\[1\]`, 'Define \\ann with one argument: \\newcommand{\\ann}[1]{a_{\\overline{#1}|}}.'), req(r`\\ann\s*\{`, 'Use \\ann{...} for all three annuities.', 3)],
+      answer: r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + `\\[ \\ann{${n}} + v^{${n}} \\ann{${m}} = \\ann{${n + m}} \\]` }),
+    () => ({ start: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, target: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, cmd: r`\tpx with two arguments, so \tpx{t}{x} gives {}_{t}p_{x}`, requires: [req(r`\\newcommand\s*\{?\s*\\tpx\s*\}?\s*\[2\]`, 'Define \\tpx with two arguments: \\newcommand{\\tpx}[2]{{}_{#1}p_{#2}}.'), req(r`\\tpx\s*\{`, 'Use \\tpx{..}{..} for all three probabilities.', 3)],
+      answer: r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + `\\[ \\tpx{${t}}{${x}} \\, \\tpx{${s}}{${x + t}} = \\tpx{${t + s}}{${x}} \\]` }),
+    () => ({ start: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, target: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, cmd: `\\client for the company name (watch the space after it: use \\client{} before a space)`, requires: [req(r`\\newcommand\s*\{?\s*\\client\s*\}?`, `Define \\client with \\newcommand{\\client}{${c}}.`), req(r`\\client(?![A-Za-z])`, 'Use \\client in all three places.', 4)],
+      answer: `\\newcommand{\\client}{${c}}\n\\client{} wrote the basis. \\client{} also checked the data, and \\client{} signs off.` }),
+    () => ({ start: r`\[ \mathbb{P}(A \cup B) = \mathbb{P}(A) + \mathbb{P}(B) - \mathbb{P}(A \cap B) \]`, target: r`\[ \mathbb{P}(A \cup B) = \mathbb{P}(A) + \mathbb{P}(B) - \mathbb{P}(A \cap B) \]`, cmd: r`\pr for \mathbb{P}`, requires: [req(r`\\(newcommand|renewcommand)\s*\{?\s*\\pr\s*\}?`, 'Define \\pr with \\newcommand{\\pr}{\\mathbb{P}}.'), req(r`\\pr(?![A-Za-z])`, 'Use \\pr for all four probabilities.', 5)],
+      answer: r`\newcommand{\pr}{\mathbb{P}}` + '\n' + r`\[ \pr(A \cup B) = \pr(A) + \pr(B) - \pr(A \cap B) \]` }),
+    () => ({ start: r`\[ \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2 \operatorname{Cov}(X, Y) \]`, target: r`\[ \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2 \operatorname{Cov}(X, Y) \]`, cmd: r`\Var and \Cov, both with \DeclareMathOperator`, requires: [defVar, req(r`\\DeclareMathOperator\s*\{?\s*\\Cov`, 'Define \\Cov with \\DeclareMathOperator{\\Cov}{Cov}.'), req(r`\\Var(?![A-Za-z])`, 'Use \\Var for every Var.', 4), req(r`\\Cov(?![A-Za-z])`, 'Use \\Cov for the covariance.', 2)],
+      answer: r`\DeclareMathOperator{\Var}{Var}` + '\n' + r`\DeclareMathOperator{\Cov}{Cov}` + '\n' + r`\[ \Var(X + Y) = \Var(X) + \Var(Y) + 2 \Cov(X, Y) \]` }),
+    () => ({ start: `\\[ \\ddot{a}_{${x}:\\overline{${n}}|} = 1 + v \\, p_{${x}} \\, \\ddot{a}_{${x + 1}:\\overline{${n - 1}}|} \\]`, target: `\\[ \\ddot{a}_{${x}:\\overline{${n}}|} = 1 + v \\, p_{${x}} \\, \\ddot{a}_{${x + 1}:\\overline{${n - 1}}|} \\]`, cmd: r`\adue with two arguments, so \adue{x}{n} gives \ddot{a}_{x:\overline{n}|}`, requires: [req(r`\\newcommand\s*\{?\s*\\adue\s*\}?\s*\[2\]`, 'Define \\adue with two arguments: \\newcommand{\\adue}[2]{\\ddot{a}_{#1:\\overline{#2}|}}.'), req(r`\\adue\s*\{`, 'Use \\adue{..}{..} for both annuities.', 2)],
+      answer: r`\newcommand{\adue}[2]{\ddot{a}_{#1:\overline{#2}|}}` + '\n' + `\\[ \\adue{${x}}{${n}} = 1 + v \\, p_{${x}} \\, \\adue{${x + 1}}{${n - 1}} \\]` }),
+    () => ({ start: r`\[ \bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i, \quad s^2 = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2 \]`, target: r`\[ \bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i, \quad s^2 = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2 \]`, cmd: r`\sumn for \sum_{i=1}^{n}`, requires: [req(r`\\(newcommand|renewcommand)\s*\{?\s*\\sumn\s*\}?`, 'Define \\sumn with \\newcommand{\\sumn}{\\sum_{i=1}^{n}}.'), req(r`\\sumn(?![A-Za-z])`, 'Use \\sumn for both sums.', 3)],
+      answer: r`\newcommand{\sumn}{\sum_{i=1}^{n}}` + '\n' + r`\[ \bar{x} = \frac{1}{n} \sumn x_i, \quad s^2 = \frac{1}{n-1} \sumn (x_i - \bar{x})^2 \]` })
   ];
-  const idx = int(0, J.length - 1), j = J[idx]();
-  const A = [
-    () => r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \E[X] = \E\left[\E[X \mid Y]\right] \]`,
-    () => r`\DeclareMathOperator{\Var}{Var}` + '\n' + r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \Var(S) = \E[N] \Var(X) + \Var(N) \, \E[X]^{2} \]`,
-    () => r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + `\\[ \\ann{${n}} + v^{${n}} \\ann{${m}} = \\ann{${n + m}} \\]`,
-    () => r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + `\\[ \\tpx{${t}}{${x}} \\, \\tpx{${s}}{${x + t}} = \\tpx{${t + s}}{${x}} \\]`,
-    () => `\\newcommand{\\client}{${c}}\n\\client{} wrote the basis. \\client{} also checked the data, and \\client{} signs off.`
-  ];
+  const j = pickT('mac', J)();
   return {
     brief: `This document repeats itself. Define ${j.cmd}, then use your command everywhere. The output must not change.`,
-    start: j.start, target: j.target, requires: j.requires, forbids: j.forbids, answer: A[idx](),
+    start: j.start, target: j.target, requires: j.requires, forbids: j.forbids, answer: j.answer,
     hint: r`\newcommand{\name}{what it stands for}. With arguments: \newcommand{\name}[2]{...#1...#2...}. Put the definitions at the top.`
   };
 }
 
 // ---------- Tier 13: tables ----------
 function genTable() {
-  const kind = pick(['life', 'claims', 'models', 'lapse']);
+  const kind = pickT('tab', ['life', 'claims', 'models', 'lapse', 'premium', 'alloc', 'marks', 'ae']);
   const float = Math.random() < 0.65;
-  let caption, header, rows, spec, csv, multi = false;
+  let caption, header, rows, spec, csv, multi = false, extra = '', srows;
   if (kind === 'life') {
     const x0 = int(30, 70), k = int(3, 5); let l = int(90000, 99000);
     rows = []; for (let i = 0; i < k; i++) { const q = (0.0005 * Math.exp(0.09 * (x0 + i - 30)) * (0.9 + Math.random() * 0.2)); rows.push([String(x0 + i), String(l), q.toFixed(4)]); l = Math.round(l * (1 - q)); }
@@ -1758,26 +2165,50 @@ function genTable() {
     const ms = sample(['Poisson', 'Negative binomial', 'Zero-inflated Poisson', 'Binomial'], int(2, 4)); rows = ms.map(mm => [mm, String(int(1200, 1900)), String(int(1210, 1950))]);
     header = ['Model', 'AIC', 'BIC']; spec = 'lrr'; caption = 'Model comparison';
     csv = ['Model, AIC, BIC'];
-  } else {
+  } else if (kind === 'lapse') {
     const ds = ['1', '2', '3', '4+'].slice(0, int(3, 4)); rows = ds.map(d => [d, (int(20, 150) / 10).toFixed(1), (int(20, 150) / 10).toFixed(1)]);
     header = ['Duration', 'Male', 'Female']; spec = 'lrr'; caption = 'Lapse rates by duration'; multi = true;
     csv = ['Columns: Duration, then Lapse rate (%) for Male and Female', 'Duration, Male, Female'];
+  } else if (kind === 'premium') {
+    const bands = [[20, 29], [30, 39], [40, 49], [50, 59]].slice(0, int(3, 4));
+    rows = bands.map(([lo, hi], i) => { const ns = (int(40, 60) * Math.pow(1.6, i)).toFixed(0); return [`${lo}--${hi}`, ns, String(Math.round(ns * (1.6 + Math.random() * 0.4)))]; });
+    srows = rows.map(rw => [rw[0].replace('--', '-'), rw[1], rw[2]]);
+    header = ['Age band', 'Non-smoker', 'Smoker']; spec = 'lrr'; caption = 'Monthly premium by age band (R)';
+    csv = ['Age band, Non-smoker, Smoker'];
+    extra = ' Age bands like 20--29 use an en dash.';
+  } else if (kind === 'alloc') {
+    const w = [int(40, 60), int(15, 30)]; w.push(int(2, 100 - w[0] - w[1] - 2)); w.push(100 - w[0] - w[1] - w[2]);
+    rows = ['Equities', 'Bonds', 'Cash', 'Property'].map((a, i) => [a, String(w[i])]);
+    header = ['Asset class', 'Weight (\\%)']; spec = 'lr'; caption = 'Strategic asset allocation';
+    csv = ['Asset class, Weight (%)'];
+    extra = ' The % in the header still needs a backslash.';
+  } else if (kind === 'marks') {
+    rows = sample(NAMES, int(3, 5)).map(nm => [cap(nm), String(int(45, 98)), String(int(45, 98))]);
+    header = ['Student', 'Test 1', 'Test 2']; spec = 'lcc'; caption = 'Class test results';
+    csv = ['Student, Test 1, Test 2'];
+  } else {
+    const bands = [[30, 39], [40, 49], [50, 59], [60, 69]].slice(0, int(3, 4));
+    rows = bands.map(([lo, hi]) => { const e = int(20, 120); const a = Math.max(1, Math.round(e * (0.7 + Math.random() * 0.5))); return [`${lo}--${hi}`, String(a), String(e), (a / e).toFixed(2)]; });
+    srows = rows.map(rw => [rw[0].replace('--', '-'), ...rw.slice(1)]);
+    header = ['Age band', 'Actual', 'Expected', 'A/E']; spec = 'lrrr'; caption = 'Actual and expected deaths';
+    csv = ['Age band, Actual, Expected, A/E'];
+    extra = ' Age bands like 30--39 use an en dash.';
   }
   const head = multi ? r` & \multicolumn{2}{c}{Lapse rate (\%)} \\` + '\n' + r`\cmidrule{2-3}` + '\n' + header.join(' & ') + r` \\` : header.join(' & ') + r` \\`;
   const tab = `\\begin{tabular}{${spec}}\n\\toprule\n${head}\n\\midrule\n${rows.map(rw => rw.join(' & ') + r` \\`).join('\n')}\n\\bottomrule\n\\end{tabular}`;
   const target = float ? `\\begin{table}[h]\n\\centering\n\\caption{${caption}}\n${tab}\n\\end{table}` : tab;
-  const start = (float ? `Caption: ${caption}\n` : '') + csv.join('\n') + '\n' + rows.map(rw => rw.join(', ')).join('\n');
+  const start = (float ? `Caption: ${caption}\n` : '') + csv.join('\n') + '\n' + (srows || rows).map(rw => rw.join(', ')).join('\n');
   return {
     brief: float ? 'Make this into a proper booktabs table with its caption above, centred, like the target.' : 'Make this data into a booktabs table like the target.',
     start, target,
-    hint: r`\begin{tabular}{lrr} then \toprule, a header row, \midrule, the data rows, \bottomrule. Separate cells with &, end rows with \\. For a captioned table wrap it in \begin{table} with \centering and \caption{...} above the tabular.` + (multi ? r` A header across 2 columns: \multicolumn{2}{c}{Text}, then \cmidrule{2-3} under it.` : '')
+    hint: r`\begin{tabular}{lrr} then \toprule, a header row, \midrule, the data rows, \bottomrule. Separate cells with &, end rows with \\. For a captioned table wrap it in \begin{table} with \centering and \caption{...} above the tabular.` + (multi ? r` A header across 2 columns: \multicolumn{2}{c}{Text}, then \cmidrule{2-3} under it.` : '') + extra
   };
 }
 
 // ---------- Tier 14: figures, labels and cross-references ----------
 const FIGS = [['claims_hist.png', 'Histogram of claim sizes', 'claims', 'claim sizes are heavily skewed'], ['ae_by_age.png', 'Actual over expected deaths by age', 'ae', 'experience is lighter than expected at older ages'], ['lapse_curve.png', 'Lapse rate by policy duration', 'lapse', 'most lapses happen in the first two years'], ['reserve_run.png', 'Projected reserves', 'reserve', 'the reserve peaks after about ten years'], ['qq_plot.png', 'Normal QQ plot of the residuals', 'qq', 'the residuals have heavy tails']];
 function genRefs() {
-  const kind = pick(['fig', 'fig', 'eq', 'sec', 'bug']);
+  const kind = pickT('ref', ['fig', 'eq', 'sec', 'bug', 'tab', 'twoeq', 'subsec']);
   const useRef = req(r`\\(ref|eqref)\s*\{`, 'Refer to it with \\ref{...} (or \\eqref for equations) instead of typing the number.');
   const useLabel = req(r`\\label\s*\{`, 'Give it a \\label{...} so you can refer to it.');
   const sfx = int(1, 99);
@@ -1809,6 +2240,37 @@ function genRefs() {
       hint: r`\begin{equation} ... \label{eq:name} \end{equation} gives a number; \eqref{eq:name} prints it in brackets.`
     };
   }
+  if (kind === 'twoeq') {
+    const l1 = `eq:v${sfx}`, l2 = `eq:d${sfx}`;
+    return {
+      brief: 'Number both equations and refer to them with \\eqref.',
+      start: `The discount factor and the rate of discount are\nv = 1 / (1 + i)      (1)\nd = 1 - v      (2)\nCombining (1) and (2) gives d = iv.`,
+      target: `The discount factor and the rate of discount are\n\\begin{equation}\nv = \\frac{1}{1 + i}\n\\label{${l1}}\n\\end{equation}\n\\begin{equation}\nd = 1 - v\n\\label{${l2}}\n\\end{equation}\nCombining \\eqref{${l1}} and \\eqref{${l2}} gives $d = iv$.`,
+      requires: [req(r`\\eqref\s*\{`, 'Refer to both equations with \\eqref{...}.', 2), req(r`\\label\s*\{`, 'Give each equation its own \\label{...}.', 2)],
+      hint: r`Each equation gets its own equation environment and \label. Then \eqref{...} for each.`
+    };
+  }
+  if (kind === 'tab') {
+    const lab = `tab:exp${sfx}`, com = int(40, 60), adm = int(10, 30), clm = int(5, 25);
+    const cap = 'Expenses by type';
+    return {
+      brief: 'Build the table with a caption and a label, then refer to it from the text with \\ref.',
+      start: `Caption: ${cap}\nType, Amount (R m)\nCommission, ${com}\nAdmin, ${adm}\nClaims handling, ${clm}\nTable 1 shows that commission is the largest expense.`,
+      target: `\\begin{table}[h]\n\\centering\n\\caption{${cap}}\n\\label{${lab}}\n\\begin{tabular}{lr}\n\\toprule\nType & Amount (R m) \\\\\n\\midrule\nCommission & ${com} \\\\\nAdmin & ${adm} \\\\\nClaims handling & ${clm} \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\nTable~\\ref{${lab}} shows that commission is the largest expense.`,
+      requires: [useRef, useLabel],
+      hint: r`Tables label like figures: \caption{...} then \label{tab:name}, and Table~\ref{tab:name} in the text.`
+    };
+  }
+  if (kind === 'subsec') {
+    const lab = `sec:checks${sfx}`;
+    return {
+      brief: 'Make the reference to the earlier subsection automatic with \\label and \\ref.',
+      start: `\\section{Method}\n\\subsection{Data checks}\nWe removed duplicate policies and impossible dates.\n\n\\subsection{Model}\nThe checks in Section 1.1 leave enough data to fit the model.`,
+      target: `\\section{Method}\n\\subsection{Data checks}\n\\label{${lab}}\nWe removed duplicate policies and impossible dates.\n\n\\subsection{Model}\nThe checks in Section~\\ref{${lab}} leave enough data to fit the model.`,
+      requires: [useRef, useLabel],
+      hint: r`\label works for subsections too: put it right after \subsection{...}, then Section~\ref{...} prints 1.1.`
+    };
+  }
   const t1 = pick(['Data', 'Method', 'Assumptions']), t2 = pick(['Results', 'Discussion', 'Conclusion']);
   const lab = `sec:${t1.toLowerCase()}${sfx}`;
   return {
@@ -1831,14 +2293,20 @@ const LIB = [
   { key: 'mack1993', type: 'article', fields: { author: 'Mack, Thomas', title: 'Distribution-Free Calculation of the Standard Error of Chain Ladder Reserve Estimates', journal: 'ASTIN Bulletin', year: '1993', volume: '23', number: '2', pages: '213--225' }, cite: ['Mack', '1993'] },
   { key: 'kaas2008', type: 'book', fields: { author: 'Kaas, Rob and Goovaerts, Marc and Dhaene, Jan and Denuit, Michel', title: 'Modern Actuarial Risk Theory', edition: '2nd', publisher: 'Springer', year: '2008' }, cite: ['Kaas et al.', '2008'] },
   { key: 'hardy2003', type: 'book', fields: { author: 'Hardy, Mary R.', title: 'Investment Guarantees: Modeling and Risk Management for Equity-Linked Life Insurance', publisher: 'Wiley', year: '2003' }, cite: ['Hardy', '2003'] },
-  { key: 'wuthrich2008', type: 'book', fields: { author: 'W{\\"u}thrich, Mario V. and Merz, Michael', title: 'Stochastic Claims Reserving Methods in Insurance', publisher: 'Wiley', year: '2008' }, cite: ['Wüthrich and Merz', '2008'] }
+  { key: 'wuthrich2008', type: 'book', fields: { author: 'W{\\"u}thrich, Mario V. and Merz, Michael', title: 'Stochastic Claims Reserving Methods in Insurance', publisher: 'Wiley', year: '2008' }, cite: ['Wüthrich and Merz', '2008'] },
+  { key: 'buhlmann2005', type: 'book', fields: { author: 'B{\\"u}hlmann, Hans and Gisler, Alois', title: 'A Course in Credibility Theory and its Applications', publisher: 'Springer', year: '2005' }, cite: ['Bühlmann and Gisler', '2005'] },
+  { key: 'panjer1981', type: 'article', fields: { author: 'Panjer, Harry H.', title: 'Recursive Evaluation of a Family of Compound Distributions', journal: 'ASTIN Bulletin', year: '1981', volume: '12', number: '1', pages: '22--26' }, cite: ['Panjer', '1981'] },
+  { key: 'renshaw2006', type: 'article', fields: { author: 'Renshaw, Arthur E. and Haberman, Steven', title: 'A Cohort-Based Extension to the {Lee-Carter} Model for Mortality Reduction Factors', journal: 'Insurance: Mathematics and Economics', year: '2006', volume: '38', number: '3', pages: '556--570' }, cite: ['Renshaw and Haberman', '2006'] },
+  { key: 'cairns2006', type: 'article', fields: { author: 'Cairns, Andrew J. G. and Blake, David and Dowd, Kevin', title: 'A Two-Factor Model for Stochastic Mortality with Parameter Uncertainty: Theory and Calibration', journal: 'Journal of Risk and Insurance', year: '2006', volume: '73', number: '4', pages: '687--718' }, cite: ['Cairns, Blake and Dowd', '2006'] },
+  { key: 'england2002', type: 'article', fields: { author: 'England, Peter D. and Verrall, Richard J.', title: 'Stochastic Claims Reserving in General Insurance', journal: 'British Actuarial Journal', year: '2002', volume: '8', number: '3', pages: '443--518' }, cite: ['England and Verrall', '2002'] },
+  { key: 'macdonald2018', type: 'book', fields: { author: 'Macdonald, Angus S. and Richards, Stephen J. and Currie, Iain D.', title: 'Modelling Mortality with Actuarial Applications', publisher: 'Cambridge University Press', year: '2018' }, cite: ['Macdonald, Richards and Currie', '2018'] }
 ];
-const TOPIC = { bowers1997: 'life contingencies', dickson2013: 'life contingencies', klugman2012: 'loss distributions', gerber1997: 'life contingencies', buhlmann1967: 'credibility', lee1992: 'mortality forecasting', mack1993: 'claims reserving', kaas2008: 'risk theory', hardy2003: 'equity-linked guarantees', wuthrich2008: 'claims reserving' };
+const TOPIC = { bowers1997: 'life contingencies', dickson2013: 'life contingencies', klugman2012: 'loss distributions', gerber1997: 'life contingencies', buhlmann1967: 'credibility', lee1992: 'mortality forecasting', mack1993: 'claims reserving', kaas2008: 'risk theory', hardy2003: 'equity-linked guarantees', wuthrich2008: 'claims reserving', buhlmann2005: 'credibility', panjer1981: 'aggregate claims', renshaw2006: 'mortality forecasting', cairns2006: 'mortality forecasting', england2002: 'claims reserving', macdonald2018: 'mortality modelling' };
 const bibSrc = e => `@${e.type}{${e.key},\n` + Object.entries(e.fields).map(([k, v]) => `  ${k} = {${v}}`).join(',\n') + '\n}';
 const libEntries = () => LIB.map(e => ({ key: e.key, type: e.type, fields: { ...e.fields } }));
 function genCite() {
   if (Math.random() < 0.5) {
-    const e = pick(LIB);
+    const e = pickT('bibE', LIB);
     const ref = e.type === 'article'
       ? `${e.cite[0]} (${e.fields.year}). ${e.fields.title.replace(/[{}]/g, '')}. ${e.fields.journal}, volume ${e.fields.volume}, number ${e.fields.number}, pages ${e.fields.pages.replace('--', '-')}.`
       : `${e.fields.author.replace(/[{}\\"]/g, '').split(' and ').map(a => a.split(',').reverse().join(' ').trim()).join(', ')} (${e.fields.year}). ${e.fields.title}.${e.fields.edition ? ' ' + e.fields.edition + ' edition.' : ''} ${e.fields.publisher}.`;
@@ -1851,20 +2319,20 @@ function genCite() {
       ref
     };
   }
-  const picks = sample(LIB, int(2, 4));
-  const [a, b, c, d] = picks;
-  const ay = e => `(${e.cite[0]}, ${e.cite[1]})`;
-  let start, target;
-  if (picks.length === 2) {
-    start = `The standard reference for ${TOPIC[a.key]} is ${ay(a)}. We follow the approach of ${ay(b)} throughout.`;
-    target = `The standard reference for ${TOPIC[a.key]} is \\cite{${a.key}}. We follow the approach of \\cite{${b.key}} throughout.`;
-  } else if (picks.length === 3) {
-    start = `Earlier work ${ay(a)} ${ay(b)} set up the framework, and ${ay(c)} extends it.`;
-    target = `Earlier work \\cite{${a.key},${b.key}} set up the framework, and \\cite{${c.key}} extends it.`;
-  } else {
-    start = `See ${ay(a)} for ${TOPIC[a.key]} and ${ay(b)} ${ay(c)} for ${TOPIC[b.key]}; ${ay(d)} gives more examples.`;
-    target = `See \\cite{${a.key}} for ${TOPIC[a.key]} and \\cite{${b.key},${c.key}} for ${TOPIC[b.key]}; \\cite{${d.key}} gives more examples.`;
-  }
+  const ay = e => `(${e.cite[0]}, ${e.cite[1]})`, k = e => e.key, tp = e => TOPIC[e.key];
+  const S = [
+    [2, (a, b) => [`The standard reference for ${tp(a)} is ${ay(a)}. We follow the approach of ${ay(b)} throughout.`, `The standard reference for ${tp(a)} is \\cite{${k(a)}}. We follow the approach of \\cite{${k(b)}} throughout.`]],
+    [2, (a, b) => [`${ay(a)} and ${ay(b)} both use this method.`, `\\cite{${k(a)}} and \\cite{${k(b)}} both use this method.`]],
+    [2, (a, b) => [`For background on ${tp(a)}, see ${ay(a)}; for a different view, see ${ay(b)}.`, `For background on ${tp(a)}, see \\cite{${k(a)}}; for a different view, see \\cite{${k(b)}}.`]],
+    [2, (a, b) => [`This lecture follows ${ay(a)} closely, with examples taken from ${ay(b)}.`, `This lecture follows \\cite{${k(a)}} closely, with examples taken from \\cite{${k(b)}}.`]],
+    [3, (a, b, c) => [`Earlier work ${ay(a)} ${ay(b)} set up the framework, and ${ay(c)} extends it.`, `Earlier work \\cite{${k(a)},${k(b)}} set up the framework, and \\cite{${k(c)}} extends it.`]],
+    [3, (a, b, c) => [`Three standard texts ${ay(a)} ${ay(b)} ${ay(c)} cover this material.`, `Three standard texts \\cite{${k(a)},${k(b)},${k(c)}} cover this material.`]],
+    [3, (a, b, c) => [`We take the data approach of ${ay(a)} and the model of ${ay(b)} ${ay(c)}.`, `We take the data approach of \\cite{${k(a)}} and the model of \\cite{${k(b)},${k(c)}}.`]],
+    [4, (a, b, c, d) => [`See ${ay(a)} for ${tp(a)} and ${ay(b)} ${ay(c)} for ${tp(b)}; ${ay(d)} gives more examples.`, `See \\cite{${k(a)}} for ${tp(a)} and \\cite{${k(b)},${k(c)}} for ${tp(b)}; \\cite{${k(d)}} gives more examples.`]],
+    [4, (a, b, c, d) => [`Reading list for the module: ${ay(a)}, ${ay(b)}, ${ay(c)} and ${ay(d)}.`, `Reading list for the module: \\cite{${k(a)}}, \\cite{${k(b)}}, \\cite{${k(c)}} and \\cite{${k(d)}}.`]]
+  ];
+  const [cnt, f] = pickT('cite', S);
+  const [start, target] = f(...sample(LIB, cnt));
   return {
     brief: 'Replace the author-year notes with \\cite commands, using the keys in the reference library. Cite two works together in one \\cite when they sit side by side.',
     start, target, bib: libEntries(),
@@ -1876,7 +2344,7 @@ function genCite() {
 // ---------- Thesis: mixed ----------
 function genThesis() {
   const parts = sample([genMaths5, genFrac, genGreek, genSums, genAlign, genMatrix, genActuarial, genTable, genRefs, genEmphasis, genLists], int(2, 3)).map(g => g());
-  const title = pick(['Model', 'Data', 'Results', 'Methodology', 'Background', 'Analysis']);
+  const title = pickT('thesis', ['Model', 'Data', 'Results', 'Methodology', 'Background', 'Analysis', 'Literature review', 'Discussion', 'Sensitivity analysis', 'Calibration']);
   const requires = [].concat(...parts.map(p => p.requires || []));
   return {
     brief: 'A chapter of a client\'s thesis. Turn all of it into LaTeX that matches the target.',
@@ -2010,7 +2478,8 @@ const OV = [
       [r`Policy \#5521`, 'A bare # is used inside command definitions.'],
       [r`States \{active, dead\}`, 'Plain braces only group things and never print. Escape them to see them.'],
       [r`\texttt{claims\_2024.csv}`, 'File names go in typewriter font. The _ still needs a backslash, because a bare _ makes a subscript.'],
-      [r`\verb|claims_2024.csv|`, 'Another way: \\verb prints exactly what is between the bars, so nothing needs escaping inside.']
+      [r`\verb|claims_2024.csv|`, 'Another way: \\verb prints exactly what is between the bars, so nothing needs escaping inside.'],
+      [r`\texttt{claim\_amt}`, 'Column names from a spreadsheet go in typewriter font too, the same way.']
     ]
   },
   { // 2 Sections and paragraphs
@@ -2019,7 +2488,8 @@ const OV = [
       [r`\section{Data}`, 'A numbered heading. LaTeX does the numbering, so don\'t type the number yourself.'],
       [r`\section{Data}` + '\n' + r`\subsection{Cleaning}`, 'A heading one level down, numbered like 1.1.'],
       [r`\section*{Summary}`, 'The * gives a heading with no number.'],
-      ['First paragraph.\n\nSecond paragraph.', 'A blank line starts a new paragraph. A single line break does nothing.']
+      ['First paragraph.\n\nSecond paragraph.', 'A blank line starts a new paragraph. A single line break does nothing.'],
+      [r`\section*{Education}` + '\n' + r`\section*{Skills}`, 'A CV or a list of attendees uses unnumbered headings like these.']
     ]
   },
   { // 3 Emphasis and typography
@@ -2042,6 +2512,8 @@ const OV = [
       [r`\begin{itemize}` + '\n  ' + r`\item Check data` + '\n  ' + r`\item Run model` + '\n' + r`\end{itemize}`, 'Bullet points. Every entry starts with \\item.'],
       [r`\begin{enumerate}` + '\n  ' + r`\item First` + '\n  ' + r`\item Second` + '\n' + r`\end{enumerate}`, 'Numbered steps. LaTeX does the numbering.'],
       [r`\begin{itemize}` + '\n  ' + r`\item Inputs` + '\n  ' + r`\begin{itemize}` + '\n    ' + r`\item Rates` + '\n  ' + r`\end{itemize}` + '\n' + r`\end{itemize}`, 'For a nested list, put a whole list inside an item.'],
+      [r`\begin{enumerate}` + '\n  ' + r`\item Annuities` + '\n  ' + r`\begin{itemize}` + '\n    ' + r`\item Level` + '\n  ' + r`\end{itemize}` + '\n' + r`\end{enumerate}`, 'The two kinds can mix: numbered outside, bullets inside.'],
+      [r`\begin{itemize}` + '\n  ' + r`\item Equities at 55\%` + '\n' + r`\end{itemize}`, 'A % or & inside an item still needs its backslash.'],
       [r`\begin{itemize}` + '\n  ' + r`\item \textbf{Owner:} Sipho` + '\n' + r`\end{itemize}`, 'Bold labels at the start of an item use \\textbf from skill 3.']
     ],
     uses: '\\textbf'
@@ -2052,7 +2524,8 @@ const OV = [
       [r`If $x = 2$ then the loss is $X - d$.`, 'Dollar signs put maths inside a sentence. Letters come out in italics, which marks them as variables.'],
       [r`The insurer pays` + '\n' + r`\[ Y = X - d \]`, '\\[ and \\] put the maths on its own centred line.'],
       [r`$x^2$ and $X_1$`, '^ makes a superscript and _ a subscript. Without braces they only lift or drop one character.'],
-      [r`$S = X_1 + X_2 + X_3$`, 'Spaces in maths don\'t matter. LaTeX spaces things out itself.']
+      [r`$S = X_1 + X_2 + X_3$`, 'Spaces in maths don\'t matter. LaTeX spaces things out itself.'],
+      [r`$B_1 > B_2$`, 'Comparisons like < and > go inside the maths too.']
     ]
   },
   { // 6 Fractions, powers and roots
@@ -2062,7 +2535,8 @@ const OV = [
       [r`$v^{n+1}$ vs $v^n+1$`, 'A power longer than one character needs braces, or only the first character goes up.'],
       [r`$X_{12}$`, 'The same goes for subscripts.'],
       [r`$\sqrt{x^2 + y^2}$`, 'Square root.'],
-      [r`$\sqrt[3]{x}$`, 'An n-th root takes the n in square brackets.']
+      [r`$\sqrt[3]{x}$`, 'An n-th root takes the n in square brackets.'],
+      [r`$x^{1/2} = \sqrt{x}$`, 'A fraction typed with / can sit in a power, inside the braces.']
     ],
     uses: 'Inline and display maths'
   },
@@ -2075,7 +2549,9 @@ const OV = [
       [r`$\approx \quad \pm \quad \times$`, 'Approximately, plus or minus, times.'],
       [r`$\to \quad \infty \quad \sim \quad \in$`, 'Tends to, infinity, "is distributed as", "is in".'],
       [r`$\ln(1 + i)$`, '\\ln prints upright, as function names should. Typing plain ln gives italic letters.'],
-      [r`$a \quad b$`, '\\quad adds a wide space between two things.']
+      [r`$a \quad b$`, '\\quad adds a wide space between two things.'],
+      [r`$\beta, \gamma, \rho, \pi, \xi, \epsilon$`, 'A few more letters that turn up: beta, gamma, rho, pi, xi and epsilon.'],
+      [r`$\exp(\mu)$`, '\exp prints upright, like \ln.']
     ],
     uses: 'Fractions, powers and roots'
   },
@@ -2088,7 +2564,9 @@ const OV = [
       [r`\[ \lim_{n \to \infty} a_n \]`, 'A limit, with what n tends to underneath.'],
       [r`\[ \left( 1 + \frac{x}{n} \right)^n \]`, '\\left( and \\right) make brackets grow to fit what they hold.'],
       [r`\[ \left[ \frac{x^2}{2} \right]_0^b \]`, 'Square brackets grow too, and can carry limits.'],
-      [r`$\bar{x}$`, 'A bar over a letter, like a sample mean.']
+      [r`$\bar{x}$`, 'A bar over a letter, like a sample mean.'],
+      [r`\[ \left\{ x : x > 5 \right\} \]`, 'Braces need a backslash in maths too, and \left\{ makes them grow.'],
+      [r`\[ \int_{-\infty}^{x} f(u) \, du \]`, 'Limits can be anything, like -\infty.']
     ],
     uses: 'Fractions, Greek letters, \\to and \\infty'
   },
@@ -2097,7 +2575,8 @@ const OV = [
     items: [
       [r`\begin{align*}` + '\n' + r`a &= b + c \\` + '\n' + r`  &= d` + '\n' + r`\end{align*}`, '& marks where the lines line up, usually just before =. \\\\ ends each line.'],
       [r`\begin{align}` + '\n' + r`x + y &= 5 \\` + '\n' + r`x - y &= 1` + '\n' + r`\end{align}`, 'Without the * every line gets a number.'],
-      [r`$X_1 + \dots + X_n$`, '\\dots prints three dots for "and so on".']
+      [r`$X_1 + \dots + X_n$`, '\\dots prints three dots for "and so on".'],
+      [r`\begin{align*}` + '\n' + r`x + 2 &\leq 7 \\` + '\n' + r`x &\leq 5` + '\n' + r`\end{align*}`, 'The & can go before any sign, not only =.']
     ],
     uses: 'Fractions, \\times'
   },
@@ -2107,7 +2586,9 @@ const OV = [
       [r`\[ \begin{pmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{pmatrix} \]`, 'Round brackets. & goes between entries and \\\\ between rows.'],
       [r`\[ \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \]`, 'Square brackets.'],
       [r`\[ \det \begin{vmatrix} a & b \\ c & d \end{vmatrix} \]`, 'Straight bars for a determinant. \\det prints the word upright.'],
-      [r`\[ Y = \begin{cases} 0 & X \leq d \\ X - d & X > d \end{cases} \]`, 'A piecewise formula: the value, then & and its condition.']
+      [r`\[ Y = \begin{cases} 0 & X \leq d \\ X - d & X > d \end{cases} \]`, 'A piecewise formula: the value, then & and its condition.'],
+      [r`\[ v = \begin{bmatrix} 3 \\ -1 \end{bmatrix} \]`, 'A column vector is a matrix with one entry per row.'],
+      [r`\[ r = \begin{cases} 0.01 & \text{age} < 30 \\ 0.02 & \text{age} \geq 30 \end{cases} \]`, '\text{...} prints a word upright inside maths.']
     ],
     uses: '\\leq, fractions'
   },
@@ -2122,7 +2603,9 @@ const OV = [
       [r`$\bar{A}_{x}$`, 'A bar on top for continuous versions.'],
       [r`$i^{(12)}$`, 'A nominal rate: brackets inside the superscript.'],
       [r`$\mathbb{E}[S]$, $\operatorname{Var}(S)$`, 'Blackboard-bold E, and Var printed upright.'],
-      [r`$\mu_{x+t}$`, 'The force of mortality, with a longer subscript in braces.']
+      [r`$\mu_{x+t}$`, 'The force of mortality, with a longer subscript in braces.'],
+      ["${}_{t}V_{x}$, ${}_{n}E_{x}$, $e_{x}$", 'Reserves, pure endowments and the expectation of life use the same left-subscript trick.'],
+      [r`$\frac{d}{dx} \ln l_x$`, 'A derivative is written as a fraction: \\frac{d}{dx}.']
     ],
     uses: 'Sums, integrals, \\left and \\right'
   },
@@ -2134,7 +2617,8 @@ const OV = [
       [r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + r`$\ann{10}$`, '[1] means the command takes one input, and #1 is where it goes.'],
       [r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + r`$\tpx{5}{40}$`, 'Two inputs: #1 and #2, in order.'],
       [r`\newcommand{\client}{Kudu Re}` + '\n' + r`\client{} signs off.`, 'In text, write \\client{} before a space, or LaTeX swallows the space.'],
-      [r`$\mathbb{E}[X \mid Y]$`, '\\mid is the "given" bar in conditional expectations.']
+      [r`$\mathbb{E}[X \mid Y]$`, '\\mid is the "given" bar in conditional expectations.'],
+      [r`\newcommand{\pr}{\mathbb{P}}` + '\n' + r`\DeclareMathOperator{\Cov}{Cov}`, 'Other jobs ask for commands like these, or \adue with two inputs for annuities-due.']
     ],
     uses: 'Actuarial notation'
   },
@@ -2145,7 +2629,8 @@ const OV = [
       [r`\begin{tabular}{lr}` + '\n' + r`\toprule` + '\n' + r`Year & Claims \\` + '\n' + r`\midrule` + '\n' + r`2024 & 120 \\` + '\n' + r`\bottomrule` + '\n' + r`\end{tabular}`, 'The three rules give clean lines: top, under the header, and bottom.'],
       [r`\begin{table}[h]` + '\n' + r`\centering` + '\n' + r`\caption{Claims by year}` + '\n' + r`\begin{tabular}{lr}` + '\n' + r`2024 & 120 \\` + '\n' + r`\end{tabular}` + '\n' + r`\end{table}`, 'The table environment adds a numbered caption. \\centering centres it, and the caption goes above.'],
       [r`\begin{tabular}{lrr}` + '\n' + r` & \multicolumn{2}{c}{Rate} \\` + '\n' + r`\cmidrule{2-3}` + '\n' + r`Age & M & F \\` + '\n' + r`\end{tabular}`, '\\multicolumn{2}{c}{...} makes one cell span two columns. \\cmidrule{2-3} draws a short line under columns 2 to 3.'],
-      [r`\begin{tabular}{lr}` + '\n' + r`Lapse rate & 4.5\% \\` + '\n' + r`\end{tabular}`, 'A % in a cell still needs its backslash.']
+      [r`\begin{tabular}{lr}` + '\n' + r`Lapse rate & 4.5\% \\` + '\n' + r`\end{tabular}`, 'A % in a cell still needs its backslash.'],
+      [r`\begin{tabular}{lr}` + '\n' + r`20--29 & 45 \\` + '\n' + r`\end{tabular}`, 'Age bands in a table use an en dash, like anywhere else.']
     ],
     uses: 'Special characters'
   },
@@ -2256,6 +2741,7 @@ function showJob() {
   $('srclab').innerHTML = job.mode === 'bib' ? 'Your BibTeX entry' : 'Your LaTeX';
   $('draftlab').textContent = job.mode === 'bib' ? 'The reference they want in BibTeX' : 'What the client sent (type it all yourself)';
   $('draft').textContent = job.mode === 'bib' ? (job.ref || job.start.replace(/^%\s*/, '')) : job.start;
+  $('target').classList.remove('marked');
   try { $('target').innerHTML = E.targetPreview(job); } catch (e) { $('target').innerHTML = '<p class="texerr">This job broke. Skip it.</p>'; }
   $('src').value = sj.src;
   $('mine').classList.remove('ok');
@@ -2327,7 +2813,16 @@ function submit() {
   } else {
     if (attempts === 1 && !revealed) S.streak = 0;
     fb.push(...res.msgs.slice(0, 3).map(m => `<div class="msg">${E.esc(m)}</div>`));
-    for (const t of (res.tips || []).slice(0, 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
+    let ptrs = [], marked = null;
+    try { ptrs = E.pointers(src, job); } catch (e) { }
+    try { marked = E.markDiff(src, job); } catch (e) { }
+    if (ptrs.length) fb.push(`<div class="tip where"><b>Where to look in your LaTeX</b> (tap a line to jump there):${ptrs.map(p => { const m = /^Line (\d+)/.exec(p); return `<button class="ptr" type="button"${m ? ' data-line="' + m[1] + '"' : ''}>${E.esc(p)}</button>`; }).join('')}</div>`);
+    if (marked) {
+      clearTimeout(previewTimer);
+      $('mine').innerHTML = marked.mine; $('target').innerHTML = marked.target; $('target').classList.add('marked');
+      fb.push(`<div class="dxkey"><span class="dx-bad">red</span> is wrong or extra in yours, <span class="dx-miss">▲</span> means something is missing there, and <span class="dx-need">yellow</span> on the client's version is what yours doesn't match yet. The marks clear when you type.</div>`);
+    }
+    for (const t of (res.tips || []).slice(0, ptrs.length ? 1 : 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
     if (revealed) fb.push(answerHTML());
   }
   $('fb').innerHTML = fb.join('');
@@ -2636,7 +3131,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('confir
 $('ovbtn').onclick = () => openOverview(job.tier);
 $('skip').onclick = () => { S.streak = 0; newJob(S.cur); };
 $('reset').onclick = () => { $('src').value = ''; S.job.src = ''; updatePreview(); $('src').focus(); };
-$('src').addEventListener('input', () => { S.job.src = $('src').value; if (passed) return; updatePreview(); $('mine').classList.remove('ok'); });
+$('src').addEventListener('input', () => { S.job.src = $('src').value; clearMarks(); if (passed) return; updatePreview(); $('mine').classList.remove('ok'); });
+function clearMarks() {
+  if (!$('target').classList.contains('marked')) return;
+  $('target').classList.remove('marked');
+  try { $('target').innerHTML = E.targetPreview(job); } catch (e) { }
+}
+$('fb').addEventListener('click', e => {
+  const b = e.target.closest('.ptr[data-line]'); if (!b) return;
+  const ta = $('src'), lines = ta.value.split('\n'), n = Math.min(+b.dataset.line, lines.length) - 1;
+  let a = 0; for (let i = 0; i < n; i++) a += lines[i].length + 1;
+  ta.focus(); ta.setSelectionRange(a, a + lines[n].length);
+  const lh = parseFloat(getComputedStyle(ta).lineHeight) || 20; ta.scrollTop = Math.max(0, n * lh - ta.clientHeight / 3);
+});
 $('src').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); return; }
   if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText('  ', a, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
