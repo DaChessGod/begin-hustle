@@ -121,6 +121,7 @@ textarea, code, pre, .draft, .kbd, .bk, .ptr, .paper pre.verb { font-variant-lig
 .paper .fnotes { border-top: 1px solid #b8b3a8; width: 40%; padding-top: .3em; margin-top: 1em; }
 .paper .fnotes p { width: 250%; font-size: .82em; margin: 0 0 .2em; text-align: left; }
 .paper p.hasfill { display: flex; flex-wrap: wrap; align-items: baseline; text-align: left; white-space: pre-wrap; }
+.paper p.hasfill > .brk { flex-basis: 100%; height: 0; }
 .paper .fill { flex: 1; min-width: 1em; display: inline-block; align-self: flex-end; }
 .paper .fill.f-dot { border-bottom: 2px dotted #8a877f; margin: 0 .3em .35em; }
 .paper .fill.f-rule { border-bottom: 1px solid currentColor; margin: 0 .2em .3em; }
@@ -486,6 +487,149 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .speed.warn .spfill { background: linear-gradient(90deg, #e09400, #ffc23d); box-shadow: 0 0 10px rgba(255, 194, 61, .45); }
 .speed.hot .spfill { background: linear-gradient(90deg, #d0261c, #ff5f52); box-shadow: 0 0 12px rgba(255, 95, 82, .6); }
 @media (prefers-reduced-motion: reduce) { .money.bump { animation: none; } }
+
+/* ---------- panel cards: skills, upgrades, events ---------- */
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.panelnote { margin: 10px 0 0; line-height: 1.45; }
+.panelnote.top { margin: 0 0 10px; }
+.btn.wide { width: 100%; justify-content: center; margin-top: 8px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.tag.blue { color: var(--accent); background: var(--accentbg); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.tag.green { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+.tag.amber { color: light-dark(#a35f00, #ffc66b); background: color-mix(in srgb, #ffa31a 15%, transparent); border-color: color-mix(in srgb, #ffa31a 45%, transparent); }
+.tag.gold { color: light-dark(#8a6400, var(--gold)); background: color-mix(in srgb, var(--gold) 16%, transparent); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.sk, .up, .evc { position: relative; padding: 10px 12px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); transition: border-color .15s, box-shadow .15s, transform .1s; }
+.sk .nm, .up .nm, .evc .nm, .evlog .nm { font-weight: 650; flex: 1; min-width: 0; }
+.sk .sub, .up .sub, .evc .sub, .evlog .sub { color: var(--muted); font-size: 13.5px; line-height: 1.4; margin-top: 6px; }
+.skh, .uph, .evh { display: flex; align-items: center; gap: 8px; }
+.skn { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--accentbg); color: var(--accent); }
+.skm { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
+.skm .pips { margin-left: 0; }
+.skpay { font-size: 13px; font-weight: 650; color: light-dark(#8a6400, var(--gold)); }
+.skbar, .rbar { height: 7px; border-radius: 99px; background: light-dark(rgba(20, 50, 110, .10), rgba(255, 255, 255, .08)); overflow: hidden; }
+.skbar { margin-top: 8px; }
+.skbar > i, .rbar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 8px color-mix(in srgb, var(--accent2) 50%, transparent); transition: width .4s; }
+.rbar.money > i { background: linear-gradient(90deg, #e0a100, var(--gold)); box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 50%, transparent); }
+.rbar.thin { height: 5px; margin-top: 6px; }
+.sktags { margin-top: 7px; display: flex; gap: 6px; flex-wrap: wrap; }
+.sk.cur { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: linear-gradient(135deg, var(--accentbg), var(--panel2) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), var(--shadow); }
+.sk.cur .skn { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.sk.mast { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.sk.mast .skn { background: linear-gradient(135deg, #e0a100, var(--gold)); color: #3a2a00; }
+.sk.mast .skbar > i { background: linear-gradient(90deg, #e0a100, var(--gold)); }
+.sk.next { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.sk.next.ready { border-style: solid; border-color: var(--green); box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 30%, transparent), 0 0 18px color-mix(in srgb, var(--green) 25%, transparent); }
+.req { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.req > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req .rv { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; text-align: right; }
+.sk.lock { display: flex; align-items: center; gap: 8px; padding: 7px 12px; opacity: .62; background: transparent; border-style: dashed; }
+.sk.lock .skn { background: var(--panel2); color: var(--muted); width: 22px; height: 22px; }
+.sk.lock .nm { font-weight: 550; color: var(--muted); }
+.lockc { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.upi { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; background: var(--accentbg); }
+.uplv { display: inline-flex; gap: 3px; flex: none; }
+.uplv i { width: 8px; height: 14px; border-radius: 3px; border: 1.5px solid var(--line); }
+.uplv i.on { background: linear-gradient(180deg, var(--accent2), var(--accent)); border-color: transparent; box-shadow: 0 0 6px color-mix(in srgb, var(--accent2) 45%, transparent); }
+.uplv i.nx { border-color: var(--accent); border-style: dashed; }
+.up .sub b { color: var(--ink); font-weight: 600; }
+.up.buy { border-color: color-mix(in srgb, var(--green) 60%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 25%, transparent), 0 0 16px color-mix(in srgb, var(--green) 20%, transparent); }
+.up.buy .upi { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.up.lock { opacity: .6; }
+.up.lock .upi, .up.wait .upi { filter: grayscale(.7); }
+.up.max { border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+.up.max .uplv i.on { background: linear-gradient(180deg, var(--gold), #e0a100); }
+.upmax { margin-top: 8px; font-size: 13px; font-weight: 650; color: light-dark(#8a6400, var(--gold)); }
+.uplock { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.evsec { margin: 14px 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.evsec:first-child { margin-top: 0; }
+.evsec .muted { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.evi { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; font-size: 17px; background: color-mix(in srgb, #ffa31a 16%, transparent); }
+.evc { margin-bottom: 8px; }
+.evc .acts { display: flex; gap: 6px; margin-top: 9px; }
+.evc.offer { border-color: color-mix(in srgb, #ffa31a 60%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, #ffa31a 12%, transparent), var(--panel2) 70%); box-shadow: 0 0 14px color-mix(in srgb, #ffa31a 18%, transparent); }
+.evc.active { border-color: color-mix(in srgb, var(--green) 60%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--green) 12%, transparent), var(--panel2) 70%); }
+.evc.active .evi { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.evlog { display: flex; gap: 10px; align-items: flex-start; padding: 8px 2px; border-top: 1px solid var(--line); }
+.evlog .evi { width: 26px; height: 26px; font-size: 14px; background: var(--panel2); }
+.evlog .sub { margin-top: 2px; }
+.evlog.dec { opacity: .6; }
+.evempty { text-align: center; padding: 6px 4px; }
+.evbig { font-size: 34px; margin-bottom: 4px; filter: grayscale(.3); }
+.evmore { font-size: 13px; opacity: .85; font-weight: 600; }
+/* lasting event count */
+.cnt { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; font: 700 11.5px/1 system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, #ff7a1a, #ff3d5a); box-shadow: 0 0 0 2px var(--panel), 0 0 10px rgba(255, 90, 60, .7); }
+.cnt[hidden] { display: none; }
+.rl .cnt { position: absolute; top: 2px; right: 3px; animation: cntglow 1.8s ease-in-out infinite; }
+.tab .cnt { margin-left: 5px; vertical-align: 1px; box-shadow: none; }
+.cnt.pop { animation: cntpop .5s ease-out, cntglow 1.8s ease-in-out .5s infinite; }
+@keyframes cntpop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes cntglow { 50% { box-shadow: 0 0 0 2px var(--panel), 0 0 16px rgba(255, 90, 60, 1); } }
+.evpill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
+.evpill[hidden] { display: none; }
+.evpill.wait { color: #fff; background: linear-gradient(135deg, #ff8a1a, #ff4d5a); box-shadow: 0 2px 12px rgba(255, 90, 60, .45); animation: pillpulse 2.2s ease-in-out infinite; }
+.evpill.wait b { font-size: 15px; }
+.evpill.on { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+.evpill:hover { filter: brightness(1.08); }
+@keyframes pillpulse { 50% { box-shadow: 0 2px 20px rgba(255, 90, 60, .8); } }
+@media (prefers-reduced-motion: reduce) { .cnt, .evpill.wait { animation: none !important; } }
+
+/* ---- skills view and overview, livelier ---- */
+.ski { position: relative; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font: 700 17px/1 var(--mono); color: #fff; background: linear-gradient(140deg, hsl(var(--h) 75% 58%), hsl(calc(var(--h) + 40) 70% 42%)); box-shadow: 0 3px 10px hsl(var(--h) 70% 40% / .35), inset 0 1px 0 rgba(255,255,255,.35); text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.ski b { position: absolute; right: -5px; bottom: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; font: 700 10.5px/17px system-ui, sans-serif; text-align: center; background: var(--panel); color: var(--ink); border: 1px solid var(--line); text-shadow: none; }
+.ski.nx { filter: saturate(.55); opacity: .9; }
+.ski.lk { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; filter: grayscale(1); opacity: .55; box-shadow: none; }
+.ski.lk b { display: none; }
+.skh { display: flex; align-items: center; gap: 10px; }
+.skt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.skt .nm { flex: none; }
+.skm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.skm .skpay { margin-left: auto; }
+.btn.ghost { background: transparent; border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); color: var(--accent); }
+.btn.ghost:hover { background: var(--accentbg); }
+.srow { display: inline-flex; gap: 2px; font-size: 17px; line-height: 1; letter-spacing: 0; }
+.srow i { font-style: normal; color: color-mix(in srgb, var(--muted) 45%, transparent); transition: transform .2s; }
+.srow i.on { color: var(--gold); text-shadow: 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent); animation: starin .5s ease-out both; }
+.srow i.bs { margin-left: 4px; position: relative; }
+.srow i.bs.on { color: #c58bff; text-shadow: 0 0 9px rgba(197,139,255,.75); }
+.srow i:hover { transform: scale(1.25) rotate(-8deg); }
+@keyframes starin { from { transform: scale(.4) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.25); } to { transform: none; opacity: 1; } }
+.skhero { margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 14%, var(--panel2)), var(--panel2) 65%); }
+.skhs .big { font-size: 22px; font-weight: 750; color: var(--gold); text-shadow: 0 0 10px color-mix(in srgb, var(--gold) 40%, transparent); }
+.skhs2 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
+.skbar.hero > i { background: linear-gradient(90deg, #e0a100, var(--gold)); }
+.sk.cur { animation: curglow 3.2s ease-in-out infinite; }
+@keyframes curglow { 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent); } }
+.tag.live::first-letter { color: var(--green); }
+.sk.mast { background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 16%, var(--panel2)), var(--panel2) 70%); }
+.sk.mast .ski { box-shadow: 0 0 0 2px var(--gold), 0 3px 14px color-mix(in srgb, var(--gold) 50%, transparent); }
+.skact { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.skact .btn:first-child { flex: 1; }
+.sk.lock { gap: 10px; }
+button.lockc { background: none; border: 0; padding: 2px 4px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--muted); }
+button.lockc:hover { background: var(--accentbg); color: var(--accent); }
+.sk:not(.lock):hover { transform: translateY(-1px); }
+.ovnav { position: sticky; top: -1px; z-index: 3; display: flex; gap: 6px; align-items: center; margin: -4px -4px 10px; padding: 6px 4px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.ovnav select { flex: 1; min-width: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: inherit; font-size: 14px; }
+.ovhero { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.ovhero .ski { width: 48px; height: 48px; font-size: 20px; border-radius: 14px; }
+.ovhero .ski.lk { width: 48px; height: 48px; }
+.ovht { flex: 1; min-width: 0; }
+.ovname { font-size: 20px; font-weight: 750; }
+.ovht .srow { font-size: 14px; vertical-align: -1px; }
+.ovlock { margin: 6px 0; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--line); color: var(--muted); }
+.ovreq { margin: 6px 0 2px; }
+.ovchip { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 650; vertical-align: 1px; }
+.ovchip.ok { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+.ovchip.new { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.ovitem { transition: background .2s; border-radius: 8px; }
+.ovitem.met .num { color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .sk.cur, .srow i.on { animation: none; } }
+
+.fb .tip.ans { border-left-color: var(--red, #e5484d); }
+.ansh { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.ansh span { color: var(--muted); font-size: 13.5px; }
+.anscap { margin: 8px 0 3px; font-size: 12px; font-weight: 650; letter-spacing: .02em; color: var(--muted); text-transform: uppercase; }
+.ansc { font: 13px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--editor); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
 </style>
 </head>
 <body>
@@ -494,6 +638,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
   <div class="money" id="money">R 0</div>
   <div class="rate" id="rate">Retainers R 0 a minute</div>
   <div class="stars" id="stars"></div>
+  <button class="evpill" id="evpill" hidden title="Open the Events panel"></button>
   <div class="sp"></div>
   <button class="iconbtn" id="tourbtn" title="Take the tour again">Tour</button>
   <button class="iconbtn" id="savesbtn" title="Save slots, export and import">Saves</button>
@@ -562,7 +707,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
       <button class="rl" data-rail="skills" title="Skills: learn new skills and switch between them"><span class="ri">🎓</span>Skills<i class="dot"></i></button>
       <button class="rl" data-rail="manual" title="Manual: lessons and worked examples"><span class="ri">📖</span>Manual</button>
       <button class="rl" data-rail="shop" title="Upgrades"><span class="ri">🛠</span>Upgrades<i class="dot"></i></button>
-      <button class="rl" data-rail="events" title="Office events"><span class="ri">📅</span>Events</button>
+      <button class="rl" data-rail="events" title="Office events"><span class="ri">📅</span>Events<b class="cnt" id="evcnt" hidden></b></button>
       <button class="rl" data-rail="stats" title="Stats"><span class="ri">📊</span>Stats</button>
     </nav>
     <div class="card sidecard">
@@ -575,7 +720,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
           <button class="tab" role="tab" data-tab="skills" aria-selected="true">Skills</button>
           <button class="tab" role="tab" data-tab="manual" aria-selected="false">Manual</button>
           <button class="tab" role="tab" data-tab="shop" aria-selected="false">Upgrades</button>
-          <button class="tab" role="tab" data-tab="events" aria-selected="false">Events</button>
+          <button class="tab" role="tab" data-tab="events" aria-selected="false">Events<b class="cnt tabcnt" id="evtabcnt" hidden></b></button>
           <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
         </div>
       </div>
@@ -1779,7 +1924,9 @@ function runsHTML(runs) {
   return out.join('');
 }
 const hasFill = runs => runs.some(r => r.k === 'fill');
-const pHTML = runs => hasFill(runs) ? `<p class="hasfill">${runsHTML(runs)}</p>` : `<p>${runsHTML(runs)}</p>`;
+// in a paragraph with \hfill or \dotfill each \\ starts a new row, and the fills share only their own row's space
+const fillBreaks = h => h.replace(/<br>[ \t\n]*/g, '<span class="brk"></span>');
+const pHTML = runs => hasFill(runs) ? `<p class="hasfill">${fillBreaks(runsHTML(runs))}</p>` : `<p>${runsHTML(runs)}</p>`;
 const onlyFill = runs => runs.length > 0 && runs.every(r => r.k === 'fill' || (r.k === 'txt' && !r.s.trim()));
 const authorsSplit = runs => {
   const g = [[]]; runs.forEach(r => r.k === 'and' ? g.push([]) : g[g.length - 1].push({ ...r }));
@@ -2575,7 +2722,7 @@ function markPair(t, p) {
   if (t.t === 'h' || t.t === 'p' || t.t === 'caption') {
     const [th, ph] = markRuns(t.runs, p.runs);
     const inner = (b, h) => b.t === 'h' ? (b.lvl >= 4 ? `<h6 class="sec l${b.lvl}">${h}</h6>` : `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${h}</h${b.lvl + 2}>`)
-      : b.t === 'p' ? `<p${hasFill(b.runs) ? ' class="hasfill"' : ''}>${h}</p>` : capHTML(b, h);
+      : b.t === 'p' ? (hasFill(b.runs) ? `<p class="hasfill">${fillBreaks(h)}</p>` : `<p>${h}</p>`) : capHTML(b, h);
     return [wrapT(inner(t, th), 'dx-tdiff'), wrapT(inner(p, ph), 'dx-diff')];
   }
   if (t.t === 'list' && !t.desc) {
@@ -2919,7 +3066,7 @@ function genEmphasis() {
   const names = { b: 'bold', i: 'italic', t: 'typewriter', u: 'underline' };
   let start = '', target = '', hint = '';
   if (kind !== 'typo') {
-    const words = pickT('emphS', EMPH).split(' ');
+    const words = (Math.random() < 0.65 ? VX.sentence(int(7, 13), '.').slice(0, -1) : pickT('emphS', EMPH)).split(' ');
     const n = int(1, 3); const idx = sample(words.map((w, i) => i).filter(i => words[i].length > 3), n);
     const styles = idx.map(() => pick(['b', 'b', 'i', 'i', 'i', 'u']));
     const tw = words.map((w, i) => idx.includes(i) ? wrap[styles[idx.indexOf(i)]](w) : w);
@@ -2945,6 +3092,13 @@ function genEmphasis() {
       [`Read sections ${c1}-${c1 + 1} first - they are short.`, `Read sections ${c1}--${c1 + 1} first --- they are short.`],
       [`Office hours: Monday-Friday, ${h}:00-${h + 1}:00.`, `Office hours: Monday--Friday, ${h}:00--${h + 1}:00.`]
     ]);
+    if (Math.random() < 0.6) { // a fresh sentence with the same typing tricks
+      const s1 = VX.sentence(int(5, 9), '.').slice(0, -1), q = pick(['best estimate', 'ultimate', 'select', 'prudent', 'clean', 'final', 'simple', 'official', 'urgent', 'quick', 'small', 'temporary', 'standard', 'cheap', 'safe', 'easy']);
+      const aside = pick(['as always', 'again', 'or so we hope', 'as usual', 'for the third time', 'which nobody expected', 'just in time', 'of course', 'to be fair', 'for now', 'at last', 'oddly enough']);
+      const g = [[`${s1} - ${aside}.`, `${s1} --- ${aside}.`], [`${s1}, so the "${q}" version stays.`, `${s1}, so the \`\`${q}'' version stays.`], [`${s1}, see pages ${p1}-${p2}.`, `${s1}, see pages ${p1}--${p2}.`],
+        [`${s1} - and it covers ${y1}-${y2}.`, `${s1} --- and it covers ${y1}--${y2}.`], [`${s1}, but only the '${q}' part.`, `${s1}, but only the \`${q}' part.`], [`The "${q}" option - ${aside} - wins.`, `The \`\`${q}'' option --- ${aside} --- wins.`]];
+      T[0] = 0; const x = pick(g); T.splice(0, 2, x[0], x[1]);
+    }
     start += (start ? ' ' : '') + T[0]; target += (target ? ' ' : '') + T[1];
     hint += (hint ? ' ' : '') + "Ranges use an en dash: 20--65. A break in a sentence uses an em dash: ---. Quotes open with `` and close with '' (single quotes: ` and ').";
   }
@@ -2980,7 +3134,7 @@ function genLists() {
     target = lead + `\n\\begin{${outer}}\n` + keys.map(k => `  \\item ${k}\n  \\begin{itemize}\n${pool[k].map(s => `    \\item ${s}`).join('\n')}\n  \\end{itemize}`).join('\n') + `\n\\end{${outer}}`;
     if (outer === 'enumerate') extra = ' The outer list here is numbered and the inner one has bullets.';
   } else {
-    const L = LISTS[kind];
+    const L = Math.random() < 0.55 ? { lead: VX.fill(pick(['To do for the {T}:', 'Before the {M} meeting:', '{N}\'s list for {W}:', 'Things to check in the {T}:', 'Open points from {Pl}:', 'For the {D} team:', 'Plan for {M}:', 'Steps for the {A} {T}:', 'Still to do before {W}:', 'Agreed with {C}:', 'From the {W} call:', 'Notes for {N}:'])), items: Array.from({ length: 6 }, () => VX.item(int(4, 8))) } : LISTS[kind];
     const ol = L.ol === undefined ? Math.random() < 0.5 : L.ol;
     const items = L.keep ? L.items.slice() : sample(L.items, Math.min(L.items.length, int(3, 5)));
     const emph = Math.random() < 0.3 ? int(0, items.length - 1) : -1;
@@ -3290,8 +3444,8 @@ function genMacros() {
       answer: r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + `\\[ \\ann{${n}} + v^{${n}} \\ann{${m}} = \\ann{${n + m}} \\]` }),
     () => ({ start: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, target: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, cmd: r`\tpx with two arguments, so \tpx{t}{x} gives {}_{t}p_{x}`, requires: [req(r`\\newcommand\s*\{?\s*\\tpx\s*\}?\s*\[2\]`, 'Define \\tpx with two arguments: \\newcommand{\\tpx}[2]{{}_{#1}p_{#2}}.'), req(r`\\tpx\s*\{`, 'Use \\tpx{..}{..} for all three probabilities.', 3)],
       answer: r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + `\\[ \\tpx{${t}}{${x}} \\, \\tpx{${s}}{${x + t}} = \\tpx{${t + s}}{${x}} \\]` }),
-    () => ({ start: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, target: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, cmd: `\\client for the company name (watch the space after it: use \\client{} before a space)`, requires: [req(r`\\newcommand\s*\{?\s*\\client\s*\}?`, `Define \\client with \\newcommand{\\client}{${c}}.`), req(r`\\client(?![A-Za-z])`, 'Use \\client in all three places.', 4)],
-      answer: `\\newcommand{\\client}{${c}}\n\\client{} wrote the basis. \\client{} also checked the data, and \\client{} signs off.` }),
+    () => { const sx = pick([['wrote the basis.', 'also checked the data, and', 'signs off.'], ['owns the model.', 'pays for the review, and', 'gets the final report.'], ['sent the data late.', 'asked for a discount, and', 'wants it by Friday.'], ['chose the tables.', 'agreed the assumptions, and', 'will present the results.'], ['runs the fund.', 'set the deadline, and', 'reads every page.'], ['started the project.', 'hired two new analysts, and', 'expects a short summary.']]); return ({ start: `${c} ${sx[0]} ${c} ${sx[1]} ${c} ${sx[2]}`, target: `${c} ${sx[0]} ${c} ${sx[1]} ${c} ${sx[2]}`, cmd: `\\client for the company name (watch the space after it: use \\client{} before a space)`, requires: [req(r`\\newcommand\s*\{?\s*\\client\s*\}?`, `Define \\client with \\newcommand{\\client}{${c}}.`), req(r`\\client(?![A-Za-z])`, 'Use \\client in all three places.', 4)],
+      answer: `\\newcommand{\\client}{${c}}\n\\client{} ${sx[0]} \\client{} ${sx[1]} \\client{} ${sx[2]}` }); },
     () => ({ start: r`\[ \mathbb{P}(A \cup B) = \mathbb{P}(A) + \mathbb{P}(B) - \mathbb{P}(A \cap B) \]`, target: r`\[ \mathbb{P}(A \cup B) = \mathbb{P}(A) + \mathbb{P}(B) - \mathbb{P}(A \cap B) \]`, cmd: r`\pr for \mathbb{P}`, requires: [req(r`\\(newcommand|renewcommand)\s*\{?\s*\\pr\s*\}?`, 'Define \\pr with \\newcommand{\\pr}{\\mathbb{P}}.'), req(r`\\pr(?![A-Za-z])`, 'Use \\pr for all four probabilities.', 5)],
       answer: r`\newcommand{\pr}{\mathbb{P}}` + '\n' + r`\[ \pr(A \cup B) = \pr(A) + \pr(B) - \pr(A \cap B) \]` }),
     () => ({ start: r`\[ \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2 \operatorname{Cov}(X, Y) \]`, target: r`\[ \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2 \operatorname{Cov}(X, Y) \]`, cmd: r`\Var and \Cov, both with \DeclareMathOperator`, requires: [defVar, req(r`\\DeclareMathOperator\s*\{?\s*\\Cov`, 'Define \\Cov with \\DeclareMathOperator{\\Cov}{Cov}.'), req(r`\\Var(?![A-Za-z])`, 'Use \\Var for every Var.', 4), req(r`\\Cov(?![A-Za-z])`, 'Use \\Cov for the covariance.', 2)],
@@ -3426,20 +3580,22 @@ function genRefs() {
   }
   if (kind === 'subsec') {
     const lab = `sec:checks${sfx}`;
+    const [pre, post] = pick([['The checks in Section', 'leave enough data to fit the model.'], ['After the cleaning in Section', 'we kept most of the records.'], ['The rules in Section', 'removed about one row in twenty.'], ['Thanks to the work in Section', 'the model fits on clean data.'], ['As the checks in Section', 'show, the extract is complete.'], ['The steps in Section', 'were agreed with the data team.'], ['Without the fixes in Section', 'the totals would not match.'], ['The filters from Section', 'are applied again here.']]);
     return {
       brief: 'Make the reference to the earlier subsection automatic with \\label and \\ref.',
-      start: `\\section{Method}\n\\subsection{Data checks}\nWe removed duplicate policies and impossible dates.\n\n\\subsection{Model}\nThe checks in Section 1.1 leave enough data to fit the model.`,
-      target: `\\section{Method}\n\\subsection{Data checks}\n\\label{${lab}}\nWe removed duplicate policies and impossible dates.\n\n\\subsection{Model}\nThe checks in Section~\\ref{${lab}} leave enough data to fit the model.`,
+      start: `\\section{Method}\n\\subsection{Data checks}\nWe removed duplicate policies and impossible dates.\n\n\\subsection{Model}\n${pre} 1.1 ${post}`,
+      target: `\\section{Method}\n\\subsection{Data checks}\n\\label{${lab}}\nWe removed duplicate policies and impossible dates.\n\n\\subsection{Model}\n${pre}~\\ref{${lab}} ${post}`,
       requires: [useRef, useLabel],
       hint: r`\label works for subsections too: put it right after \subsection{...}, then Section~\ref{...} prints 1.1.`
     };
   }
   const t1 = pick(['Data', 'Method', 'Assumptions']), t2 = pick(['Results', 'Discussion', 'Conclusion']);
   const lab = `sec:${t1.toLowerCase()}${sfx}`;
+  const [pre, post] = pick([['As explained in Section', ', the approach is standard.'], ['The method in Section', ' follows the industry guide.'], ['Section', ' sets out the inputs we used.'], ['Using the inputs from Section', ', the results look stable.'], ['As Section', ' shows, the data is sound.'], ['The choices in Section', ' drive most of the change.'], ['We follow Section', ' closely here.'], ['Compared with Section', ', nothing surprising came up.']]);
   return {
     brief: 'Make the reference to the earlier section automatic with \\label and \\ref.',
-    start: `\\section{Introduction}\nThis note sets out the approach.\n\n\\section{${t1}}\nThe details are here.\n\n\\section{${t2}}\nAs explained in Section 2, the approach is standard.`,
-    target: `\\section{Introduction}\nThis note sets out the approach.\n\n\\section{${t1}}\n\\label{${lab}}\nThe details are here.\n\n\\section{${t2}}\nAs explained in Section~\\ref{${lab}}, the approach is standard.`,
+    start: `\\section{Introduction}\nThis note sets out the approach.\n\n\\section{${t1}}\nThe details are here.\n\n\\section{${t2}}\n${pre} 2${post}`,
+    target: `\\section{Introduction}\nThis note sets out the approach.\n\n\\section{${t1}}\n\\label{${lab}}\nThe details are here.\n\n\\section{${t2}}\n${pre}~\\ref{${lab}}${post}`,
     requires: [useRef, useLabel],
     hint: r`Put \label{sec:name} right after \section{...}, then write Section~\ref{sec:name}. The ~ stops a line break between "Section" and the number.`
   };
@@ -3492,7 +3648,7 @@ function genCite() {
     [3, (a, b, c) => [`Three standard texts ${ay(a)} ${ay(b)} ${ay(c)} cover this material.`, `Three standard texts \\cite{${k(a)},${k(b)},${k(c)}} cover this material.`]],
     [3, (a, b, c) => [`We take the data approach of ${ay(a)} and the model of ${ay(b)} ${ay(c)}.`, `We take the data approach of \\cite{${k(a)}} and the model of \\cite{${k(b)},${k(c)}}.`]],
     [4, (a, b, c, d) => [`See ${ay(a)} for ${tp(a)} and ${ay(b)} ${ay(c)} for ${tp(b)}; ${ay(d)} gives more examples.`, `See \\cite{${k(a)}} for ${tp(a)} and \\cite{${k(b)},${k(c)}} for ${tp(b)}; \\cite{${k(d)}} gives more examples.`]],
-    [4, (a, b, c, d) => [`Reading list for the module: ${ay(a)}, ${ay(b)}, ${ay(c)} and ${ay(d)}.`, `Reading list for the module: \\cite{${k(a)}}, \\cite{${k(b)}}, \\cite{${k(c)}} and \\cite{${k(d)}}.`]]
+    [4, (a, b, c, d) => { const L = pick(['Reading list for the module:', 'Start with these:', 'Core reading:', 'Before the exam, read', 'Our main sources are', 'For background, see', 'The tutor suggests']); return [`${L} ${ay(a)}, ${ay(b)}, ${ay(c)} and ${ay(d)}.`, `${L} \\cite{${k(a)}}, \\cite{${k(b)}}, \\cite{${k(c)}} and \\cite{${k(d)}}.`]; }]
   ];
   const [cnt, f] = pickT('cite', S);
   const [start, target] = f(...sample(LIB, cnt));
@@ -3880,6 +4036,9 @@ function texTokens(src) {
   if (/``/.test(s)) out.add('``');
   if (/(?<!\\)~/.test(s)) out.add('~');
   if (/\\\\/.test(s)) out.add('\\\\');
+  const nc = s.replace(/\\begin\{(verbatim|lstlisting)\}[\s\S]*?\\end\{\1\}|\\verb(.)[\s\S]*?\2|\\(?:texttt|url|href|includegraphics|label|ref|eqref|cite\w*)(?:\[[^\]]*\])?\{[^}]*\}/g, '');
+  if (/(?<!\\)\^/.test(nc)) out.add('^');
+  if (/(?<!\\)_/.test(nc)) out.add('_');
   return out;
 }
 const pieceSrc = j => [].concat(j.answer || j.target)[0];
@@ -3916,6 +4075,23 @@ function ownItems(k) {
   OWNIDX[k] = items;
   return items;
 }
+// every topic a skill's overview teaches (the new commands each item brings in), whether or not a job makes it yet
+const TOPIDX = {};
+function topicsOf(k) {
+  if (TOPIDX[k]) return TOPIDX[k];
+  const M = TIERS.findIndex(t => t.id === 'm1');
+  const toks = (i, src) => [...texTokens(src)].filter(x => !(i < M && (/^(\$|\^|_|\\\[)$/.test(x) || /^\\(mu|alpha|beta|lambda|sigma)$/.test(x))) && !/^\\(\\|[A-Z]|up|client|ann|tpx|pr|E|Var|Cov|vect|pv)$/.test(x));
+  const before = new Set(); for (let i = 0; i < k; i++) for (const it of ovItems(i)) for (const x of toks(i, it[0])) before.add(x);
+  const out = [], seen = new Set();
+  for (const it of ovItems(k)) {
+    const own = toks(k, it[0]).filter(x => !before.has(x));
+    const fresh = own.filter(x => !seen.has(x));
+    if (fresh.length) { fresh.forEach(x => seen.add(x)); out.push({ toks: new Set(fresh), label: fresh.map(x => x.replace(/^env:(.*)$/, '\\begin{$1}')).join(' ') }); }
+  }
+  TOPIDX[k] = out;
+  return out;
+}
+const jobTopics = (k, src) => { const tk = texTokens(src); return topicsOf(k).map((t, i) => [...t.toks].some(x => tk.has(x)) ? i : -1).filter(i => i >= 0); };
 const labelsOf = s => [...String(s).matchAll(/\\label\s*\{([^}]*)\}/g)].map(m => m[1]);
 const defsOf = s => [...String(s).matchAll(/\\(?:re)?newcommand\s*\{?\s*(\\[A-Za-z]+)|\\DeclareMathOperator\*?\s*\{?\s*(\\[A-Za-z]+)|\\newtheorem\s*\{([^}]+)\}|\\newenvironment\s*\{([^}]+)\}/g)].map(m => m[1] || m[2] || m[3] || m[4]);
 const fits = (j, parts) => {
@@ -4121,7 +4297,7 @@ MORE.m1 = {
     () => J('A chain of inequalities, all in one piece of maths.', 'The probability satisfies 0 < p < 1.', 'The probability satisfies $0 < p < 1$.', 'Keep the whole chain inside one $...$.'),
     () => J('A derivative with a prime.', "The slope is f'(x) at each point.", "The slope is $f'(x)$ at each point.", "In maths an apostrophe is a prime: $f'(x)$."),
     () => J('A letter used as a word prefix: the maths ends before the hyphen.', 'Plot it against the x-axis and the t-axis.', 'Plot it against the $x$-axis and the $t$-axis.', 'Only the letter goes in maths: $x$-axis.'),
-    () => { const n = int(2, 9); return J('Display maths in the middle of a paragraph. The sentence carries on after it.', `The total is\nS = X_1 + X_${n}\nand it is never negative.`, `The total is\n\\[ S = X_1 + X_${n} \\]\nand it is never negative.`, '\\[ ... \\] for the middle line, and the text just continues after \\].'); },
+    () => { const n = int(2, 9), [lead, tail] = pick([['The total is', 'and it is never negative.'], ['The yearly claim cost is', 'and it grows every year.'], ['Our headline number is', 'which is close to plan.'], ['The sum of the parts is', 'and that is the figure we report.'], ['The combined loss is', 'and it must be checked by hand.'], ['The portfolio total is', 'so the limit still holds.'], ['Adding them up gives', 'which the auditors will test.'], ['The pooled amount is', 'and it pays out in March.']]); return J('Display maths in the middle of a paragraph. The sentence carries on after it.', `${lead}\nS = X_1 + X_${n}\n${tail}`, `${lead}\n\\[ S = X_1 + X_${n} \\]\n${tail}`, '\\[ ... \\] for the middle line, and the text just continues after \\].'); },
     () => J('Subscripts on both sides of an equation.', 'We assume X_1 = X_2 in distribution.', 'We assume $X_1 = X_2$ in distribution.', '$X_1 = X_2$.'),
     () => J('A single letter at the end of a sentence still goes in maths. The full stop stays outside.', 'The answer depends on n.', 'The answer depends on $n$.', '$n$. Put the full stop after the closing $.'),
     () => { const a = int(2, 9); return J('Brackets in maths: plain ( ) are fine for now.', `The loss is L = (X - ${a})(1 - r) in rand.`, `The loss is $L = (X - ${a})(1 - r)$ in rand.`, 'Round brackets type as themselves in maths.'); },
@@ -4630,7 +4806,8 @@ const BOOKJOBS = {
   },
   list: {
     g: [
-      () => J('A glossary uses the description list: the term goes in \\item[...] and prints in bold, then its meaning.', 'Glossary:\nPremium: the price of cover\nClaim: a request for payment\nLapse: a policy that stops before its term', '\\begin{description}\n  \\item[Premium] the price of cover\n  \\item[Claim] a request for payment\n  \\item[Lapse] a policy that stops before its term\n\\end{description}', '\\begin{description} with \\item[Term] meaning.'),
+      () => { const G = sample([['Premium', 'the price of cover'], ['Claim', 'a request for payment'], ['Lapse', 'a policy that stops before its term'], ['Excess', 'the part of a claim the client pays'], ['Reserve', 'money set aside for future claims'], ['Exposure', 'the time a life is watched for'], ['Rider', 'an extra benefit added to a policy'], ['Waiting period', 'time before cover starts'], ['Surrender', 'cashing in a policy early'], ['Annuity', 'a regular payment for life'], ['Hazard', 'the rate at which events happen'], ['Censoring', 'losing track of a life before the event'], ['Underwriting', 'deciding whether to accept a risk'], ['Loading', 'an extra charge for higher risk'], ['Beneficiary', 'the person who receives the payout'], ['Term', 'how long the cover lasts']], int(3, 4)), h = pick(['Glossary', 'Key terms', 'Words to know', 'Terms used in this report', 'Definitions']);
+        return J('A glossary uses the description list: the term goes in \\item[...] and prints in bold, then its meaning.', `${h}:\n` + G.map(g => `${g[0]}: ${g[1]}`).join('\n'), '\\begin{description}\n' + G.map(g => `  \\item[${g[0]}] ${g[1]}`).join('\n') + '\n\\end{description}', '\\begin{description} with \\item[Term] meaning.'); },
       () => J('A description list can hold other lists inside an item.', 'Terms:\nAssumptions: two kinds\n  - demographic\n  - economic\nModel: a GLM', '\\begin{description}\n  \\item[Assumptions] two kinds\n  \\begin{itemize}\n    \\item demographic\n    \\item economic\n  \\end{itemize}\n  \\item[Model] a GLM\n\\end{description}', 'An itemize inside a description \\item.'),
       () => ERRJ("! LaTeX Error: Something's wrong--perhaps a missing \\item.", 'Fix the list so every entry is an item.', 'The broken source was:\n\\begin{itemize}\nCheck the data\n\\item Run the model\n\\end{itemize}', '\\begin{itemize}\n\\item Check the data\n\\item Run the model\n\\end{itemize}', 'Every entry in a list has to start with \\item, the first one too.')
     ],
@@ -4693,7 +4870,7 @@ const BOOKJOBS = {
   mac: {
     g: [
       () => ({ brief: 'A command with an optional input: [1][n] means one input that defaults to n. Then \\ann prints the angle over n, and \\ann[10] over 10.', start: r`\[ a_{\overline{n}|} \quad \text{and} \quad a_{\overline{10}|} \]`, target: r`\[ a_{\overline{n}|} \quad \text{and} \quad a_{\overline{10}|} \]`, answer: r`\newcommand{\ann}[1][n]{a_{\overline{#1}|}}` + '\n' + r`\[ \ann \quad \text{and} \quad \ann[10] \]`, requires: [req(r`\\newcommand\s*\{?\s*\\ann\s*\}?\s*\[1\]\s*\[`, 'Define \\ann with an optional input: \\newcommand{\\ann}[1][n]{...}.'), req(r`\\ann\s*\[`, 'Use \\ann[10] for the second one.')], hint: r`\newcommand{\ann}[1][n]{a_{\overline{#1}|}}, then \ann and \ann[10].` }),
-      () => ({ brief: 'Your own environment: \\newenvironment{note}{begin code}{end code}. Define note so it starts with a bold "Note:", then use it twice.', start: 'Note: (bold) Check the data first.\n\nNote: (bold) Keep a log.', target: '\\textbf{Note:} Check the data first.\n\n\\textbf{Note:} Keep a log.', answer: r`\newenvironment{note}{\textbf{Note:} }{}` + '\n' + r`\begin{note}Check the data first.\end{note}` + '\n\n' + r`\begin{note}Keep a log.\end{note}`, requires: [req(r`\\newenvironment\s*\{note\}`, 'Define the note environment with \\newenvironment.'), req(r`\\begin\s*\{note\}`, 'Use \\begin{note} for both.', 2)], hint: r`\newenvironment{note}{\textbf{Note:} }{}` }),
+      () => { const [a, b] = sample(['Check the data first.', 'Keep a log.', 'Save a copy before you start.', 'Ask Pricing about the basis.', 'Round to the nearest rand.', 'Use the March extract.', 'Do not edit the master file.', 'Mark every change in red.', 'Send questions to the team inbox.', 'Run the tests twice.'], 2); return ({ brief: 'Your own environment: \\newenvironment{note}{begin code}{end code}. Define note so it starts with a bold "Note:", then use it twice.', start: `Note: (bold) ${a}\n\nNote: (bold) ${b}`, target: `\\textbf{Note:} ${a}\n\n\\textbf{Note:} ${b}`, answer: r`\newenvironment{note}{\textbf{Note:} }{}` + '\n' + `\\begin{note}${a}\\end{note}` + '\n\n' + `\\begin{note}${b}\\end{note}`, requires: [req(r`\\newenvironment\s*\{note\}`, 'Define the note environment with \\newenvironment.'), req(r`\\begin\s*\{note\}`, 'Use \\begin{note} for both.', 2)], hint: r`\newenvironment{note}{\textbf{Note:} }{}` }); },
       () => ({ brief: 'An environment with an input: \\newenvironment{task}[1]{...#1...}{}. Make task print a bold "Task N." where N is the input.', start: 'Task 1. (bold) Clean the data.\n\nTask 2. (bold) Fit the model.', target: '\\textbf{Task 1.} Clean the data.\n\n\\textbf{Task 2.} Fit the model.', answer: r`\newenvironment{task}[1]{\textbf{Task #1.} }{}` + '\n' + r`\begin{task}{1}Clean the data.\end{task}` + '\n\n' + r`\begin{task}{2}Fit the model.\end{task}`, requires: [req(r`\\newenvironment\s*\{task\}\s*\[1\]`, 'Define task with one input: \\newenvironment{task}[1]{...}{}.'), req(r`\\begin\s*\{task\}\s*\{`, 'Use \\begin{task}{1} and \\begin{task}{2}.', 2)], hint: r`\newenvironment{task}[1]{\textbf{Task #1.} }{}, then \begin{task}{1}...\end{task}.` }),
       () => J('Theorem-like environments: \\newtheorem{defn}{Definition} makes a defn environment that numbers itself.', 'Definition 1. A life table lists survivors by age.\nDefinition 2. The force of mortality is the death rate at an instant.', '\\newtheorem{defn}{Definition}\n\\begin{defn}\nA life table lists survivors by age.\n\\end{defn}\n\\begin{defn}\nThe force of mortality is the death rate at an instant.\n\\end{defn}', '\\newtheorem{defn}{Definition} once, then \\begin{defn} ... \\end{defn} for each.'),
       () => J('A theorem with a name in brackets, and its proof. The proof environment adds "Proof." and the little square at the end.', 'Theorem 1 (Bayes). P(A|B) = P(B|A)P(A)/P(B).\nProof. Apply the definition twice.', '\\newtheorem{thm}{Theorem}\n\\begin{thm}[Bayes]\n$P(A \\mid B) = \\frac{P(B \\mid A) P(A)}{P(B)}$.\n\\end{thm}\n\\begin{proof}\nApply the definition twice.\n\\end{proof}', '\\begin{thm}[Bayes] gives the name in brackets. Then \\begin{proof} ... \\end{proof}.'),
@@ -4732,14 +4909,16 @@ const BOOKJOBS = {
       () => { const s = int(1, 99); return J('With hyperref, \\autoref{...} writes the word for you: "Figure 1", "Table 2", "section 3".', '[image: ae.png, 60% width] Caption: A/E by age\nFigure 1 shows a clear trend. (let LaTeX write "Figure 1")', `\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.6\\textwidth]{ae.png}\n\\caption{A/E by age}\n\\label{fig:ae${s}}\n\\end{figure}\n\\autoref{fig:ae${s}} shows a clear trend.`, '\\autoref{fig:...} instead of Figure~\\ref{...}.', { requires: [req(r`\\autoref\s*\{`, 'Use \\autoref so LaTeX writes "Figure" for you.'), LB()] }); },
       () => J('\\tableofcontents builds the contents list from your numbered headings. Starred headings stay out.', 'Contents (built by LaTeX)\nIntroduction\nData\n  Sources (a subsection)\nResults', '\\tableofcontents\n\n\\section{Introduction}\n\\section{Data}\n\\subsection{Sources}\n\\section{Results}', '\\tableofcontents, then the headings. LaTeX fills in the list.'),
       () => J('\\listoffigures lists every figure caption.', 'List of figures (built by LaTeX), then two figures:\n[image: a.png] Caption: Claims\n[image: b.png] Caption: Lapses', '\\listoffigures\n\n\\begin{figure}[h]\n\\centering\n\\includegraphics{a.png}\n\\caption{Claims}\n\\end{figure}\n\\begin{figure}[h]\n\\centering\n\\includegraphics{b.png}\n\\caption{Lapses}\n\\end{figure}', '\\listoffigures first. \\listoftables does the same for tables.'),
-      () => J('With hyperref, \\href{address}{text} turns words into a link. \\url{...} prints the address itself.', 'The data is on the CMI website (link the words "CMI website" to https://www.actuaries.org.uk). The raw address is www.actuaries.org.uk (print it).', 'The data is on the \\href{https://www.actuaries.org.uk}{CMI website}. The raw address is \\url{www.actuaries.org.uk}.', '\\href{https://...}{words} and \\url{...}.'),
+      () => { const [nm, ad] = pick([['CMI website', 'www.actuaries.org.uk'], ['Stats SA site', 'www.statssa.gov.za'], ['ASSA page', 'www.actuarialsociety.org.za'], ['course page', 'www.up.ac.za'], ['CTAN archive', 'www.ctan.org'], ['Overleaf guide', 'www.overleaf.com'], ['SOA library', 'www.soa.org'], ['IFoA notes', 'www.actuaries.org.uk']]), [l1, l2] = pick([['The data is on the', 'The raw address is'], ['You can download the tables from the', 'Type this address:'], ['Full results sit on the', 'If the link breaks, go to'], ['The slides are posted on the', 'The plain address is'], ['Read the method on the', 'Printed address:'], ['Our sources are listed on the', 'Or copy this:']]);
+        return J('With hyperref, \\href{address}{text} turns words into a link. \\url{...} prints the address itself.', `${l1} ${nm} (link the words "${nm}" to https://${ad}). ${l2} ${ad} (print it).`, `${l1} \\href{https://${ad}}{${nm}}. ${l2} \\url{${ad}}.`, '\\href{https://...}{words} and \\url{...}.'); },
       () => { const s = int(1, 99); return ERRJ(`LaTeX Warning: Reference \`fig:clm${s}' on page 1 undefined.`, 'The \\ref points at a label that doesn\'t exist. The figure\'s label is spelled differently. Make them match.', `The broken source was:\n\\begin{figure}[h]\n\\caption{Claims}\n\\label{fig:claims${s}}\n\\end{figure}\nSee Figure~\\ref{fig:clm${s}}.`, `\\begin{figure}[h]\n\\caption{Claims}\n\\label{fig:claims${s}}\n\\end{figure}\nSee Figure~\\ref{fig:claims${s}}.`, 'An undefined reference prints ??. The name in \\ref has to match the \\label exactly.', { requires: [RU, LB()] }); }
     ],
     s: [
       () => SP('A contents list, then a numbered section "Data" with a subsection "Cleaning", then a numbered section "Model". No text needed.', '\\tableofcontents\n\n\\section{Data}\n\\subsection{Cleaning}\n\\section{Model}', '\\tableofcontents, then the headings.')
     ],
     q: [
-      () => J('The chess club newsletter links to the club\'s page.', 'Results are on our club page (link "club page" to https://tukschess.co.za).', 'Results are on our \\href{https://tukschess.co.za}{club page}.', '\\href{address}{words}.')
+      () => { const [lead, w, ad] = pick([['Results are on our', 'club page', 'tukschess.co.za'], ['Sign up for the league on the', 'entry form', 'chessa.co.za'], ['Watch the final on the', 'live board', 'lichess.org'], ['The puzzles are on our', 'training page', 'chesstempo.com'], ['Fixtures are posted on the', 'league site', 'chessa.co.za'], ['Ratings are on the', 'FIDE page', 'ratings.fide.com'], ['Photos from the open are in the', 'gallery', 'tukschess.co.za']]);
+        return J('The chess club newsletter links to the club\'s page.', `${lead} ${w} (link "${w}" to https://${ad}).`, `${lead} \\href{https://${ad}}{${w}}.`, '\\href{address}{words}.'); }
     ]
   },
   bib: {
@@ -4756,12 +4935,13 @@ const BOOKJOBS = {
       () => SP('Write "Credibility theory starts with" followed by an author-year citation of buhlmann1967 that prints Bühlmann (1967), then a full stop. Use natbib.', 'Credibility theory starts with \\citet{buhlmann1967}.', '\\citet{buhlmann1967}.', { bib: libEntries(), requires: [req(r`\\citet\s*\{`, 'Use \\citet.')] })
     ],
     q: [
-      () => J('The chess club\'s reading list, written by hand.', 'Text: Start with [1].\nReferences:\n[1] J. Silman, How to Reassess Your Chess, 2010.', 'Start with \\cite{silman}.\n\n\\begin{thebibliography}{9}\n\\bibitem{silman} J. Silman, \\emph{How to Reassess Your Chess}, 2010.\n\\end{thebibliography}', 'thebibliography with one \\bibitem.', { requires: [req(r`\\cite\s*\{`, 'Use \\cite.')] })
+      () => { const [key, au, ti, yr] = pick([['silman', 'J. Silman', 'How to Reassess Your Chess', 2010], ['nunn', 'J. Nunn', 'Understanding Chess Move by Move', 2001], ['yusupov', 'A. Yusupov', 'Build Up Your Chess', 2008], ['dvoretsky', 'M. Dvoretsky', 'Endgame Manual', 2003], ['aagaard', 'J. Aagaard', 'Calculation', 2004], ['watson', 'J. Watson', 'Secrets of Modern Chess Strategy', 1998], ['soltis', 'A. Soltis', 'Pawn Structure Chess', 1995], ['chernev', 'I. Chernev', 'Logical Chess Move by Move', 1957]]), lead = pick(['Start with', 'Everyone should read', 'For the endgame night, see', 'Our coach recommends', 'Before the league, read']);
+        return J('The chess club\'s reading list, written by hand.', `Text: ${lead} [1].\nReferences:\n[1] ${au}, ${ti}, ${yr}.`, `${lead} \\cite{${key}}.\n\n\\begin{thebibliography}{9}\n\\bibitem{${key}} ${au}, \\emph{${ti}}, ${yr}.\n\\end{thebibliography}`, 'thebibliography with one \\bibitem.', { requires: [req(r`\\cite\s*\{`, 'Use \\cite.')] }); }
     ]
   },
   thesis: {
     g: [
-      () => { const n = cap(pick(NAMES)); return J('The front of a thesis: title block, abstract, then the contents list, then the first chapter.', `Title: Funeral Lapses in South Africa\nAuthor: ${n} Smit\nDate: November 2026\nAbstract: We model lapses on a funeral book.\nContents (built by LaTeX)\nSection Introduction: "Lapses are costly."`, `\\title{Funeral Lapses in South Africa}\n\\author{${n} Smit}\n\\date{November 2026}\n\\maketitle\n\n\\begin{abstract}\nWe model lapses on a funeral book.\n\\end{abstract}\n\n\\tableofcontents\n\n\\section{Introduction}\nLapses are costly.`, '\\title \\author \\date \\maketitle, the abstract environment, \\tableofcontents, then \\section.'); },
+      () => { const n = cap(pick(NAMES)), dt = pick(['November 2026', 'October 2026', 'June 2027', 'March 2027', 'August 2026']), T = pick([['Funeral Lapses in South Africa', 'We model lapses on a funeral book.', 'Lapses are costly.'], ['Mortality of Annuitants', 'We compare annuitant deaths with a standard table.', 'Annuitants live longer than most.'], ['Claims Inflation After 2020', 'We measure how fast motor claims grew.', 'Repair costs rose quickly.'], ['Pricing Hail Cover', 'We build a simple model for hail damage.', 'Hail storms cluster in summer.'], ['Disability Recovery Rates', 'We estimate how quickly claimants recover.', 'Most claimants return to work.'], ['Reserving for Medical Schemes', 'We test chain ladder on scheme data.', 'Late claims make reserving hard.'], ['Lapse Risk in Retail Credit Life', 'We study why credit life policies lapse.', 'Credit life is sold with loans.'], ['Longevity Trends in Gauteng', 'We fit trends to provincial death rates.', 'Death rates have fallen steadily.']]); return J('The front of a thesis: title block, abstract, then the contents list, then the first chapter.', `Title: ${T[0]}\nAuthor: ${n} Smit\nDate: ${dt}\nAbstract: ${T[1]}\nContents (built by LaTeX)\nSection Introduction: "${T[2]}"`, `\\title{${T[0]}}\n\\author{${n} Smit}\n\\date{${dt}}\n\\maketitle\n\n\\begin{abstract}\n${T[1]}\n\\end{abstract}\n\n\\tableofcontents\n\n\\section{Introduction}\n${T[2]}`, '\\title \\author \\date \\maketitle, the abstract environment, \\tableofcontents, then \\section.'); },
       () => { const s = int(1, 99); return J('\\appendix switches the section numbers to letters: A, B and so on.', `Section 1 Results: "See Appendix A for the data."\nAppendix A: Data dictionary: "Each column is listed."`, `\\section{Results}\nSee Appendix~\\ref{app:d${s}} for the data.\n\n\\appendix\n\\section{Data dictionary}\n\\label{app:d${s}}\nEach column is listed.`, '\\appendix before the appendix sections. Their numbers become A, B.', { requires: [RU, LB()] }); },
       () => J('A results chapter with a footnote on a number and a theorem-style result.', 'Results\nThe lapse rate halves after year one [footnote: Funeral book only.].\nProposition 1. Lapse rates fall with duration.', '\\newtheorem{prop}{Proposition}\n\\section{Results}\nThe lapse rate halves after year one\\footnote{Funeral book only.}.\n\\begin{prop}\nLapse rates fall with duration.\n\\end{prop}', '\\footnote right after "one", and \\newtheorem{prop}{Proposition}.'),
       () => J('The methods chapter with run-in paragraph headings and a code listing.', 'Method\nData. (run-in heading) Three years of claims.\nCode. (run-in heading) The model call was:\n(code block) glm(deaths ~ age, family = poisson)', '\\section{Method}\n\\paragraph{Data.} Three years of claims.\n\n\\paragraph{Code.} The model call was:\n\\begin{verbatim}\nglm(deaths ~ age, family = poisson)\n\\end{verbatim}', '\\paragraph for the run-in headings, verbatim for the code. The ~ prints as is inside verbatim.', { requires: [VB] })
@@ -4774,6 +4954,121 @@ const BOOKJOBS = {
 };
 for (const id in BOOKJOBS) for (const st in BOOKJOBS[id]) { MORE[id] = MORE[id] || {}; MORE[id][st] = (MORE[id][st] || []).concat(BOOKJOBS[id][st]); }
 
+// ---------- top-up jobs: topics the older templates rarely reach, each mixed with others from the same skill ----------
+{
+  const F = () => pick(['Umoya Life', 'Sable Re', 'Kloof Assurance', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Marula Pensions', 'Aloe Insure', 'Cedar Benefits', 'Mopane Capital']);
+  const P = () => cap(pick(NAMES)) + ' ' + pick(['Nkosi', 'van Wyk', 'Dlamini', 'Botha', 'Mokoena', 'Pillay', 'Naidoo', 'Smit', 'Khumalo', 'Jacobs', 'Molefe', 'Daniels']);
+  const add = (id, fs) => { MORE[id] = MORE[id] || {}; MORE[id].g = (MORE[id].g || []).concat(fs); };
+  add('sec', [
+    () => { const who = pick(['our CEO', 'the regulator', 'one client', 'the board chair', 'the auditor', 'a policyholder']), q = pick(['The new report is much easier to read.', 'We finally understand the numbers.', 'Please keep this format next year.', 'The charts made the point at once.']), h = pick(['Feedback', 'What people said', 'Reactions', 'Client comments']);
+      return J('A short quote goes in a quote environment, which indents it on both sides. It sits under a numbered section.', `${h}\nThis is what ${who} said:\n(indented quote) ${q}\nWe will keep the format.`, `\\section{${h}}\nThis is what ${who} said:\n\\begin{quote}\n${q}\n\\end{quote}\nWe will keep the format.`, '\\begin{quote} ... \\end{quote} indents a short quote. The section is numbered.'); },
+    () => { const c = pick(['Strictly confidential', 'Draft for discussion', 'Board use only', 'Not for distribution', 'Internal use only']), h = pick(['Summary', 'Overview', 'Key points', 'Purpose', 'In short']), s = pick(['The fund is in good health.', 'Claims came in below plan.', 'The new tables apply from March.', 'No action is needed this quarter.']);
+      return J('A centred line at the top, then an unnumbered heading. Everything inside center is centred.', `(centred) ${c}\n${h} (no number)\n${s}`, `\\begin{center}\n${c}\n\\end{center}\n\\section*{${h}}\n${s}`, '\\begin{center} ... \\end{center}, then \\section*{...} for a heading with no number.'); },
+    () => { const [a, b, c] = sample(['Admin system', 'Claims table', 'Policy file', 'Premium history', 'Exits table', 'Agent codes'], 3), p = pick(['Cleaning.', 'Checks.', 'Gaps.', 'Duplicates.']);
+      return J('Four levels: section, subsection, subsubsection, then a run-in \\paragraph heading that starts its own line of text.', `Data\nWe used two sources.\n${a}\nPolicies in force.\n${b}\nOne row per record.\n${p} (bold run-in heading) We removed repeated rows.`, `\\section{Data}\nWe used two sources.\n\n\\subsection{${a}}\nPolicies in force.\n\n\\subsubsection{${b}}\nOne row per record.\n\n\\paragraph{${p}} We removed repeated rows.`, '\\subsubsection{...} is the third level. \\paragraph{...} puts a bold heading at the start of the text.'); },
+    () => { const f = F(), p = P(), role = pick(['Head of Pricing', 'Chief Actuary', 'Claims Manager', 'Valuation Lead', 'Data Officer']), st = pick(['12 Long Street', '4 Loop Road', '80 Main Road', '9 Jan Smuts Avenue']), city = pick(['Cape Town', 'Johannesburg', 'Durban', 'Pretoria', 'Stellenbosch']);
+      return J('A letter: the address on the left, the sign-off on the right. Each line ends with \\\\ inside flushleft and flushright.', `(left, three lines) ${f} / ${st} / ${city}\nThank you for sending the data so quickly.\n(right, two lines) ${p} / ${role}`, `\\begin{flushleft}\n${f}\\\\\n${st}\\\\\n${city}\n\\end{flushleft}\nThank you for sending the data so quickly.\n\\begin{flushright}\n${p}\\\\\n${role}\n\\end{flushright}`, 'flushleft and flushright line text up on one side. End each line but the last with \\\\.'); },
+    () => { const y = int(2019, 2025), fn = pick(['Mostly in the first year.', 'Group business only.', 'After the price increase.', 'Before reinsurance.']);
+      return J('An abstract, then a numbered section with a footnote on one word.', `Abstract: We study lapses on a funeral book.\nIntroduction\nLapses rose in ${y} (footnote: ${fn}) and fell after that.`, `\\begin{abstract}\nWe study lapses on a funeral book.\n\\end{abstract}\n\\section{Introduction}\nLapses rose in ${y}\\footnote{${fn}} and fell after that.`, '\\begin{abstract} ... \\end{abstract}, then \\section{...}. The \\footnote goes straight after the word, with no space.'); },
+    () => { const v = pick([['The model ran, the model failed,', 'The deadline passed, the actuary wailed.'], ['Monday came, the data late,', 'We fixed the join at half past eight.'], ['The tables load, the numbers shine,', 'The board will sign by half past nine.'], ['Claims went up, then claims went down,', 'The pricing team left early for town.']]), h = pick(['Office poem', 'A short verse', 'Friday rhyme', 'From the team']);
+      return J('A poem: verse keeps each line, so end each one but the last with \\\\. The heading has no number.', `${h} (no number)\n(poem lines) ${v[0]} / ${v[1]}`, `\\section*{${h}}\n\\begin{verse}\n${v[0]}\\\\\n${v[1]}\n\\end{verse}`, '\\section*{...}, then \\begin{verse} with \\\\ at the end of the first line.'); },
+    () => { const a = pick(['The study covers ten years of data.', 'We looked at every claim since launch.', 'The method follows the industry guide.']), b = pick(['Its results are robust.', 'Nothing in it surprised us.', 'The conclusions still hold.']), h = pick(['Background', 'Prior work', 'Context', 'Earlier study']);
+      return J('A long quote with two paragraphs goes in quotation, which indents the first line of each paragraph. The subsection has no number.', `${h} (subsection, no number)\nFrom the earlier report:\n(long quote, two paragraphs) ${a} || ${b}`, `\\subsection*{${h}}\nFrom the earlier report:\n\\begin{quotation}\n${a}\n\n${b}\n\\end{quotation}`, '\\subsection*{...}. In quotation, a blank line starts the second paragraph.'); },
+    () => { const t = pick(['Lapse Study', 'Claims Review', 'Pricing Update', 'Reserving Memo', 'Data Audit']), a = P(), b = P();
+      return J('A title block with two authors and today\'s date, then a numbered section.', `Title: ${t}\nAuthors: ${a} and ${b}\nDate: today\nScope\nIndividual business only.`, `\\title{${t}}\n\\author{${a} \\and ${b}}\n\\date{\\today}\n\\maketitle\n\\section{Scope}\nIndividual business only.`, '\\title, \\author with \\and between the names, \\date{\\today}, then \\maketitle.'); }
+  ]);
+  add('emph', [
+    () => { const f = F(), b = pick(['Loss Models', 'Life Contingencies', 'Credibility Theory', 'Actuarial Mathematics']);
+      return J('Small capitals for the firm, italics for a book title, and a proper ellipsis.', `As ${f.toUpperCase()} (small caps) put it, the book ${b} (italic) is long... but useful.`, `As \\textsc{${f}} put it, the book \\textit{${b}} is long\\ldots{} but useful.`, '\\textsc{...} for small caps, \\textit{...} for the title, \\ldots{} for the three dots.'); },
+    () => { const w = pick(['Notice', 'Reminder', 'Warning', 'Update']), s = pick(['The office closes at three on Friday.', 'Timesheets are due on Monday.', 'The lift is out of order.']), t = pick(['Terms apply.', 'Ask Reception for details.', 'Sorry for the trouble.']);
+      return J('Font sizes: a big heading word, a normal line, then small print. A size command inside braces only changes that group.', `${w} (Large)\n${s}\n${t} (small print, footnote size)`, `{\\Large ${w}}\n\n${s}\n\n{\\footnotesize ${t}}`, '{\\Large ...} and {\\footnotesize ...}. The braces stop the size leaking into the rest.'); },
+    () => { const s = pick(['Read the fine print.', 'Version three.', 'Printed on recycled paper.']);
+      return J('The four smallest sizes, smallest first, each in its own braces, then back to normal size.', `${s} (tiny) / (scriptsize) Page 2 / (footnotesize) Draft / (normalsize) Thank you.`, `{\\tiny ${s}} {\\scriptsize Page 2} {\\footnotesize Draft} {\\normalsize Thank you.}`, 'tiny, scriptsize, footnotesize, normalsize: each one in its own braces.'); },
+    () => { const w = pick(['SALE', 'CLOSED', 'WELCOME', 'DONE']);
+      return J('The bigger sizes in order: large, LARGE, huge, Huge.', `(large) Step one, (LARGE) step two, (huge) step three, (Huge) ${w}`, `{\\large Step one}, {\\LARGE step two}, {\\huge step three}, {\\Huge ${w}}`, 'large < Large < LARGE < huge < Huge. Mind the capitals.'); },
+    () => { const p = int(5, 25), c = pick(['red', 'blue']);
+      return J('A highlight on one phrase and a coloured number with an escaped percent sign.', `Note that the basis changed (highlighted) and lapses are up ${p}% (in ${c}).`, `Note that \\hl{the basis changed} and lapses are \\textcolor{${c}}{up ${p}\\%}.`, '\\hl{...} highlights. \\textcolor{colour}{...} colours. Still write \\%.'); },
+    () => J('Sans serif and slanted text, plus emphasis, in one line.', 'The label says Pricing (sans serif), the note is slanted (slanted) and the word must is stressed (emphasis).', 'The label says \\textsf{Pricing}, the note is \\textsl{slanted} and the word \\emph{must} is stressed.', '\\textsf{...}, \\textsl{...} and \\emph{...}.')
+  ]);
+  add('m3', [
+    () => D('An integral sign with a thin space before dx:', 'integral of f(x) dx = F(x) + c', r`\int f(x) \, dx = F(x) + c`, r`\int, then \, before dx for the small gap.`),
+    () => D('A centred dot and an integral together:', 'integral of x . f(x) dx (thin space before dx)', r`\int x \cdot f(x) \, dx`, r`\cdot is the centred dot, \int the integral, \, the thin space.`),
+    () => D('Centred dots in a sum: \\cdots, for dots on the middle line.', 'S = X_1 + X_2 + ... + X_n (dots in the middle)', r`S = X_1 + X_2 + \cdots + X_n`, r`\cdots sits on the same line as the plus signs.`),
+    () => D('Script letters and a subset sign: \\mathcal and \\subseteq.', 'script F_s is a subset of (or equal to) script F_t', r`\mathcal{F}_s \subseteq \mathcal{F}_t`, r`\mathcal{F} for the script letter.`),
+    () => D('A bold vector and a bold Greek letter:', 'y (bold) = X beta (bold) + epsilon (bold, curly)', r`\mathbf{y} = X\boldsymbol{\beta} + \boldsymbol{\varepsilon}`, r`\mathbf for bold letters, \boldsymbol for bold Greek.`),
+    () => D('Set signs: union, intersection, not in.', 'x not in A union B, and A intersect B = empty set Omega minus A', r`x \notin A \cup B, \quad A \cap B \subset \Omega`, r`\notin, \cup, \cap, \subset.`),
+    () => D('Arrows for logic, with a for all and an exists:', 'for all x > 0, there exists y with y^2 = x, so x > 0 => sqrt exists, iff', r`\forall x > 0 \; \exists y : y^2 = x \Rightarrow x \geq 0`, r`\forall, \exists and \Rightarrow.`),
+    () => D('Proportional to, plus or minus, and a partial derivative:', 'partial f / partial x proportional to x, give or take (+-) 1', r`\frac{\partial f}{\partial x} \propto x \pm 1`, r`\partial, \propto and \pm.`)
+  ]);
+  add('m4', [
+    () => D('Floor brackets with \\left and \\right, inside a sum:', 'sum from k = 1 to n of floor(k / 12)', r`\sum_{k=1}^{n} \left\lfloor \frac{k}{12} \right\rfloor`, r`\left\lfloor ... \right\rfloor grows with the fraction.`),
+    () => D('A boxed final answer with a sum in it:', 'box around: sum from k = 1 to n of k = n(n+1)/2', r`\boxed{\sum_{k=1}^{n} k = \frac{n(n+1)}{2}}`, r`\boxed{...} draws a box round the whole thing.`),
+    () => D('Two conditions under a sum: \\substack stacks them.', 'sum over i <= n and i != k of x_i', r`\sum_{\substack{i \leq n \\ i \neq k}} x_i`, r`\sum_{\substack{line one \\ line two}}.`),
+    () => D('A brace under a sum of terms, with a label:', 'X_1 + ... + X_N with a brace underneath labelled N terms', r`\underbrace{X_1 + \cdots + X_N}_{N}`, r`\underbrace{...}_{label}.`),
+    () => D('A brace over the terms, and a product next to it:', 'brace over (1 + i) times n, then product of p_x', r`\overbrace{(1+i) \cdots (1+i)}^{n} \prod_{k=0}^{n-1} p_{x+k}`, r`\overbrace{...}^{label} and \prod_{...}^{...}.`),
+    () => D('A double integral and angle brackets:', 'double integral over A of f dx dy, and inner product <x, y>', r`\iint_{A} f \, dx \, dy = \langle x, y \rangle`, r`\iint and \langle ... \rangle.`),
+    () => D('A limit with a bar over the mean:', 'limit as n -> infinity of x-bar_n = mu', r`\lim_{n \to \infty} \bar{x}_n = \mu`, r`\lim_{n \to \infty} and \bar{x}.`)
+  ]);
+  add('al', [
+    () => { const a = int(2, 9); return J('A numbered align with one unnumbered line and a note in words.', `(numbered) x + ${a} = ${a + 7}\n(no number) x = 7    (subtract ${a})`, `\\begin{align}\nx + ${a} &= ${a + 7} \\\\\nx &= 7 \\notag \\quad \\text{(subtract ${a})}\n\\end{align}`, '\\notag removes a number. \\text{...} writes words.'); },
+    () => J('Two centred lines with no alignment: gather*, with words in one of them.', 'v = 1/(1+i)\nd = i v (the discount rate)', '\\begin{gather*}\nv = \\frac{1}{1+i} \\\\\nd = iv \\quad \\text{(the discount rate)}\n\\end{gather*}', 'gather* centres each line. \\text{...} for the words.'),
+    () => J('One long equation split over two lines, with its own tag.', 'L = product of f(x_i) / = product of lambda e^{-lambda x_i}   tag (L)', '\\begin{equation}\n\\begin{split}\nL &= \\prod f(x_i) \\\\\n  &= \\prod \\lambda e^{-\\lambda x_i}\n\\end{split}\n\\tag{L}\n\\end{equation}', 'split goes inside equation. \\tag{L} sets the label.')
+  ]);
+  add('mx', [
+    () => D('An augmented matrix: array with a bar in the column spec.', '[ 1 2 | 3 / 4 5 | 6 ] with a line before the last column', r`\left[ \begin{array}{cc|c} 1 & 2 & 3 \\ 4 & 5 & 6 \end{array} \right]`, r`array{cc|c} puts a line before the third column. Wrap it in \left[ \right].`),
+    () => D('A column of dots: \\vdots and \\ddots in a bmatrix.', 'I = [1 0 ... / ... diagonal dots ... / 0 ... 1]', r`I = \begin{bmatrix} 1 & \cdots & 0 \\ \vdots & \ddots & \vdots \\ 0 & \cdots & 1 \end{bmatrix}`, r`\vdots down, \ddots across the diagonal.`)
+  ]);
+  add('act', [
+    () => { const x = int(25, 70); return D('A hat and a tilde over the same rate: crude and graduated.', `q-hat_${x} versus q-tilde_${x}`, `\\hat{q}_{${x}} \\quad \\tilde{q}_{${x}}`, '\\hat{q} and \\tilde{q}.'); }
+  ]);
+  add('tab', [
+    () => { const r1 = (int(10, 40) / 100).toFixed(2), r2 = (int(30, 70) / 100).toFixed(2); return J('One label spans two rows: \\multirow, inside a booktabs table.', `Sex, Age, Rate\nMale (spans both rows), 20-39, ${r1}\n(same), 40-59, ${r2}`, `\\begin{tabular}{llr}\n\\toprule\nSex & Age & Rate \\\\\n\\midrule\n\\multirow{2}{*}{Male} & 20--39 & ${r1} \\\\\n & 40--59 & ${r2} \\\\\n\\bottomrule\n\\end{tabular}`, '\\multirow{2}{*}{Male} in the first row, and an empty first cell in the second.'); }
+  ]);
+  add('ref', [
+    () => J('Two pictures side by side in one figure: subfigure, each with its own caption.', '[image: male.png] Caption: Males  |  [image: female.png] Caption: Females  (side by side, one figure)', '\\begin{figure}[h]\n\\begin{subfigure}{0.45\\textwidth}\n\\includegraphics[width=\\textwidth]{male.png}\n\\caption{Males}\n\\end{subfigure}\n\\begin{subfigure}{0.45\\textwidth}\n\\includegraphics[width=\\textwidth]{female.png}\n\\caption{Females}\n\\end{subfigure}\n\\end{figure}', 'Two subfigure blocks, 0.45\\textwidth each, inside one figure.')
+  ]);
+}
+
+// A job for a skill, steered so every topic of its overview comes up often, and so most jobs mix several of them.
+// want: topics the player hasn't used in a passed job yet; they come first.
+const SHAPES = [], remember = sig => { SHAPES.push(sig); if (SHAPES.length > 40) SHAPES.shift(); };
+// a job's shape: its answer with numbers and names blurred, so the same template counts as the same shape
+const shapeOf = j => String(pieceSrc(j) || '').replace(/[0-9]+/g, '0').replace(/\b[A-Z][a-z]+\b/g, 'A').slice(0, 160);
+function topicGen(k, want) {
+  const t = TIERS[k], id = t.id, T = topicsOf(k);
+  if (!T.length || !(want && want.length) && (T.length < 2 || Math.random() < 0.22)) return styledGen(id, t.base, TIERS);
+  const goal = want && want.length && Math.random() < 0.85 ? pick(want) : int(0, T.length - 1);
+  const pools = MORE[id] || {}, srcs = [{ f: t.base, st: 'base' }];
+  for (const st of ['g', 'q', 's']) for (const f of pools[st] || []) srcs.push({ f: () => natJob(f()), st });
+  const top = j => { try { return jobTopics(k, pieceSrc(j) || ''); } catch (e) { return []; } };
+  const draw = () => { const s = Math.random() < 0.4 ? srcs[0] : pick(srcs); let j = null; try { j = s.f(); } catch (e) { } if (j && s.st !== 'base') Object.assign(j, { style: s.st, chip: STYLE[s.st].chip, drafthead: j.drafthead || STYLE[s.st].head }); return j; };
+  // gather jobs that use the goal topic, then pick one at random (more topics, and wanted ones, weigh more),
+  // skipping any job shape shown in the last few dozen jobs so the same template doesn't keep winning
+  const cands = [];
+  for (let i = 0; i < 80 && cands.length < 8; i++) {
+    const j = draw(); if (!j || j.mode === 'bib' && id !== 'bib') continue;
+    const tp = top(j); if (!tp.includes(goal)) continue;
+    const sig = shapeOf(j); if (SHAPES.includes(sig) && i < 60) continue;
+    cands.push({ j, tp, sig, w: 1 + 0.6 * tp.length + (want ? 1.5 * tp.filter(x => want.includes(x)).length : 0) });
+  }
+  let best = null, bestT = [];
+  if (cands.length) { let r = Math.random() * cands.reduce((a, c) => a + c.w, 0); const c = cands.find(c => (r -= c.w) <= 0) || cands[cands.length - 1]; best = c.j; bestT = c.tp; remember(c.sig); }
+  if (!best) return styledGen(id, t.base, TIERS);
+  // one topic alone: usually add a second (and sometimes a third) piece that brings other topics, as one document
+  if (bestT.length < 2 && pieceOK(best) && Math.random() < 0.93) {
+    const parts = [best], have = new Set(bestT);
+    for (let i = 0; i < 40 && parts.length < (Math.random() < 0.3 ? 3 : 2); i++) {
+      const j = draw(); if (!j || !pieceOK(j) || !fits(j, parts)) continue;
+      const sig = shapeOf(j); if (SHAPES.includes(sig) && i < 30) continue;
+      const tp = top(j), fresh = tp.filter(x => !have.has(x));
+      if (!fresh.length) continue;
+      if (want && want.length && i < 25 && !fresh.some(x => want.includes(x)) && want.some(x => !have.has(x))) continue;
+      parts.push(j); remember(sig); tp.forEach(x => have.add(x));
+    }
+    if (parts.length > 1) return combine(parts, { style: 'combo', chip: STYLE.combo.chip, drafthead: STYLE.combo.head, brief: `${parts.length} pieces for one client, in one document. Do them in this order.` });
+  }
+  return best;
+}
 const DECK = ['base', 'base', 'base', 'base', 'combo', 'combo', 'g', 'g', 'g', 'fix', 'spot', 's', 'q', 'mix'];
 function styledGen(id, base, tiers) {
   const pools = MORE[id] || {};
@@ -4799,7 +5094,7 @@ const nat = s => typeof s === 'string' ? s.replace(/(?<!\{\})(?<!\\)([_^])\{([A-
 const natJob = j => { if (j && j.mode !== 'bib') { j.target = nat(j.target); if (j.answer) j.answer = nat(j.answer); j.hint = nat(j.hint); } return j; };
 const T = (id, name, gen, lesson) => {
   const t = { id, name, lesson, base: () => natJob(gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => bossJob(id) } : null };
-  t.gen = () => VX.vary(styledGen(id, t.base, TIERS));
+  t.gen = want => VX.vary(topicGen(TIERS.indexOf(t), want));
   return t;
 };
 const TIERS = [
@@ -4983,6 +5278,29 @@ const VX = (() => {
   const OLDN = new Set(FIRST.slice(0, 16));
   const FRAMEW = new Set(['The', 'A', 'An', 'Let', 'We', 'Our', 'This', 'These', 'Each', 'Every', 'If', 'When', 'Here', 'Now', 'So', 'It', 'Its', 'Both', 'All', 'Most', 'Some', 'One', 'Two', 'Three', 'Claims', 'Premiums', 'Profit', 'Expenses', 'Interest', 'Growth', 'Lapses', 'Deaths', 'Sales', 'Costs', 'Reserves', 'Assets', 'Returns', 'Policy', 'Save', 'Upload', 'Run', 'Sort', 'Join', 'Group', 'Order', 'Ticket', 'Tutorial', 'Lecture', 'Move', 'Post', 'Use', 'Type', 'Write', 'Assume', 'Suppose', 'Since', 'Then', 'Thus', 'Hence', 'Note', 'Recall', 'Remember', 'Under', 'With', 'For', 'In', 'At', 'On', 'By', 'From', 'After', 'Before', 'Given', 'Using', 'Over', 'Every']);
   const FRAMES = ['In {N}\'s notes,', 'For the {C} file,', 'On {W},', 'In tutorial {n},', 'From the {M} lecture,', 'In the {T},', 'For the {Y} exam,', 'As {N} put it on {W},', 'According to {N},', 'In {C}\'s model,', 'For question {n},', 'In the {D} team\'s notes,', 'Back in {M},', 'In {N}\'s email,', 'For the {D} review,', 'In the {M} board pack,', 'On slide {n},', 'In {N}\'s summary,', 'For the {T},', 'In the {Y} report,', 'At the {W} meeting,', 'In {N}\'s draft,', 'For {C},', 'In the appendix,', 'In last {W}\'s memo,', 'For the {Y} basis,', 'In {N}\'s spreadsheet,', 'In the {D} handbook,', 'For tutorial {n},', 'In {N} and {N2}\'s write-up,', 'In the {T} for {C},', 'From {N}\'s whiteboard,', 'In the {M} {Y} update,', 'In the study guide,', 'In the client\'s note,', 'For the {A} {T},'];
+  // ---------- a much bigger supply of words and sentence shapes, so the same sentence hardly ever comes back ----------
+  FIRST.push('Abel', 'Adaeze', 'Adriaan', 'Afua', 'Akhona', 'Alicia', 'Amahle', 'Amara', 'Andile', 'Anele', 'Annemarie', 'Anrich', 'Asanda', 'Asher', 'Ashwin', 'Ayanda', 'Azola', 'Bandile', 'Bheki', 'Bianca', 'Bilal', 'Bonolo', 'Boitumelo', 'Brandon', 'Busisiwe', 'Caitlin', 'Carel', 'Cebo', 'Charl', 'Chen', 'Chiara', 'Chipo', 'Cindy', 'Connor', 'Dakalo', 'Daniel', 'Danie', 'Dineo', 'Divya', 'Dumisani', 'Dylan', 'Eben', 'Elena', 'Elise', 'Emeka', 'Emma', 'Esethu', 'Ethan', 'Farah', 'Faizel', 'Francois', 'Gareth', 'Gift', 'Grace', 'Gugu', 'Hamza', 'Hannah', 'Hendrik', 'Hlengiwe', 'Hugo', 'Ibrahim', 'Idris', 'Imran', 'Ines', 'Isaac', 'Itumeleng', 'Jaco', 'Jade', 'Jared', 'Jayden', 'Jessica', 'Jia', 'Jonas', 'Joseph', 'Kagiso', 'Kamogelo', 'Kanya', 'Karen', 'Keitumetse', 'Kelebogile', 'Kenji', 'Keshav', 'Khanyisile', 'Kiara', 'Kopano', 'Kwame', 'Lebo', 'Lehlohonolo', 'Lesedi', 'Liesl', 'Lindiwe', 'Lisa', 'Lungile', 'Lutho', 'Luyanda', 'Mandla', 'Marco', 'Marike', 'Marius', 'Masego', 'Mbali', 'Mehdi', 'Michelle', 'Mpho', 'Musa', 'Nadia', 'Nandi', 'Nathan', 'Neo', 'Nikhil', 'Nina', 'Nkululeko', 'Nolwazi', 'Nomvula', 'Ntando', 'Obakeng', 'Olivia', 'Omar', 'Onalenna', 'Oratile', 'Palesa', 'Paolo', 'Phindile', 'Precious', 'Quinton', 'Rachel', 'Rahul', 'Rania', 'Reabetswe', 'Retief', 'Rhulani', 'Riaan', 'Rose', 'Sakhile', 'Samkelo', 'Sanele', 'Sara', 'Sbu', 'Shaun', 'Shirin', 'Simphiwe', 'Siyabonga', 'Sizwe', 'Sofia', 'Sun', 'Tafadzwa', 'Talia', 'Tanya', 'Tebogo', 'Thabiso', 'Thato', 'Theo', 'Tiisetso', 'Tiago', 'Tsholofelo', 'Tshepo', 'Unathi', 'Usha', 'Vusi', 'Wandile', 'Werner', 'Xolani', 'Yaw', 'Yolanda', 'Yonela', 'Zahra', 'Zama', 'Zinhle', 'Zola', 'Zoe');
+  PRE.push('Aurora', 'Bergvliet', 'Bluegum', 'Boland', 'Cape Point', 'Cederberg', 'Clanwilliam', 'Coral', 'Crocodile River', 'Dune', 'Elands', 'Erica', 'Golden Gate', 'Granite', 'Hartbees', 'Heron', 'Ironwood', 'Jasper', 'Kalahari', 'Kingfisher', 'Knysna', 'Lebombo', 'Leopard', 'Limpopo', 'Magalies', 'Malachite', 'Milkwood', 'Mountain Rose', 'Namaqua', 'Nguni', 'Olifants', 'Orange River', 'Outeniqua', 'Pelican', 'Quiver Tree', 'Red Hill', 'Rooibos', 'Sandstone', 'Serengeti', 'Signal Hill', 'Stinkwood', 'Sunbird', 'Swartberg', 'Thorn Tree', 'Tsitsikamma', 'Umhlanga', 'Vaal', 'Waterberg', 'Wild Fig', 'Yellowwood', 'Zebra', 'Zulu Valley');
+  SUF.push('Group', 'Trust', 'Holdings', 'Partners', 'Cover', 'Risk', 'Care', 'Shield', 'Savings', 'Annuities', 'Life and Health');
+  DEPT.push('Actuarial', 'Product Development', 'Distribution', 'Finance Systems', 'Group Risk', 'Retail', 'Analytics', 'Model Validation', 'Treasury', 'Pensions', 'Customer Care', 'Fraud', 'People', 'Procurement', 'Tax', 'Internal Audit', 'Governance', 'Data Engineering', 'Partnerships', 'Retention');
+  TOPIC.push('experience study', 'quarterly report', 'reinsurance treaty', 'expense analysis', 'model change log', 'peer review', 'pricing basis', 'reserving basis', 'risk register', 'capital plan', 'stress test', 'sensitivity run', 'profit test', 'embedded value report', 'IFRS note', 'solvency return', 'data request', 'project plan', 'training schedule', 'onboarding pack', 'team newsletter', 'product brochure', 'policy wording', 'claims procedure', 'complaints log', 'service agreement', 'sales forecast', 'marketing plan', 'investment mandate', 'asset list', 'cash flow model', 'yield curve file', 'lapse report', 'persistency study', 'mortality investigation', 'morbidity table', 'disability study', 'retirement survey', 'member booklet', 'annual statement', 'benefit illustration', 'quote template', 'premium schedule', 'commission table', 'broker list', 'fund factsheet', 'actuarial opinion', 'board paper', 'committee minutes', 'audit finding', 'action list', 'workshop slides', 'conference talk', 'tutorial memo', 'exam paper', 'marking guide', 'reading list', 'research proposal', 'literature review', 'thesis draft', 'lab report', 'assignment brief', 'group project', 'study timetable', 'revision notes', 'course outline', 'class register', 'seminar handout', 'office move plan', 'leave roster', 'holiday schedule', 'year-end function', 'staff survey', 'parking list', 'canteen menu', 'IT ticket', 'software licence', 'server upgrade', 'backup plan', 'security review', 'password policy', 'data cleanup', 'dashboard', 'spreadsheet model', 'code review', 'test plan', 'release notes', 'user guide', 'style guide', 'glossary', 'FAQ page', 'press release', 'client letter', 'renewal notice', 'claims form', 'medical report', 'valuation memo', 'filing checklist', 'tender document', 'budget forecast', 'travel claim', 'expense report', 'invoice batch', 'payment run', 'tax certificate', 'bonus schedule', 'salary review', 'interview plan', 'job advert', 'induction day', 'team charter', 'strategy deck', 'pilot study', 'chess club fixture list', 'five-a-side league table', 'book club list', 'braai roster', 'running club route', 'choir schedule', 'cooking class menu', 'garden plan', 'debate notes', 'quiz night questions', 'charity drive', 'fun run entry list', 'car pool list', 'school calendar', 'tuck shop price list', 'hiking checklist', 'camping list', 'wedding seating plan', 'birthday guest list', 'moving checklist', 'grocery budget', 'household budget', 'travel itinerary', 'packing list', 'museum guide', 'festival programme', 'concert setlist', 'film night poll', 'gaming tournament bracket', 'photo competition rules', 'recipe book', 'reading challenge', 'volunteer roster', 'tutoring timetable', 'internship report');
+  PLACE.push('the Pretoria office', 'the Gqeberha branch', 'the Stellenbosch campus', 'the Bloemfontein office', 'the Sandton office', 'the second floor', 'the rooftop', 'the big lecture theatre', 'the computer lab', 'the staff room', 'the reception area', 'the parking lot', 'the hall', 'the online call', 'the Teams meeting', 'the Zoom call', 'the student centre', 'the garden', 'the cafe across the road', 'the meeting pod', 'the quiet room', 'the archive room', 'the print room', 'the sports field', 'the club house', 'the town hall', 'the community centre', 'the market', 'the bus', 'the airport lounge', 'the hotel lobby', 'the conference room', 'the boardroom upstairs', 'the kitchen', 'the corridor', 'the Polokwane office', 'the East London office', 'the Nelspruit branch', 'the Kimberley office', 'the George office');
+  ADJ.push('approved', 'annual', 'monthly', 'weekly', 'quarterly', 'original', 'shared', 'printed', 'online', 'old', 'long', 'detailed', 'rough', 'clean', 'master', 'local', 'combined', 'reviewed', 'missing', 'urgent', 'next', 'third', 'internal', 'external', 'summary', 'interim', 'proposed', 'agreed', 'cleaned', 'checked');
+  VERB.push('Read', 'Sign', 'Print out', 'Collect', 'Book', 'Schedule', 'Confirm', 'Translate', 'Format', 'Label', 'Sort', 'Number', 'Store', 'Close', 'Open', 'Start', 'Finish', 'Present', 'Discuss', 'Explain', 'Plan', 'Prepare', 'Rewrite', 'Shorten', 'Expand', 'Tidy', 'Polish', 'Double-check', 'Sign off', 'Hand in', 'Hand over', 'Forward', 'Circulate', 'Publish', 'Pin', 'Bookmark', 'Download', 'Restore', 'Rebuild', 'Validate', 'Audit', 'Benchmark', 'Estimate', 'Calculate', 'Graph', 'Tabulate', 'Group', 'Split', 'Combine');
+  TAIL.push('before lunch', 'after the call', 'by end of day', 'by the end of the week', 'once {N} is back', 'for the board', 'for {N} and {N2}', 'with the {D} team', 'before the deadline', 'after the {M} close', 'for the {M} run', 'before the audit', 'on Teams', 'by email', 'in the shared folder', 'for the client meeting', 'before the review', 'with {C}', 'for the {Y} report', 'ahead of the workshop', 'for next {W}', 'when the data arrives', 'after {N} signs off', 'before printing', 'in two copies', 'for the new starters', 'for the exam', 'before the tutorial', 'in {Pl}', 'for the year-end pack', 'as soon as possible', 'without changing the totals', 'and tell {N}', 'and update the log', 'and file a copy', 'with the {A} figures', 'against the {T}', 'for the {D} meeting', 'over the weekend', 'before the holidays');
+  CORE.push('{N} finished the {T} two days early', 'The {A} {T} is on the shared drive', '{C} wants a call about the {T} on {W}', '{N} found a mistake in the {T}', 'The {D} team is still checking the {T}', 'We moved the {T} meeting to {Pl}', '{N} will take over the {T} from {N2}', 'Nobody has opened the {T} since {M}', 'The {T} needs one more round of edits', '{N} printed {k} copies of the {T}', 'The {T} came back from {C} with comments', 'Most of the questions were about the {T}', '{N} and {N2} disagree about the {T}', 'The {A} {T} replaces the one from {Y}', 'We will send the {T} to {C} on {W}', 'The {T} took longer than anyone expected', '{N} asked for more time on the {T}', 'The {D} team presented the {T} in {Pl}', 'Everyone liked the {A} {T}', 'The numbers in the {T} add up now', '{N} rewrote the summary of the {T}', 'The {T} is due on the last {W} of {M}', 'The {D} team has {k} questions about the {T}', 'We still need sign-off on the {T}', '{C} paid for the {T} in {M}', 'The {T} was shorter than last year', '{N} built the {T} from scratch', 'The {T} uses data up to {M} {Y}', 'We split the {T} into {k} parts', 'The first draft of the {T} is ready', '{N} sent the {T} to the wrong address', 'The meeting about the {T} ran over', '{N} is leading the {T} this year', 'The {T} will be ready after the long weekend', 'We archived the old {T} in {M}', '{N} found the {T} hard to follow', '{C} asked {N} to explain the {T}', 'The {D} team liked the new layout of the {T}', 'The {T} has a new owner', 'Two pages of the {T} went missing', '{N} spent {W} fixing the {T}', 'The {T} was approved without changes', 'We need the {T} before {N} can start', 'The {T} is the first item on the agenda', '{N} kept notes on the {T} in {Pl}', 'The deadline for the {T} moved to {M}', 'We will review the {T} again in {M}', '{N} is happy to share the {T}', 'The {A} {T} fixes the problem from {M}', '{N} added a chart to the {T}', 'The {T} now runs in half the time', 'The {D} team signed the {T} on {W}', '{C} sent back the {T} unsigned', 'Our {T} was the best one this year', '{N} lost the {T} and had to start again', 'The {T} goes to print on {W}', 'We made the {T} shorter for {C}', '{N} explained the {T} in {Pl}', 'The {T} covers {k} years of data', 'The {T} still has {n} open comments', '{N} cleaned up the {T} over the weekend', 'The {A} {T} looks much better', '{N} and the {D} team finished the {T}', 'The {T} was the main topic in {Pl}', 'We changed the order of the {T}', 'There is a typo on page {n} of the {T}', '{N} wants the {T} in colour', 'The {T} was sent to {k} people', 'We are waiting on {C} for the {T}', '{N} will check the {T} before it goes out', 'Half the team has read the {T}', 'The {T} from {Y} is still useful', 'The {D} team asked for a shorter {T}', '{N} is proud of the {T}', 'The {T} helped {C} make a decision', 'Nobody expected the {T} to be so long', '{N} made {n} changes to the {T}', 'The {T} is on the agenda for {W}', 'We printed the {T} on both sides', '{N} found the old {T} in a drawer', 'The {T} has a new title', 'We will talk about the {T} after lunch', '{C} liked the second version of the {T}', '{N} fixed the totals in the {T}', 'The {T} will be our model for next year', 'We forgot to save the {T}', '{N} is the only one who understands the {T}', 'The {T} took {k} weeks', 'The {D} team needs the {T} for the audit', '{N} put the {T} in {Pl}', 'Our {T} came second in the awards', '{N} and {N2} share the {T}', 'The {T} has fewer errors than before', 'The {A} {T} is easier to read', '{N} presented the {T} without notes', 'The {T} needs a better title', 'We copied the format of the {T} from {C}', 'The {T} lives in the {D} folder', '{N} reads the {T} every {W}', 'We will not need the {T} after {M}', 'The {T} was written in a hurry', '{N} wants feedback on the {T} by {W}', 'The {T} had {n} pages', 'We gave the {T} to {C} at the meeting', 'The {T} made {N} laugh', 'The {T} still uses the {Y} numbers', '{N} has a question about the {T}', 'The {T} is late again', 'We finished the {T} just in time', 'The {T} looks good on paper', '{N} would like to see the {T} first', 'The {D} team copied {N} on the {T}', 'The {T} needs a second opinion', 'Everyone signed the {T} except {N}', 'The {T} is longer than it needs to be', 'We should keep the {T} simple', '{N} says the {T} is nearly done', 'The {T} matches the one from {C}', 'The {T} answers most of the questions', 'The cover page of the {T} is wrong', 'We sent {C} a summary of the {T}', '{N} used the {T} in a talk', 'The {T} will be online by {W}', 'The {T} has been checked twice', '{N} spotted the error in the {T} first', 'We all learned a lot from the {T}', 'The {T} is the reason for the delay', '{N} drew the diagrams for the {T}', 'The {T} stays the same this year', 'We moved the {T} to the new system', 'The {T} needs updating every {M}', '{N} handed the {T} to {N2}', 'The {T} was a team effort', '{C} has not seen the {T} yet', 'We cut the {T} down to {k} pages', '{N} had to explain the {T} twice', 'The {T} turned out better than planned', 'The {T} goes to {C} first', 'The library extends its hours in {M}', 'The canteen will close early on {W}', 'The office party is in {Pl} this year', 'The lifts will be serviced on {W}', 'New laptops arrive in {M}', 'The car park is closed until {W}', 'The fire drill is on {W} morning', 'The tea kitty is empty again', 'The printer on the third floor is fixed', 'The Wi-Fi was down for most of {W}', 'The {D} team won the quiz night', 'The fun run raised money for charity', 'The office plants need water', 'The kettle in {Pl} is broken', 'Parking passes go out on {W}', 'The new coffee machine is a hit', 'The air conditioner is too cold again', 'The cleaners come in on {W} evening', 'The building opens at seven on weekdays', 'The fridge gets cleared out every {W}', 'Tuks won the chess league by half a point', 'The club meets every {W} at six', 'The team trains on {W} and {W}', 'The match was cancelled because of rain', 'The concert sold out in an hour', 'The bus was late again this morning', 'The exam starts at nine sharp', 'The lecture moved to {Pl}', 'The tutorial is cancelled this week', 'Results come out in {M}', 'The assignment is due on {W}', 'The library has {k} new copies of the book', 'The class rep will collect the forms', 'The study group meets in {Pl}', 'The test covers chapters one to {k}', 'Our lecturer posted the slides online', 'The reading list for {M} is out', 'The marks were higher than last year', 'The new course starts in {M}', 'The field trip is on the last {W} of {M}', 'The braai starts at noon on {W}', 'The hike starts early to beat the heat', 'The recipe needs two cups of flour', 'The garden needs compost before spring', 'The road to the coast is busy in {M}', 'The museum is free on the first {W} of the month', 'The festival runs for {k} days', 'The film night is in {Pl}', 'The quiz has {k} rounds', 'The book club picked a thriller this month');
+  QCORE.push('Has {N} seen the {A} {T}', 'Can we move the {T} to {W}', 'Who has the latest {T}', 'Did anyone check the totals in the {T}', 'Is the {T} going to {C} today', 'Could {N} print the {T} for {Pl}', 'When is the {T} due', 'Why is the {T} late again', 'Should we send the {T} to {N} first', 'Can {N2} help with the {T}', 'Is there a newer version of the {T}', 'Who signed off the {T}', 'Will the {T} be ready by {W}', 'Did {C} like the {T}', 'Where did we save the {T}', 'Can we shorten the {T}', 'Has the {D} team approved the {T}', 'Is {N} still working on the {T}', 'Do we need the {T} for the audit', 'Could someone explain the {T} to {N}', 'Is the {T} in colour or black and white', 'Can the {T} wait until {M}', 'Did {N} fix the typo in the {T}', 'Who is taking minutes in {Pl}', 'Is the meeting in {Pl} or online', 'Can we start the {T} on {W}', 'What does {C} want in the {T}', 'Is the {A} {T} on the shared drive', 'Does anyone have the {Y} {T}', 'Should the {T} include the {D} numbers', 'Will {N} present the {T}', 'Is lunch provided at the {T} workshop', 'Who is bringing snacks on {W}', 'Is the library open on {W}', 'When do results come out', 'Can I hand in the assignment late', 'Is the test open book', 'Who has the notes from {W}', 'Is the match still on despite the rain', 'Does the bus stop at the campus');
+  XCORE.push('The {T} is signed and sent', 'What a week for the {D} team', 'We finally fixed the {T}', 'Congratulations on the new job, {N}', 'Good luck with the exam, {N}', 'Thank you all for a great year', 'The {T} went down very well', 'Three cheers for the {D} team', 'We did it, the {T} is live', 'Welcome back, {N}', 'Great work on the {T}, everyone', 'Enjoy the long weekend', 'The coffee machine works again', 'Our team won the quiz', 'No more changes to the {T}', 'The audit is over', 'Happy retirement, {N}', 'Well played, {N}', 'The {T} is finally on the website', 'See you all in {Pl}');
+  STAIL.push(', and {N} will send the {A} version', ' so we can close it before {M}', ' but nobody told {N}', ' and the {D} team has a copy', ', which saves us a week', ' after {N} found the problem', ' because {C} changed their mind', ' while the {D} team waits', ' and nobody complained', ' before anyone else noticed', ', just as {N} predicted', ' on the advice of {N}', ' with help from {N2}', ' in time for the {M} meeting', ' even though {N} was away', ' and {C} is pleased', ' so {N} can relax a bit', ', or so {N} says', ' for the second time this year', ' after a lot of back and forth', ' without any help from {C}', ' and the board will see it on {W}', ' so the {D} team can start', ' before the end of {M}', ' while {N} checks the numbers', ' and the {T} is next', ' as agreed with {C}', ' to keep {N} happy', ' after the call with {C}', ' once again', ' for the {Y} report');
+  HEADF.push('Background', 'Purpose of this note', 'What changed', 'Key findings', 'Data used', 'Method in short', 'Results so far', 'Risks and issues', 'Next steps', 'Questions for {C}', 'Notes from {W}', 'Comments from {N}', '{T} at a glance', 'The {A} {T}', 'Why the {T} matters', 'How we built the {T}', 'Where the {T} stands', 'Timeline', 'Budget', 'Who does what', 'Lessons learned', 'Assumptions', 'Limitations', 'Recommendations', 'Appendix notes', 'Summary for {C}', '{D} view', 'Changes since {M}', 'Plans for {Y}', 'Open items', 'Decisions', 'Actions for {N}', 'Feedback so far', 'Checks we ran', 'Sources', 'People involved', 'Costs', 'Scope', 'Out of scope', 'Glossary');
+  FRAMES.push('In the {Y} pack,', 'On page {n},', 'In {N}\'s draft,', 'For the {D} review,', 'At the {M} meeting,', 'In the board paper,', 'For {C},', 'In the {A} {T},', 'In last {W}\'s email,', 'From the {M} memo,');
+  // a phrase that can stand in a table cell, a list line or a heading-like spot (no full stop)
+  const PHRASE = ['{A} figures from {C}', 'In line with the {T}', 'Higher than in {Y}', 'Lower than last {M}', 'Waiting for {N}', 'Checked by the {D} team', 'Mostly in {Pl}', 'Same as the {A} {T}', 'Up on last year, mostly in {M}', 'Down slightly after the {T}', 'Flat since {M} {Y}', 'Still open with {C}', 'Done, signed by {N}', 'Due on {W}', 'Moved to {M}', 'Needs a second check', 'Only for {C}', 'See the {A} {T}', 'Agreed with {N} on {W}', 'Too early to tell', 'Better than planned', 'Worse than the {T} suggested', 'Under review by {N2}', 'Ready for the board', 'Linked to the {T}', 'Based on {k} years of data', 'Taken from the {T}', 'Owned by the {D} team', 'Expected by {M}', 'Not needed this year', 'Small change from {Y}', 'Big jump in {M}', 'Stable across regions', 'Varies by product', 'Lower for new business', 'Higher for older policies', 'Mostly debit order clients', 'From {C} only', 'Excluding the {T}', 'Including the {A} {T}', 'Up {k} points', 'Down {k} points', 'About the same', 'A bit higher in {Pl}', 'Hard to measure', 'Easy to check', 'Rounded to the nearest unit', 'Rerun on {W}', 'After the {M} update', 'Before the {M} update', 'As at {M} {Y}', 'From the {Y} study', 'With the {D} adjustment', 'Without the {D} adjustment', 'Pending sign-off from {N}', 'Sent to {C} on {W}', 'Shared with the {D} team', 'Kept from last year', 'New this year', 'Dropped after review', 'Merged with the {T}'];
+  function phrase(words) {
+    let best = null, bd = 1e9;
+    for (let i = 0; i < 20; i++) { const s = fill(pk(PHRASE)); const d = Math.abs(s.split(' ').length - words); if (d < bd) { best = s; bd = d; if (d <= 1) break; } }
+    return best;
+  }
   // pieces of plain text that can be swapped, found in the target
   const PLAINS = /^[A-Za-z0-9 ,'\-]+$/;
   const skipZones = (s, cap) => s.replace(cap ? /\\caption\{[^}]*\}/g : /(?!)/g, m => '\u0000'.repeat(m.length)).replace(/\\begin\{(verbatim|lstlisting|minted)\}[\s\S]*?\\end\{\1\}|\\verb(.)[\s\S]*?\2|\\(?:title|author|label|ref|eqref|cite\w*|texttt|url|href|includegraphics|input|item\s*\[)[^{]*\{[^}]*\}/g, m => '\u0000'.repeat(m.length));
@@ -4992,6 +5310,10 @@ const VX = (() => {
     for (const m of z.matchAll(/(?<=^|\n|\\item |[.?!] )([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])([.?!])(?=$|\n| |\})/g)) if (m[1].split(' ').length >= 5 && (m[1].match(/\b[a-z]+\b/g) || []).length >= 3) add(m[1] + m[2], 'sent', { end: m[2] });
     for (const m of z.matchAll(/^[ \t]*\\item ([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])(\.?)[ \t]*$/gm)) add(m[1] + m[2], 'item', { dot: !!m[2] });
     for (const m of t.matchAll(/\\caption\{([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])\}/g)) add(m[1], 'cap');
+    // plain text inside a style or note command: \textbf{...}, \emph{...}, \footnote{...} and the like
+    for (const m of z.matchAll(/\\(?:textbf|textit|emph|underline|textsc|textsf|textsl|hl|footnote|paragraph|fbox|colorbox\{[a-z!0-9]+\}|textcolor\{[a-z!0-9]+\})\{([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])(\.?)\}/g)) if (m[1].split(' ').length >= 3 && (m[1].match(/\b[a-z]+\b/g) || []).length >= 2) add(m[1] + m[2], m[2] ? 'sent' : 'seg', { end: '.' });
+    // plain runs of words in a table cell, a description item or a line of its own (no full stop)
+    for (const m of z.matchAll(/(?<=^|\n|& ?|\\item\[[^\]\n]*\] |\\item |\\\\ )([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])(?=[ \t]*(?:&|\\\\|\n|$))/g)) if (m[1].split(' ').length >= 4 && (m[1].match(/\b[a-z]+\b/g) || []).length >= 3) add(m[1], 'seg');
     for (const m of z.matchAll(/\\(?:sub){0,2}section\*?\{([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])\}/g)) add(m[1], 'head');
     for (const m of z.matchAll(/(?<=^|\n)([A-Z][A-Za-z ,']*?(?: that| have| gives| writes| is|:))(?= ?(?:\$|\\\[|\n\\\[|\n\\begin\{(?:align|equation)))/g)) {
       if (GENV.has(m[1])) add(m[1], 'leadv'); else if (GENC.has(m[1])) add(m[1], 'leadc');
@@ -5021,7 +5343,7 @@ const VX = (() => {
       if (!n || zt.some(x => count(x, c.s) !== n) || count(zs, c.s) !== n) continue; // must sit in the draft and every target the same number of times
       if (T.some(x => count(x, c.s) !== count(skipZones(x), c.s))) continue;           // and never inside code or a label
       const w = c.s.split(' ').length;
-      const r = c.kind === 'sent' ? sentence(w, c.end) : c.kind === 'item' ? item(w, c.dot) : c.kind === 'head' ? head() : c.kind === 'cap' ? c.s + fill(pk(CAPQ)) : c.kind === 'leadv' ? cp(fill(pk(LEADV))) : cp(fill(pk(LEADC)));
+      const r = c.kind === 'sent' ? sentence(w, c.end) : c.kind === 'item' ? item(w, c.dot) : c.kind === 'head' ? head() : c.kind === 'seg' ? phrase(w) : c.kind === 'cap' ? c.s + fill(pk(CAPQ)) : c.kind === 'leadv' ? cp(fill(pk(LEADV))) : cp(fill(pk(LEADC)));
       if (r !== c.s) map.set(c.s, r);
     }
     // people, firms, days and months
@@ -5074,7 +5396,7 @@ const VX = (() => {
   return { vary, sentence, item, head, fill };
 })();
 
-const API = { _own: k => ownItems(k), TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug, VX };
+const API = { _own: k => ownItems(k), topicsOf, jobTopics, texTokens, pieceSrc, TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug, VX };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -5106,6 +5428,7 @@ const OV = [
       [r`\section{Data}` + '\n' + r`\subsection{Cleaning}`, 'A heading one level down, numbered like 1.1.'],
       [r`\section*{Summary}`, 'The * gives a heading with no number.'],
       ['First paragraph.\n\nSecond paragraph.', 'A blank line starts a new paragraph. A single line break does nothing.'],
+      [r`Umoya Life\\` + '\n' + 'Cape Town', '\\\\ forces a line break: the next words start on a new line, but it is still the same paragraph, with no gap and no indent. Use a blank line when you want a new paragraph.'],
       [r`\section*{Education}` + '\n' + r`\section*{Skills}`, 'A CV or a list of attendees uses unnumbered headings like these.']
     ]
   },
@@ -5324,7 +5647,7 @@ const BOOKOV = {
       [r`\textcolor{red}{112\%} and {\color{blue} a blue sentence.}`, '\\textcolor colours a few words. \\color is a switch until the group ends.'],
       [r`\colorbox{green!20}{Approved} and \fbox{Confidential}`, 'A coloured background (green!20 is a light tint), and a frame.'],
       [r`Note that \hl{the basis changed}.`, 'Highlight like a marker pen, from the soul package.'],
-      [r`Name \hfill Date` + '\\\\\n' + r`Coffee \dotfill R40`, '\\hfill pushes to the right edge. \\dotfill fills the gap with dots.']],
+      [r`Name \hfill Date` + '\\\\\n' + r`Coffee \dotfill R40`, 'The \\\\ ends the first line, so this prints as two lines. On each line, \\hfill stretches blank space over the rest of that line, which pushes Date to the right edge. \\dotfill does the same with dots, so R40 lands on the right with a dotted leader. A fill only works inside its own line.']],
   3: [[r`\begin{description}` + '\n' + r`\item[Premium] the price of cover` + '\n' + r`\end{description}`, 'A glossary: the term in \\item[...] prints bold.']],
   6: [[r`$\mathcal{F}_s \subseteq \mathcal{F}_t$`, 'Calligraphic letters. \\subseteq is subset or equal.'],
       [r`$v \, p_{x}$ and $\int f(x) \, dx$`, '\\, is a thin space, for a small gap between two factors or before dx.'],
@@ -5380,7 +5703,7 @@ let SAVE = slotKey(slotInfo().active);
 const N = C.TIERS.length;
 
 // ---------- state ----------
-const fresh = () => ({ v: 3, lv: {}, ev: { next: 0, pending: null, active: null, log: [] }, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0), pw: Array(N).fill(0) });
+const fresh = () => ({ v: 3, lv: {}, ts: {}, ev: { next: 0, pending: null, queue: [], active: null, log: [] }, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0), pw: Array(N).fill(0) });
 let S;
 
 let isNew = false;
@@ -5401,6 +5724,8 @@ function load(hot) {
   }
   if (!S.lv) S.lv = {};
   if (!S.ev || !Array.isArray(S.ev.log)) S.ev = { next: 0, pending: null, active: null, log: [] };
+  if (!Array.isArray(S.ev.queue)) S.ev.queue = [];
+  if (!S.ts || typeof S.ts !== 'object') S.ts = {};
   S.v = 3;
   while (S.done.length < N) S.done.push(0);
   while (S.tries.length < N) S.tries.push(0);
@@ -5432,7 +5757,11 @@ const trophies = () => Object.keys(S.boss).filter(k => S.boss[k]).length;
 function basePay(k) { return C.PAY[k] * (1 + 0.2 * stars(k)) * up('pay'); }
 const canLearn = k => k < N && S.done[k - 1] >= C.NEED[k];
 const bossReward = k => C.BOSS_JOBS * basePay(k);
-const bossOpen = k => S.done[k] >= C.BOSS_AFTER;
+// topics of a skill's overview not yet used in a passed job; the boss waits until there are none
+const topMissing = k => { const had = (S.ts && S.ts[k]) || []; return C.topicsOf(k).map((_, i) => i).filter(i => !had.includes(i)); };
+const meetTopics = src => { for (let k = 0; k <= S.tier; k++) { const had = S.ts[k] || (S.ts[k] = []); for (const i of C.jobTopics(k, src)) if (!had.includes(i)) had.push(i); } };
+const bossOpen = k => !!S.boss[k] || (S.done[k] >= C.BOSS_AFTER && !topMissing(k).length);
+const topLabels = (k, ix) => ix.map(i => `<code>${E.esc(C.topicsOf(k)[i].label.split(' ').slice(0, 2).join(' '))}</code>`).join(', ');
 function par(job) { return Math.round((20 + String(job.answer || job.target).length / 1.5) * up('par')); }
 
 function fmt(x) {
@@ -5457,13 +5786,14 @@ function newJob(k, want) {
     for (let i = 0; i < 6; i++) { j = t.boss.make(); try { if (E.check([].concat(j.answer || j.target)[0], j).pass) break; } catch (e) { } }
     j.kind = 'boss';
   } else if (ev && ev.id === 'old' && ev.k != null) {
-    for (let i = 0; i < 6; i++) { j = C.TIERS[ev.k].gen(); if (j.mode !== 'bib') break; }
+    for (let i = 0; i < 6; i++) { const m = topMissing(ev.k); j = C.TIERS[ev.k].gen(m.length ? m : null); if (j.mode !== 'bib') break; }
     payTier = k; j.ev = 'old'; j.homeTier = k; k = ev.k;
   } else if (ev && ev.id === 'bundle') {
     for (let i = 0; i < 6 && !j; i++) { const b = C.bundleJob(k); try { if (b && E.check([].concat(b.answer || b.target)[0], b).pass) j = b; } catch (e) { } }
     if (!j) j = t.gen(); else { j.ev = 'bundle'; j.payMult = 4; }
   } else {
-    for (let i = 0; i < 20; i++) { j = t.gen(); if (!S.job || !S.job.j || j.target !== S.job.j.target) break; }
+    const miss = topMissing(k);
+    for (let i = 0; i < 20; i++) { j = t.gen(miss.length ? miss : null); if (!S.job || !S.job.j || j.target !== S.job.j.target) break; }
     if (ev && ev.left > 0) j.ev = ev.id;
   }
   if (j.style === 'combo' && !j.payMult) j.payMult = Math.round(j.parts * 0.8 * 10) / 10;
@@ -5476,35 +5806,41 @@ function newJob(k, want) {
 // ---------- office events ----------
 function maybeEvent() {
   const ev = S.ev;
-  if (S.tier < 2 || ev.pending || ev.active) return;
+  if (S.tier < 2 || evOffers().length >= EV_MAX) return;
   if (!ev.next) { ev.next = S.played + C.EVENT_GAP[0] * 0.5 + Math.random() * C.EVENT_GAP[0] * 0.5; return; }
   if (S.played < ev.next) return;
   const pool = C.EVENTS.filter(e => e.from <= S.tier && (e.id !== 'old' || S.cur > 0));
-  const last = ev.log.length ? ev.log[ev.log.length - 1].id : '';
-  const e = C.pick(pool.filter(x => x.id !== last).length ? pool.filter(x => x.id !== last) : pool);
+  const avoid = new Set([ev.log.length ? ev.log[ev.log.length - 1].id : '', ...evOffers().map(o => o.id), ev.active ? ev.active.id : '']);
+  const e = C.pick(pool.filter(x => !avoid.has(x.id)).length ? pool.filter(x => !avoid.has(x.id)) : pool);
   // an old client comes from the learned skill you've practised least
   let k = null;
   if (e.id === 'old') { const ks = Array.from({ length: S.cur }, (_, i) => i).filter(i => C.TIERS[i].id !== 'bib' || S.cur < 2); k = ks.sort((a, b) => S.done[a] - S.done[b] + Math.random() * 3 - 1.5)[0]; }
-  ev.pending = { id: e.id, k };
+  const o = { id: e.id, k, t: Date.now() };
+  if (!ev.pending) ev.pending = o; else ev.queue.push(o);
+  nextGap();
 }
+const EV_MAX = 3;
+const evOffers = () => [S.ev.pending].concat(S.ev.queue || []).filter(Boolean);
 function evBanner() {
   const p = S.ev.pending, el = $('evbanner');
   if (!p) { el.classList.add('hidden'); return; }
-  const e = evDef(p.id);
-  el.innerHTML = `<span>${e.icon} <b>${e.name}.</b> ${E.esc(evText(e, p.k))}</span><span class="acts"><button class="btn small primary" data-ev="take">Take it</button><button class="btn small" data-ev="no">Not now</button></span>`;
+  const e = evDef(p.id), more = evOffers().length - 1, busy = !!S.ev.active;
+  el.innerHTML = `<span>${e.icon} <b>${e.name}.</b> ${E.esc(evText(e, p.k))}${more ? ` <span class="evmore">+${more} more waiting in Events</span>` : ''}${busy ? ` <span class="evmore">You can take it once the current event is done.</span>` : ''}</span><span class="acts"><button class="btn small primary" data-ev="take" data-i="0" ${busy ? 'disabled' : ''}>Take it</button><button class="btn small" data-ev="no" data-i="0">Not now</button></span>`;
   el.classList.remove('hidden');
 }
 function nextGap() { S.ev.next = S.played + C.EVENT_GAP[0] + Math.random() * (C.EVENT_GAP[1] - C.EVENT_GAP[0]); }
 function evLog(id, outcome, extra) { S.ev.log.push({ t: Date.now(), id, outcome, extra: extra || 0 }); if (S.ev.log.length > 60) S.ev.log.shift(); }
-function evAnswer(take) {
-  const p = S.ev.pending; if (!p) return;
-  S.ev.pending = null;
-  if (!take) { evLog(p.id, 'Declined.'); nextGap(); evBanner(); renderPane(); save(); return; }
+function evAnswer(take, i) {
+  const list = evOffers(), p = list[i || 0]; if (!p) return;
+  if (take && S.ev.active) return;
+  if (list.length >= EV_MAX && S.played >= S.ev.next) nextGap();
+  list.splice(i || 0, 1); S.ev.pending = list[0] || null; S.ev.queue = list.slice(1);
+  if (!take) { evLog(p.id, 'Declined.'); evBanner(); renderPane(); railDots(); save(); return; }
   const e = evDef(p.id);
   S.ev.active = { id: p.id, k: p.k, left: e.jobs, won: 0, extra: 0 };
   // swap in the event's job if this one hasn't been started
   if (untouched() && !passed && job.kind !== 'boss') newJob(S.cur); else if (job && !job.ev && !passed) { S.job.j.ev = p.id; job.ev = p.id; }
-  evBanner(); paylab(); renderPane(); save();
+  evBanner(); paylab(); renderPane(); railDots(); save();
 }
 // a job that belonged to an event is finished (passed or skipped)
 function evJobDone(ok, extra, note) {
@@ -5513,7 +5849,7 @@ function evJobDone(ok, extra, note) {
   const e = evDef(a.id);
   if (a.left > 0) return note || '';
   const outcome = e.jobs > 1 ? `${a.won} of ${e.jobs} jobs paid the bonus${a.extra ? `, ${fmt(a.extra)} extra` : ''}.` : (note || (ok ? 'Done.' : 'Missed.')) + (a.extra > 0 ? ` ${fmt(a.extra)} extra.` : '');
-  evLog(a.id, outcome, a.extra); S.ev.active = null; nextGap();
+  evLog(a.id, outcome, a.extra); S.ev.active = null;
   return note || '';
 }
 function showJob() {
@@ -5555,7 +5891,7 @@ function modebar() {
   }
   el.innerHTML = bossOpen(k)
     ? `<button class="btn small bossbtn" data-mode="boss">${S.boss[k] ? '🏆 Replay the boss' : '⚔ Try the boss'}</button><span class="muted small">${S.boss[k] ? 'Boss beaten.' : `Optional: one long document covering this whole skill and some earlier ones, new every time. First win pays ${fmt(bossReward(k))} and a trophy.`}</span>`
-    : `<span class="muted small">⚔ This skill's boss opens after ${C.BOSS_AFTER} jobs here (${S.done[k]} so far). It's optional.</span>`;
+    : (() => { const m = topMissing(k), n = C.topicsOf(k).length; return `<span class="muted small">⚔ The boss is optional and opens once you've done ${C.BOSS_AFTER} jobs here (${Math.min(S.done[k], C.BOSS_AFTER)} so far) and used every topic of this skill in a job you passed (${n - m.length} of ${n}).${m.length && m.length <= 5 ? ' Still to come: ' + topLabels(k, m) + '.' : ''}</span>`; })();
 }
 function setMode(m) {
   if (m === 'boss') newJob(job.tier, 'boss'); else newJob(job.tier);
@@ -5610,7 +5946,7 @@ function targetHTML() {
   return E.targetPreview(job);
 }
 function answerHTML() {
-  return `<div class="tip"><b>One way to write it:</b><pre style="font:13px/1.45 var(--mono);white-space:pre-wrap;margin:6px 0 0">${E.esc([].concat(job.answer || job.target)[0])}</pre>Type it in yourself to see it work. This job pays nothing now, but the next one is fresh.</div>`;
+  return `<div class="tip ans"><div class="ansh"><b>One way to write it</b><span>Type it in yourself to see it work. This job pays nothing now, but the next one is fresh.</span></div><div class="anscap">LaTeX only, from the first line to the last:</div><pre class="ansc">${E.esc([].concat(job.answer || job.target)[0])}</pre></div>`;
 }
 // bring the first red or yellow mark into view inside each page
 function scrollMarks() {
@@ -5657,7 +5993,9 @@ function submit() {
         const extra = id === 'old' ? pay * (1 - basePay(k) / basePay(job.payTier)) : id === 'bundle' ? pay * 0.75 : pay - p0;
         evNote = evJobDone(ok, extra, note);
       }
+      const wasOpen = C.TIERS[k].boss && bossOpen(k);
       S.m += pay; S.earned += pay; if (!spent) S.done[k]++, S.jobsDone++;
+      meetTopics($('src').value);
       if (pay > 0) { const mo = $('money'); mo.classList.remove('bump'); void mo.offsetWidth; mo.classList.add('bump'); }
       if (firstBoss) S.boss[k] = 1;
       const add = sf * (isBoss ? 3 : evWeight);
@@ -5670,7 +6008,7 @@ function submit() {
       fb.push(spent ? `<div class="msg good"><b>That's the boss done right, in ${plural(attempts, 'hand-in')}.</b> It was past its ${C.BOSS_TRIES} paid hand-ins, so it pays nothing, but now you know every part of it. Try a new version for the pay${S.boss[k] ? '' : ' and the trophy'}.</div>`
         : `<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
       if (firstBoss) fb.push(`<div class="tip trophy"><b>🏆 Boss beaten: ${E.esc(C.TIERS[k].boss.title)}.</b> That's ${trophies()} of ${C.TIERS.filter(t => t.boss).length} trophies. They're listed under Stats.</div>`);
-      if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && S.done[k] === C.BOSS_AFTER) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
+      if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && !wasOpen && bossOpen(k)) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
       if (evNote) fb.push(`<div class="tip trophy">${E.esc(evNote)}</div>`);
       fb.push(perfect ? `<div class="tip perf"><b>✦ Perfect first try in ${fmtT(el)}.</b> The client keeps you on a retainer of ${perMin(perfEach(k) * add)}${sf > 1 ? ` (${sf}× for speed)` : sf < 1 ? ` (${sf}× because it took longer than ${fmtT(par(job))}; quicker perfect jobs get up to 1.5×)` : ''}. Retainers fade by half every ${halfText()}.</div>` : `<div class="tip">${hintUsed ? 'A hint was used' : S.job.nearUsed && attempts === 1 ? 'The typo fix was used' : `It took ${attempts} hand-ins`}, so this one adds no retainer. Only perfect first tries with no hint do.</div>`);
       if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}${firstBoss ? ' for beating its boss' : ''}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your retainers.</div>`);
@@ -5719,28 +6057,41 @@ function reveal() {
 
 // ---------- side panels ----------
 let tab = 'skills', lastPane = '';
+const SKICON = { esc: '&amp;', sec: '§', emph: 'Aa', list: '☰', m1: '$', m2: 'x²', m3: 'α', m4: 'Σ', al: '≡', mx: '[ ]', act: 'ä', mac: '\\', tab: '▦', ref: '↗', bib: '❝', thesis: '🎓' };
+const skIcon = (k, cls = '') => `<span class="ski ${cls}" style="--h:${(212 + k * 23) % 360}">${SKICON[C.TIERS[k].id] || k + 1}<b>${k + 1}</b></span>`;
+function starRow(k) { const on = C.STARS.filter(s => S.done[k] >= s).length; return '<span class="srow">' + C.STARS.map((s, i) => `<i class="${i < on ? 'on' : ''}" title="${s} jobs">★</i>`).join('') + (C.TIERS[k].boss ? `<i class="bs${S.boss[k] ? ' on' : ''}" title="${S.boss[k] ? 'Boss beaten' : 'Beat the boss for this star'}">★</i>` : '') + '</span>'; }
 function pips(k) { return '<span class="pips">' + C.STARS.map(s => `<span class="pip${S.done[k] >= s ? ' on' : ''}" title="${s} jobs"></span>`).join('') + (C.TIERS[k].boss ? `<span class="pip boss${S.boss[k] ? ' on' : ''}" title="Beat the boss"></span>` : '') + '</span>'; }
 function skillsHTML() {
-  let h = '';
+  let tot = 0, mx = 0, mastN = 0; for (let k = 0; k <= S.tier; k++) { tot += stars(k); if (stars(k) === MAXSTARS) mastN++; } for (let k = 0; k < N; k++) mx += C.STARS.length + (C.TIERS[k].boss ? 1 : 0);
+  let h = `<div class="skhero"><div class="skhs"><span class="big">★ ${tot}</span><span class="muted"> / ${mx} stars</span></div><div class="skhs2"><span>${S.tier + 1} of ${N} skills learned</span><span>${mastN} mastered</span></div><div class="skbar hero"><i style="width:${Math.round(100 * tot / mx)}%"></i></div></div><div class="cards">`;
   for (let k = 0; k < N; k++) {
     const t = C.TIERS[k];
     if (k <= S.tier) {
-      const nextStar = C.STARS.find(s => S.done[k] < s);
-      h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
-        <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
-        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : bossOpen(k) ? ' · boss star up for grabs' : '') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pw[k] > 0.05 ? ` · retainers ${perMin(S.pw[k] * perfEach(k))}` : ''}</div></div>`;
+      const done = S.done[k], nextStar = C.STARS.find(s => done < s), prev = [0].concat(C.STARS).filter(s => s <= done).pop();
+      const prog = nextStar ? (done - prev) / (nextStar - prev) : 1, mast = stars(k) === MAXSTARS, cur = k === S.cur;
+      const miss = topMissing(k), nT = C.topicsOf(k).length;
+      const boss = t.boss ? (S.boss[k] ? '<span class="tag gold">🏆 Boss beaten</span>' : bossOpen(k) ? '<span class="tag amber">⚔ Boss open</span>' : `<span class="tag" title="Opens after ${C.BOSS_AFTER} jobs, once every topic has come up in a job you passed">⚔ Boss: ${[done < C.BOSS_AFTER ? plural(C.BOSS_AFTER - done, 'job') : '', miss.length ? plural(miss.length, 'topic') : ''].filter(Boolean).join(' and ')} to go</span>`) : '';
+      const topRow = nT > 1 ? `<div class="req" title="${miss.length ? 'Still to come: ' + E.esc(miss.map(i => C.topicsOf(k)[i].label.split(' ')[0]).join(', ')) : 'Every topic used'}"><span>Topics used</span><span class="rbar"><i style="width:${Math.round(100 * (nT - miss.length) / nT)}%"></i></span><span class="rv">${nT - miss.length} / ${nT}</span></div>` : '';
+      h += `<div class="sk ${cur ? 'cur' : ''} ${mast ? 'mast' : ''}">
+        <div class="skh">${skIcon(k)}<div class="skt"><span class="nm">${t.name}</span>${mast ? '<span class="tag gold">👑 Mastered</span>' : ''}</div>${cur ? '<span class="tag blue live">● Working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
+        <div class="skm">${starRow(k)}<span class="skpay">${fmt(basePay(k))} a job</span><button class="btn small ghost" data-ovk="${k}" title="Open this skill's overview">📖 Overview</button></div>
+        <div class="skbar" title="${nextStar ? `${done} of ${nextStar} jobs for the next star` : 'All job stars earned'}"><i style="width:${Math.round(prog * 100)}%"></i></div>
+        ${topRow}
+        <div class="sub">${plural(done, 'job')} done · ${nextStar ? `${nextStar - done} more for the next star` : mast ? 'mastered' : 'all job stars earned'}${S.pw[k] > 0.05 ? ` · retainers ${perMin(S.pw[k] * perfEach(k))}` : ''}</div>
+        ${boss ? `<div class="sktags">${boss}</div>` : ''}</div>`;
     } else if (k === S.tier + 1) {
-      const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
+      const need = C.NEED[k], have = Math.min(S.done[k - 1], need), cost = C.UNLOCK[k];
       const ok = canLearn(k) && S.m >= cost;
-      h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div>
-        <div><button class="btn small ${ok ? 'primary' : ''}" data-unlock="${k}" ${ok ? '' : 'disabled'}>Learn for ${fmt(cost)}</button></div>
-        <div class="sub">Needs ${need} ${C.TIERS[k - 1].name.toLowerCase()} jobs (you have ${Math.min(have, need)}) and ${fmt(cost)}</div>
-        <div class="bar"><i style="width:${Math.floor(Math.min(100, 100 * Math.min(have / need, S.m / cost)))}%"></i></div></div>`;
+      h += `<div class="sk next ${ok ? 'ready' : ''}">
+        <div class="skh">${skIcon(k, 'nx')}<div class="skt"><span class="nm">${t.name}</span></div><span class="tag ${ok ? 'green' : ''}">${ok ? '✨ Ready to learn' : 'Next skill'}</span></div>
+        <div class="req"><span>${C.TIERS[k - 1].name} jobs</span><span class="rbar"><i style="width:${Math.round(100 * have / need)}%"></i></span><span class="rv">${have} / ${need}</span></div>
+        <div class="req"><span>Money</span><span class="rbar money"><i style="width:${Math.round(Math.min(100, 100 * S.m / cost))}%"></i></span><span class="rv">${fmt(Math.min(S.m, cost))} / ${fmt(cost)}</span></div>
+        <div class="skact"><button class="btn ${ok ? 'primary' : ''}" data-unlock="${k}" ${ok ? '' : 'disabled'}>Learn for ${fmt(cost)}</button><button class="btn small ghost" data-ovk="${k}" title="Preview what this skill covers">📖 Preview</button></div></div>`;
     } else {
-      h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div><div class="muted small">${fmt(C.UNLOCK[k])}</div></div>`;
+      h += `<div class="sk lock">${skIcon(k, 'lk')}<span class="nm">${t.name}</span><button class="lockc" data-ovk="${k}" title="Preview what this skill covers">🔒 ${fmt(C.UNLOCK[k])}</button></div>`;
     }
   }
-  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill, and a fifth for beating its boss. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill. A job passed on the first hand-in with no hint adds a small retainer, which fades by half every ${halfText()}.</p>`;
+  return h + `</div><p class="muted small panelnote">Stars come at ${C.STARS.join(', ')} correct jobs in a skill, and a fifth for beating its boss. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill, once every topic of the skill has come up in a job you passed. A job passed on the first hand-in with no hint adds a small retainer, which fades by half every ${halfText()}.</p>`;
 }
 function manualHTML() {
   const opts = C.TIERS.slice(0, S.tier + 1).map((x, i) => `<option value="${i}" ${i === manK ? 'selected' : ''}>${i + 1}. ${x.name}</option>`).join('');
@@ -5762,35 +6113,48 @@ function effText(l, v) {
   return { pay: `jobs pay ${pct(v)} more`, ret: `retainers earn ${pct(v)} more`, fade: `retainers take ${Math.round(C.RET_HALF / 60 * (1 + v))} minutes to fade by half`, par: `${pct(v)} more time for the speed bonus`,
     hint: `a hint keeps ${pct(0.5 + v)} of the pay`, away: `you get ${pct(0.5 + v)} of your retainers while away`, streak: `the streak bonus goes up to +${pct(0.5 + v)}` }[l.eff];
 }
+const UPICON = { kbd: '⌨️', care: '🤝', file: '🗂️', mon: '🖥️', mentor: '🧑‍🏫', night: '🌙', ref: '📣' };
 function shopHTML() {
-  let h = `<p class="muted small" style="margin-top:0">Small upgrades in levels. More levels open as you learn new skills.</p>`;
+  let h = `<p class="muted small panelnote top">Small upgrades in levels. More levels open as you learn new skills.</p><div class="cards">`;
   for (const l of C.SHOP) {
-    const i = lvl(l.id), nx = l.lv[i];
+    const i = lvl(l.id), nx = l.lv[i], n = l.lv.length;
     const now = l.eff === 'pay' ? up('pay') - 1 : l.lv.slice(0, i).reduce((a, v) => a + v[1], 0);
     const next = l.eff === 'pay' ? (nx ? up('pay') * (1 + nx[1]) - 1 : 0) : now + (nx ? nx[1] : 0);
-    let right;
-    if (!nx) right = '<span class="muted small">all levels</span>';
-    else if (nx[0] > S.tier) right = `<span class="muted small">opens with ${C.TIERS[nx[0]].name.toLowerCase()}</span>`;
-    else { const c = C.lvCost(l, i); right = `<button class="btn small" data-lv="${l.id}" ${S.m >= c ? '' : 'disabled'}>Level ${i + 1} for ${fmt(c)}</button>`; }
-    if (!i && nx && nx[0] > S.tier) { h += `<div class="row locked"><div class="nm">${l.name}</div>${right ? `<div>${right}</div>` : ''}</div>`; continue; }
-    h += `<div class="row ${!nx || nx[0] <= S.tier ? '' : 'locked'}"><div class="nm">${l.name} <span class="muted small">level ${i} of ${l.lv.length}</span></div><div>${right}</div>
-      <div class="sub">${i ? 'Now ' + effText(l, now) + '.' : ''}${nx ? ` ${i ? 'Next' : 'Level 1'}: ${effText(l, next)}.` : ''}</div></div>`;
+    const locked = nx && nx[0] > S.tier, c = nx && !locked ? C.lvCost(l, i) : 0, afford = nx && !locked && S.m >= c;
+    const st = !nx ? 'max' : locked ? (i ? 'wait' : 'lock') : afford ? 'buy' : 'save';
+    const lvls = l.lv.map((v, j) => `<i class="${j < i ? 'on' : j === i && !locked ? 'nx' : ''}" title="Level ${j + 1}${v[0] > S.tier && j >= i ? ', opens with ' + C.TIERS[v[0]].name.toLowerCase() : ''}"></i>`).join('');
+    let act;
+    if (!nx) act = '<div class="upmax">✓ All levels bought</div>';
+    else if (locked) act = `<div class="uplock">🔒 Level ${i + 1} opens with ${C.TIERS[nx[0]].name.toLowerCase()}</div>`;
+    else act = `<button class="btn ${afford ? 'primary' : ''} wide" data-lv="${l.id}" ${afford ? '' : 'disabled'}>Level ${i + 1} for ${fmt(c)}</button>${afford ? '' : `<div class="rbar money thin"><i style="width:${Math.round(100 * S.m / c)}%"></i></div>`}`;
+    h += `<div class="up ${st}">
+      <div class="uph"><span class="upi">${UPICON[l.id] || '🛠'}</span><span class="nm">${l.name}</span><span class="uplv">${lvls}</span></div>
+      <div class="sub">${i ? `<b>Now:</b> ${effText(l, now)}.` : '<b>Not bought yet.</b>'}${nx ? `<br><b>${i ? 'Next' : 'Level 1'}:</b> ${effText(l, next)}.` : ''}</div>
+      ${act}</div>`;
   }
-  return h;
+  return h + '</div>';
 }
 const evDef = id => C.EVENTS.find(e => e.id === id);
 const evText = (e, k) => e.text.replace('{skill}', k != null ? C.TIERS[k].name.toLowerCase() : 'an older skill');
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function eventsHTML() {
-  if (S.tier < 2) return `<p class="muted small" style="margin-top:0">Office events start once you learn ${C.TIERS[2].name.toLowerCase()}: rush orders, old clients coming back, picky editors and more. They show up between jobs every few minutes of play, and you can always say not now.</p>`;
+  if (S.tier < 2) return `<div class="evempty"><div class="evbig">📅</div><p class="muted small">Office events start once you learn ${C.TIERS[2].name.toLowerCase()}: rush orders, old clients coming back, picky editors and more. They show up between jobs every few minutes of play, wait for you here, and you can always say not now.</p></div>`;
   let h = '';
-  const ev = S.ev;
-  if (ev.pending) { const e = evDef(ev.pending.id); h += `<div class="row cur"><div class="nm">${e.icon} ${e.name}</div><div class="acts"><button class="btn small primary" data-ev="take">Take it</button> <button class="btn small" data-ev="no">Not now</button></div><div class="sub">${E.esc(evText(e, ev.pending.k))}</div></div>`; }
-  else if (ev.active) { const e = evDef(ev.active.id); h += `<div class="row cur"><div class="nm">${e.icon} ${e.name}</div><div class="muted small">on now${e.jobs > 1 ? ` · ${plural(ev.active.left, 'job')} left` : ''}</div><div class="sub">${E.esc(evText(e, ev.active.k))}</div></div>`; }
-  else h += `<p class="muted small" style="margin-top:0">The next event comes in about ${Math.max(1, Math.round((ev.next - S.played) / 60))} minutes of play, between jobs.</p>`;
+  const ev = S.ev, offers = evOffers();
+  if (ev.active) {
+    const e = evDef(ev.active.id);
+    h += `<div class="evc active"><div class="evh"><span class="evi">${e.icon}</span><span class="nm">${e.name}</span><span class="tag green">On now${e.jobs > 1 ? ` · ${plural(ev.active.left, 'job')} left` : ''}</span></div><div class="sub">${E.esc(evText(e, ev.active.k))}</div></div>`;
+  }
+  h += `<div class="evsec">${offers.length ? `${plural(offers.length, 'event')} waiting` : 'Nothing waiting'}<span class="muted small"> · up to ${EV_MAX} can wait at once</span></div>`;
+  offers.forEach((o, i) => {
+    const e = evDef(o.id);
+    h += `<div class="evc offer"><div class="evh"><span class="evi">${e.icon}</span><span class="nm">${e.name}</span><span class="muted small">${o.t ? ago(o.t) : ''}</span></div><div class="sub">${E.esc(evText(e, o.k))}</div>
+      <div class="acts"><button class="btn small primary" data-ev="take" data-i="${i}" ${ev.active ? 'disabled title="Finish the current event first"' : ''}>Take it</button><button class="btn small" data-ev="no" data-i="${i}">Not now</button></div></div>`;
+  });
+  if (offers.length < EV_MAX) h += `<p class="muted small panelnote">The next event comes in about ${Math.max(1, Math.round((ev.next - S.played) / 60))} minutes of play, between jobs.</p>`;
   const taken = ev.log.filter(x => !/^Declined/.test(x.outcome));
-  h += `<p class="muted small">${plural(taken.length, 'event')} taken, ${fmt(taken.reduce((a, x) => a + (x.extra || 0), 0))} extra earned.</p>`;
-  for (const x of ev.log.slice(-25).reverse()) { const e = evDef(x.id) || { icon: '•', name: x.id }; h += `<div class="row"><div class="nm">${e.icon} ${e.name}</div><div class="muted small">${ago(x.t)}</div><div class="sub">${E.esc(x.outcome)}</div></div>`; }
+  h += `<div class="evsec">History<span class="muted small"> · ${plural(taken.length, 'event')} taken, ${fmt(taken.reduce((a, x) => a + (x.extra || 0), 0))} extra earned</span></div>`;
+  for (const x of ev.log.slice(-25).reverse()) { const e = evDef(x.id) || { icon: '•', name: x.id }, dec = /^Declined/.test(x.outcome); h += `<div class="evlog ${dec ? 'dec' : ''}"><span class="evi">${e.icon}</span><div><div class="nm">${e.name} <span class="muted small">${ago(x.t)}</span></div><div class="sub">${E.esc(x.outcome)}</div></div></div>`; }
   return h;
 }
 function statsHTML() {
@@ -5847,25 +6211,35 @@ function offer() {
   el.classList.remove('hidden');
 }
 function ovHTML(k) {
-  const o = OV[k], t = C.TIERS[k];
-  let h = `<div class="jobhead"><div><span class="client">Overview</span> <span class="tierlab">· ${k + 1}. ${E.esc(t.name)}</span></div><div class="paylab">${plural(o.items.length, 'thing')} to know</div></div>
-    <p class="goal">${E.esc(o.goal)}</p>`;
+  const o = OV[k], t = C.TIERS[k], locked = k > S.tier;
+  const had = (S.ts && S.ts[k]) || [], nT = C.topicsOf(k).length;
+  const opts = C.TIERS.map((x, i) => `<option value="${i}" ${i === k ? 'selected' : ''}>${i > S.tier ? '🔒 ' : ''}${i + 1}. ${E.esc(x.name)}</option>`).join('');
+  let h = `<div class="ovnav"><button class="btn small" data-ovk="${k - 1}" ${k ? '' : 'disabled'} title="Previous skill">‹ Prev</button><select id="ovsel" aria-label="Jump to a skill's overview">${opts}</select><button class="btn small" data-ovk="${k + 1}" ${k < N - 1 ? '' : 'disabled'} title="Next skill">Next ›</button><button class="btn small ghost" data-ov="close" title="Close the overview">✕</button></div>`;
+  h += `<div class="ovhero">${skIcon(k, locked ? 'lk' : '')}<div class="ovht"><div class="ovname">${E.esc(t.name)}</div><div class="muted small">Skill ${k + 1} of ${N} · ${plural(o.items.length, 'thing')} to know${locked ? '' : ` · ${starRow(k)}`}</div></div>${locked ? '<span class="tag">🔒 Preview</span>' : k === job.tier ? '<span class="tag blue">● Current skill</span>' : ''}</div>`;
+  if (locked) h += `<p class="ovlock">You haven't learned this skill yet. This is a preview of what its jobs will use.</p>`;
+  else if (nT > 1) { const u = had.filter(i => i < nT).length; h += `<div class="req ovreq"><span>Topics used in jobs</span><span class="rbar"><i style="width:${Math.round(100 * u / nT)}%"></i></span><span class="rv">${u} / ${nT}</span></div>`; }
+  h += `<p class="goal">${E.esc(o.goal)}</p>`;
   o.items.forEach(([src, note], i) => {
     let out;
     try { out = /^@/.test(src) ? E.preview(src, { mode: 'bib' }) : E.preview(src, { bib: C.LIB }); } catch (e) { out = ''; }
-    h += `<div class="ovitem"><pre><span class="num">${i + 1}</span>${E.esc(src)}</pre><div class="paper">${out}</div><div class="note">${E.esc(note)}</div></div>`;
+    let chip = '';
+    if (!locked) { const tp = C.jobTopics(k, src).filter(x => x < nT); if (tp.length) chip = tp.every(x => had.includes(x)) ? '<span class="ovchip ok">✓ used in a job</span>' : '<span class="ovchip new">not met yet</span>'; }
+    h += `<div class="ovitem ${chip.includes('ok') ? 'met' : ''}"><pre><span class="num">${i + 1}</span>${E.esc(src)}</pre><div class="paper">${out}</div><div class="note">${chip}${E.esc(note)}</div></div>`;
   });
   if (o.uses) h += `<p class="uses">Also uses what you learned before: ${E.esc(o.uses)}.</p>`;
-  const back = k === job.tier && !untouched() ? 'Back to the job' : 'Start the jobs';
-  h += `<div class="btns"><button class="btn primary" data-ov="close">${back}</button><span class="muted small" style="align-self:center">You can open this again with Skill overview under any job, or from the Manual tab.</span></div>`;
+  const back = k === job.tier && untouched() ? 'Start the jobs' : 'Back to the job';
+  h += `<div class="btns"><button class="btn primary" data-ov="close">${back}</button>${k < N - 1 ? `<button class="btn" data-ovk="${k + 1}">Next skill ›</button>` : ''}<span class="muted small" style="align-self:center">Open this again with Skill overview under any job, from the Manual tab, or from any skill card.</span></div>`;
   return h;
 }
 function openOverview(k) {
-  S.ov[k] = 1; ovOpen = true;
+  if (!(k >= 0 && k < N)) return;
+  if (k <= S.tier) S.ov[k] = 1;
+  if (peeking() && tourI < 0) peek(false);
+  ovOpen = true;
   $('ovoffer').classList.add('hidden');
   $('ovcard').innerHTML = ovHTML(k);
   $('ovcard').classList.remove('hidden'); $('jobcard').classList.add('hidden');
-  $('ovcard').scrollIntoView({ block: 'start' });
+  $('ovcard').scrollTop = 0; $('ovcard').scrollIntoView({ block: 'start' });
   save();
 }
 function closeOverview() {
@@ -5890,7 +6264,7 @@ const tourSteps = () => {
     { el: '#submit', title: 'Hand it in', text: 'Press this or Ctrl+Enter. If it matches, you get paid and can move to the next job. If not, it tells you what\'s different. Wrong tries cost nothing, apart from breaking your streak.' },
     { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Hand in a correct answer before the bar under it runs out for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more. If the only thing wrong is a small typo in ordinary text, you get one free fix that doesn\'t count against you.' },
     { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
-    { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long document that uses everything in that skill plus some earlier ones, with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill. Every attempt is a new version, and you get ${C.BOSS_TRIES} hand-ins per version. The first win pays ${C.BOSS_JOBS} jobs' worth and a trophy. You never need a boss to move on.` },
+    { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long document that uses everything in that skill plus some earlier ones, with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill, once every topic of the skill has come up in a job you passed, so nothing in it is new to you. The jobs aim at the topics you haven't met yet. Every attempt is a new version, and you get ${C.BOSS_TRIES} hand-ins per version. The first win pays ${C.BOSS_JOBS} jobs' worth and a trophy. You never need a boss to move on.` },
     { el: '#ovbtn', title: 'Skill overview', text: 'Every skill has an overview of all the commands its jobs use, each with what you type and how it prints. It\'s offered when you start a skill, and this button opens it again.' },
     { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your retainers earn, and your mastery stars. Money is how you buy new skills and upgrades.' },
     { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Learning new skills', text: `There are ${N} skills, from special characters to full thesis chapters. To learn the next one you need money and practice: skill 2 costs ${firstCost}, and needs ${firstNeed} passed jobs in skill 1. Later skills ask for more of both.` },
@@ -6004,7 +6378,8 @@ document.addEventListener('click', e => {
   if (b.dataset.ov) { const a = b.dataset.ov; if (a === 'open') openOverview(job.tier); else if (a === 'close') closeOverview(); else { S.ov[job.tier] = 1; $('ovoffer').classList.add('hidden'); restartClock(); save(); $('src').focus(); } return; }
   if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
   if (b.dataset.lv) { const l = C.SHOP.find(x => x.id === b.dataset.lv), i = lvl(l.id); if (l.lv[i] && l.lv[i][0] <= S.tier) { const c = C.lvCost(l, i); if (S.m >= c) { S.m -= c; S.lv[l.id] = i + 1; toast(`${l.name} level ${i + 1}: ${effText(l, l.eff === 'pay' ? up('pay') - 1 : l.lv.slice(0, i + 1).reduce((a, v) => a + v[1], 0))}.`); paylab(); render(); save(); } } return; }
-  if (b.dataset.ev) { evAnswer(b.dataset.ev === 'take'); return; }
+  if (b.dataset.ev) { evAnswer(b.dataset.ev === 'take', +(b.dataset.i || 0)); return; }
+  if (b.id === 'evpill') { openPanel('events'); return; }
   if (b.id === 'refundok') { delete S.refund; $('away').classList.add('hidden'); save(); return; }
   if (b.id === 'wipe') { askRestart(); return; }
   if (b.id === 'awayok') { $('away').classList.add('hidden'); return; }
@@ -6035,11 +6410,26 @@ function railDots() {
   const shop = C.SHOP.some(l => { const i = lvl(l.id); return l.lv[i] && l.lv[i][0] <= S.tier && S.m >= C.lvCost(l, i); });
   const set = (t, on) => { const b = document.querySelector(`.rl[data-rail="${t}"]`); if (b) b.classList.toggle('has', !!on); };
   set('skills', skills); set('shop', shop);
+  const n = S.tier >= 2 ? evOffers().length : 0, a = S.ev && S.ev.active, cnt = $('evcnt'), pill = $('evpill'), tc = $('evtabcnt');
+  if (tc) { tc.textContent = n; tc.hidden = !n; }
+  if (cnt) { if (String(n) !== cnt.dataset.n && n > (+cnt.dataset.n || 0)) { cnt.classList.remove('pop'); void cnt.offsetWidth; cnt.classList.add('pop'); } cnt.dataset.n = n; cnt.textContent = n; cnt.hidden = !n; }
+  if (pill) {
+    if (n) { pill.className = 'evpill wait'; pill.innerHTML = `📅 <b>${n}</b> event${n > 1 ? 's' : ''} waiting`; pill.hidden = false; }
+    else if (a) { const e = evDef(a.id); pill.className = 'evpill on'; pill.innerHTML = `${e.icon} ${e.name}${e.jobs > 1 ? ` · ${a.left} left` : ''}`; pill.hidden = false; }
+    else pill.hidden = true;
+  }
+}
+function openPanel(t) {
+  tab = t; S.tab = t;
+  if (document.body.classList.contains('rail-mode')) peek(true);
+  renderPane(); railMark();
+  if (!document.body.classList.contains('rail-mode') && !document.body.classList.contains('pin-mode')) $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('pointerdown', e => { if (peeking() && !e.target.closest('.side') && !e.target.closest('#tourbox') && tourI < 0) peek(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && peeking() && tourI < 0) { peek(false); } });
 addEventListener('resize', () => { if (S) sideMode(); });
-document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK = +e.target.value; renderPane(); } });
+document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK = +e.target.value; renderPane(); } else if (e.target.id === 'ovsel') openOverview(+e.target.value); });
+document.addEventListener('keydown', e => { if (!ovOpen || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !$('savesveil').classList.contains('hidden')) return; const k = +($('ovsel') || {}).value; if (e.key === 'ArrowLeft' && k > 0) openOverview(k - 1); else if (e.key === 'ArrowRight' && k < N - 1) openOverview(k + 1); });
 $('submit').onclick = submit;
 $('hint').onclick = hint;
 $('check').onclick = () => {
