@@ -1918,6 +1918,7 @@ function lineWhy(a, b, env) {
   }
   let i = 0; while (i < a.length && a[i] === b[i]) i++;
   const col = i + 1;
+  if (b[i] === '\\' && '%_$#&{}'.includes(a[i]) && b[i + 1] === a[i]) return `at character ${col} you wrote \\${a[i]}, but nothing is escaped ${where}, so the backslash would print too. Write ${a[i]} on its own. Target: “${lnSnip(a, i)}”. Yours: “${lnSnip(b, i)}”.`;
   if (a.replace(/\s+/g, '') === b.replace(/\s+/g, '')) {
     const ws = (s, k) => { let x = k; while (/[ \t]/.test(s[x] || '')) x++; let y = k; while (y > 0 && /[ \t]/.test(s[y - 1])) y--; return s.slice(y, x).length; };
     const ta = ws(a, i), pb = ws(b, i);
