@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 720px) { .panes { grid-template-columns: 1fr; } }
 .lab { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
 .lab .red { color: var(--red); }
-textarea { width: 100%; min-height: 240px; resize: vertical; font: 14px/1.5 var(--mono); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: light-dark(#fff, #12141a); color: var(--ink); tab-size: 2; }
+textarea { width: 100%; min-height: 240px; resize: vertical; font: 14px/1.5 var(--mono); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: light-dark(#fff, #0c1528); color: var(--ink); tab-size: 2; }
 textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .paper { background: var(--paper); color: var(--paperink); border-radius: 6px; padding: 18px 22px; min-height: 120px; font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 17px; line-height: 1.5; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.08); overflow-x: auto; color-scheme: light; }
 .paper.mine { outline: 2px dashed transparent; }
@@ -97,7 +97,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .btn { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 7px 14px; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.primary { background: var(--accentbg); border-color: var(--accentbg); color: #fff; font-weight: 700; }
-.btn.danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.btn.danger { background: #c8231b; border-color: #c8231b; color: #fff; font-weight: 700; }
 .btn:not(:disabled):hover { border-color: var(--accent); }
 .btn.small { padding: 3px 10px; font-size: 14px; }
 .kbd { font: 12px var(--mono); opacity: .8; }
@@ -123,7 +123,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .bar > i { display: block; height: 100%; background: var(--blue); }
 .lesson p { margin: .3em 0 .7em; }
 .ex { border-top: 1px solid var(--line); padding: 10px 0; }
-.ex pre { font: 13px/1.45 var(--mono); background: light-dark(#fff, #12141a); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
+.ex pre { font: 13px/1.45 var(--mono); background: light-dark(#fff, #0c1528); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
 .ex .paper { padding: 10px 14px; min-height: 0; font-size: 15px; }
 .ex .note { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .lib .paper { padding: 10px 14px; min-height: 0; font-size: 14px; }
@@ -132,7 +132,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ov h2 { font-size: 20px; margin: 0 0 4px; }
 .ov .goal { margin: 6px 0 12px; }
 .ovitem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; border-top: 1px solid var(--line); padding: 12px 0; align-items: start; }
-.ovitem pre { font: 13px/1.45 var(--mono); background: light-dark(#fff, #12141a); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0; white-space: pre-wrap; word-break: break-word; }
+.ovitem pre { font: 13px/1.45 var(--mono); background: light-dark(#fff, #0c1528); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0; white-space: pre-wrap; word-break: break-word; }
 .ovitem .paper { padding: 8px 14px; min-height: 0; font-size: 15px; }
 .ovitem .note { grid-column: 1 / -1; font-size: 15px; }
 .ovitem .num { color: var(--muted); font: 12px var(--mono); margin-right: 6px; }
