@@ -305,7 +305,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   .rate, .stars { font-size: 14px; }
   .foot { display: none; }
   .wrap { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 10px; gap: 10px; grid-template-columns: minmax(0, 1fr) 360px; }
-  .wrap > section { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+  .wrap > section { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; }
   .banner { padding: 6px 12px; margin-bottom: 8px; flex: none; }
   .card { padding: 10px 12px; }
   #ovcard { flex: 1; min-height: 0; overflow: auto; }
@@ -326,7 +326,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   .fb:not(:empty) { min-height: min(150px, 34%); }
   .fb .msg, .fb .tip { font-size: 14px; }
   .papers { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .tgcol, .mncol { display: flex; flex-direction: column; min-height: 0; }
+  .tgcol, .mncol { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
   .papers .paper { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; }
   /* the side panel folds into a strip of buttons on the right; a button opens it over the job */
   body.rail-mode .wrap { grid-template-columns: minmax(0, 1fr) 62px; }
@@ -345,6 +345,14 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   .rl[aria-pressed="true"] { background: var(--accentbg); border-color: var(--accentbg); color: #fff; }
   .rl .dot { display: none; position: absolute; top: 5px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--panel); }
   .rl.has .dot { display: block; }
+  /* the side panel pinned open on a smaller screen: same two-column job layout as a narrower window */
+  @media (max-width: 1599px) {
+    body.pin-mode .jobgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "info papers" "ed papers"; grid-template-rows: auto minmax(0, 1fr); }
+    body.pin-mode .infocol { max-height: 30vh; }
+    body.pin-mode .infocol .draft { flex: 0 1 auto; }
+    body.pin-mode .edcol textarea { min-height: 96px; }
+    body.pin-mode .wrap { grid-template-columns: minmax(0, 1fr) 340px; }
+  }
   /* a bit narrower: the job text sits above the editor, the two pages stay on the right */
   @media (max-width: 1279px) {
     .jobgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "info papers" "ed papers"; grid-template-rows: auto minmax(0, 1fr); }
