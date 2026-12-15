@@ -6039,7 +6039,7 @@ const OV = [
       [r`$\ln(1 + i)$`, '\\ln prints upright, as function names should. Typing plain ln gives italic letters.'],
       [r`$a \quad b$`, '\\quad adds a wide space between two things.'],
       [r`$\beta, \gamma, \rho, \pi, \xi, \epsilon$`, 'A few more letters that turn up: beta, gamma, rho, pi, xi and epsilon.'],
-      [r`$\exp(\mu)$`, '\exp prints upright, like \ln.']
+      [r`$\exp(\mu)$`, '\\exp prints upright, like \\ln.']
     ],
     uses: 'Fractions, powers and roots'
   },
@@ -6053,8 +6053,8 @@ const OV = [
       [r`\[ \left( 1 + \frac{x}{n} \right)^n \]`, '\\left( and \\right) make brackets grow to fit what they hold.'],
       [r`\[ \left[ \frac{x^2}{2} \right]_0^b \]`, 'Square brackets grow too, and can carry limits.'],
       [r`$\bar{x}$`, 'A bar over a letter, like a sample mean.'],
-      [r`\[ \left\{ x : x > 5 \right\} \]`, 'Braces need a backslash in maths too, and \left\{ makes them grow.'],
-      [r`\[ \int_{-\infty}^{x} f(u) \, du \]`, 'Limits can be anything, like -\infty.']
+      [r`\[ \left\{ x : x > 5 \right\} \]`, 'Braces need a backslash in maths too, and \\left\\{ makes them grow.'],
+      [r`\[ \int_{-\infty}^{x} f(u) \, du \]`, 'Limits can be anything, like -\\infty.']
     ],
     uses: 'Fractions, Greek letters, \\to and \\infty'
   },
@@ -6076,7 +6076,7 @@ const OV = [
       [r`\[ \det \begin{vmatrix} a & b \\ c & d \end{vmatrix} \]`, 'Straight bars for a determinant. \\det prints the word upright.'],
       [r`\[ Y = \begin{cases} 0 & X \leq d \\ X - d & X > d \end{cases} \]`, 'A piecewise formula: the value, then & and its condition.'],
       [r`\[ v = \begin{bmatrix} 3 \\ -1 \end{bmatrix} \]`, 'A column vector is a matrix with one entry per row.'],
-      [r`\[ r = \begin{cases} 0.01 & \text{age} < 30 \\ 0.02 & \text{age} \geq 30 \end{cases} \]`, '\text{...} prints a word upright inside maths.']
+      [r`\[ r = \begin{cases} 0.01 & \text{age} < 30 \\ 0.02 & \text{age} \geq 30 \end{cases} \]`, '\\text{...} prints a word upright inside maths.']
     ],
     uses: '\\leq, fractions'
   },
@@ -6106,7 +6106,7 @@ const OV = [
       [r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + r`$\tpx{5}{40}$`, 'Two inputs: #1 and #2, in order.'],
       [r`\newcommand{\client}{Kudu Re}` + '\n' + r`\client{} signs off.`, 'In text, write \\client{} before a space, or LaTeX swallows the space.'],
       [r`$\mathbb{E}[X \mid Y]$`, '\\mid is the "given" bar in conditional expectations.'],
-      [r`\newcommand{\pr}{\mathbb{P}}` + '\n' + r`\DeclareMathOperator{\Cov}{Cov}`, 'Other jobs ask for commands like these, or \adue with two inputs for annuities-due.']
+      [r`\newcommand{\pr}{\mathbb{P}}` + '\n' + r`\DeclareMathOperator{\Cov}{Cov}`, 'Other jobs ask for commands like these, or \\adue with two inputs for annuities-due.']
     ],
     uses: 'Actuarial notation'
   },
