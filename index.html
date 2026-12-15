@@ -4696,7 +4696,7 @@ function skillsHTML() {
       const nextStar = C.STARS.find(s => S.done[k] < s);
       h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
         <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
-        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : ' · boss star open') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pj[k] ? ` · ${S.pj[k]} perfect, ${fmt(S.pj[k] * perfEach(k))} per second` : ''}</div></div>`;
+        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : bossOpen(k) ? ' · boss star up for grabs' : '') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pj[k] ? ` · ${S.pj[k]} perfect, ${fmt(S.pj[k] * perfEach(k))} per second` : ''}</div></div>`;
     } else if (k === S.tier + 1) {
       const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
       const ok = canLearn(k) && S.m >= cost;
