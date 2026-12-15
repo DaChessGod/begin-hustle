@@ -2265,7 +2265,7 @@ function submit() {
   attempts++; S.job.attempts = attempts; S.tries[job.tier]++;
   const fb = [];
   if (res.pass) {
-    passed = true; $('mine').classList.add('ok');
+    passed = true; S.job.passed = true; $('mine').classList.add('ok');
     if (revealed) {
       fb.push(`<div class="msg good">That matches. No pay for this one since the answer was shown.</div>`);
       S.streak = 0;
@@ -2507,7 +2507,7 @@ function start(hot) {
     $('away').innerHTML = `<span>While you were away, your helpers earned <b>${fmt(earned)}</b>.</span><button class="btn small" id="awayok">Nice</button>`;
   }
   if (S.job && S.job.j && S.job.src === S.job.j.start) S.job.src = ''; // older saves started with the draft filled in
-  if (S.job && S.job.j && S.job.j.tier === S.cur) {
+  if (S.job && S.job.j && S.job.j.tier === S.cur && !S.job.passed) {
     // generators can't be stored, but jobs are plain data
     showJob();
   } else newJob(S.cur);
