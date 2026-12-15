@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>Typeset &amp; Co. — a LaTeX idle game</title>
+<title>\begin{hustle} — a LaTeX idle game</title>
 <meta name="claude:search" content="LaTeX learning idle game: fix client documents by writing LaTeX, earn rand, hire helpers and unlock harder skills from escaping % signs up to actuarial notation, booktabs tables, cross-references and BibTeX.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
@@ -664,7 +664,7 @@ button.lockc:hover { background: var(--accentbg); color: var(--accent); }
 </head>
 <body>
 <header class="top">
-  <div class="brand">Typeset <i>&amp;</i> Co.</div>
+  <div class="brand"><i>\</i>begin<i>{</i>hustle<i>}</i></div>
   <div class="money" id="money">R 0</div>
   <div class="rate" id="rate">Retainers R 0 a minute</div>
   <div class="stars" id="stars"></div>
@@ -2899,6 +2899,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 const RAW = `
 id: testpaper
 tags: m text
+dom: calc | alg | prob | stats | physics | school
 org: the Maths Department | the first-year maths office | the Statistics Department
 boss: Dr Naidoo | Prof Botha | Dr Mokoena | Ms Pillay
 role: lecturer | course coordinator | test convenor
@@ -2925,6 +2926,7 @@ F: The moderator liked the paper, so next comes the memo with full working | The
 
 id: homework
 tags: m text
+dom: calc | alg | prob | school | physics
 org: Grade 12 maths at Hoerskool Jansen | the Saturday maths school | a Grade 11 class in Benoni | the after-school maths club
 boss: Ms Dlamini | Mr van Wyk | Mrs Govender | Mr Sithole
 role: maths teacher | Grade 12 teacher | maths club coach
@@ -2951,6 +2953,7 @@ F: The class enjoyed the homework, so the next set builds on it | The trial exam
 
 id: tutorial
 tags: m text
+dom: calc | stats | prob | act | fin
 org: the WTW 114 tutor team | the first-year calculus tutorials | the STK 110 tutorials | the actuarial tutor group
 boss: Karabo | Lize | Ahmed | Musa
 role: senior tutor | tutorial leader | head tutor
@@ -2977,6 +2980,7 @@ F: The tut went well, so the next sheet is due | Students asked for more practic
 
 id: memo
 tags: m text
+dom: school | calc | alg | prob
 org: the marking team | the WTW 158 markers | the exam office | the actuarial exam markers
 boss: Dr Joubert | Ms Khumalo | Mr Patel | Dr Ndlovu
 role: chief marker | memo writer | course lecturer
@@ -3003,6 +3007,7 @@ F: Marking went smoothly, so the supplementary memo is next | The moderator aske
 
 id: lecturenotes
 tags: m text acad
+dom: calc | alg | prob | stats | ds | physics
 org: the Mathematical Statistics course | the Linear Algebra course | the Real Analysis module | the Financial Maths course
 boss: Prof Venter | Dr Mahlangu | Dr Smith | Prof Osei
 role: lecturer | module coordinator | course author
@@ -3029,6 +3034,7 @@ F: The notes helped, so the next chapter is due | Students asked for the proofs 
 
 id: textbook
 tags: m text acad
+dom: calc | alg | prob | stats | physics | fin
 org: Highveld Academic Press | Protea Educational | a Cape Town textbook publisher
 boss: Dr Barnard | Ms Mthembu | Mr Hendricks
 role: author | series editor | commissioning editor
@@ -3055,6 +3061,7 @@ F: The sample chapter went down well, so the full chapter is next | The reviewer
 
 id: formulasheet
 tags: m text
+dom: stats | prob | act | fin | physics
 org: the actuarial study group | the WTW exam crew | the stats study group | a Grade 12 study group
 boss: Devon | Naledi | Ruan | Priya
 role: study group organiser | class rep | top student
@@ -3081,6 +3088,7 @@ F: The exam went well, so the next module's sheet is due | Everyone used the she
 
 id: olympiad
 tags: m text
+dom: numth | alg
 org: the SA Maths Olympiad training camp | a school olympiad club | the provincial maths challenge
 boss: Mr Moodley | Dr Ferreira | Ms Zulu
 role: olympiad coach | problem setter | camp leader
@@ -3107,6 +3115,7 @@ F: The squad loved the set, so a harder one is next | Two learners made the team
 
 id: research
 tags: m text acad
+dom: ds | stats | prob | calc | quant
 org: the Department of Statistics | the Actuarial Science research group | a mathematics research group at Wits | the Data Science lab
 boss: Dr Ramaphosa-Lee | Prof Kruger | Dr Okafor | Prof Abrahams
 role: principal investigator | research supervisor | lead author
@@ -3133,6 +3142,7 @@ F: The paper was accepted, so a follow-up paper is planned | The reviewers asked
 
 id: honours
 tags: m text acad
+dom: stats | act | prob | calc
 org: the honours research project | an MSc dissertation | an honours essay in actuarial science
 boss: Devon | Lindiwe | Johan | Amahle
 role: honours student | MSc student | research student
@@ -3159,6 +3169,7 @@ F: The proposal was approved, so the methods chapter is next | The supervisor li
 
 id: pricing
 tags: m act text
+dom: act | fin | quant
 org: Jacaranda Life | Protea Mutual | Umoya Life | Kloof Assurance
 boss: Lerato | Pieter | Ayesha | Sipho
 role: pricing actuary | product actuary | actuarial analyst
@@ -3185,6 +3196,7 @@ F: The committee approved the product, so the rate tables are next | The launch 
 
 id: pension
 tags: m act text
+dom: act | fin
 org: the Marula Pension Fund | the Karoo Retirement Fund | a municipal pension fund | the Baobab Provident Fund
 boss: Mr Petersen | Ms Mabuza | Dr Coetzee | Mrs Reddy
 role: valuator | fund actuary | principal officer
@@ -3211,6 +3223,7 @@ F: The trustees approved the report, so the member statements are next | The fun
 
 id: actexam
 tags: m act text
+dom: act | prob | stats | fin
 org: the A311 study notes | an actuarial exam tutor | the ASSA exam prep group | a Contingencies study pack
 boss: Devon | Naledi | Sizwe | Chloe
 role: actuarial student | exam tutor | study pack author
@@ -3237,6 +3250,7 @@ F: The mock went well, so the next study pack is due | The group asked for harde
 
 id: insurer
 tags: m act text tab
+dom: act | stats
 org: Karoo General | Highveld Re | Aloe Insure | Fynbos Health | Springbok Funeral
 boss: Kabelo | Anika | Yusuf | Nomsa
 role: reserving actuary | claims analyst | chief risk officer
@@ -3263,6 +3277,7 @@ F: The audit committee was happy, so the year-end report is next | The storms ch
 
 id: finance
 tags: m text tab
+dom: fin | econ
 org: Amber Asset Managers | a Sandton bank's risk team | Quartz Capital | a stokvel investment club
 boss: Bongani | Elena | Riaan | Fatima
 role: portfolio manager | risk analyst | quant analyst | club treasurer
@@ -3289,6 +3304,7 @@ F: The investors liked the factsheet, so the quarterly report is next | Returns 
 
 id: engineering
 tags: m text tab
+dom: eng | physics
 org: a Pretoria civil engineering firm | Granite Consulting Engineers | the municipal roads department | a mine's engineering team
 boss: Mr Mahlaba | Ms van der Merwe | Mr Chetty | Dr Mabena
 role: structural engineer | project engineer | design lead
@@ -3315,6 +3331,7 @@ F: The council approved the design, so the construction spec is next | The site 
 
 id: statsconsult
 tags: m text tab acad
+dom: stats
 org: a statistics consulting unit | a Joburg survey company | a clinic research team | a market research firm
 boss: Dr Hassan | Ms Mokoena | Mr Lombard | Dr Pillay
 role: statistical consultant | survey statistician | research analyst
@@ -3341,6 +3358,7 @@ F: The client liked the report, so a second survey is planned | The funder asked
 
 id: physicslab
 tags: m text tab
+dom: physics
 org: the first-year physics lab | a Grade 12 science class | the PHY 114 practicals | the school science fair team
 boss: Kayla | Thabo | Ms Engelbrecht | Dr Mthethwa
 role: physics student | lab demonstrator | science teacher
@@ -3367,6 +3385,7 @@ F: The lab report got full marks, so the next practical is due | The demonstrato
 
 id: pastpaper
 tags: m text
+dom: school | calc | prob | physics
 org: the WTW 211 lecturers | the Grade 12 exam committee | the STK 210 course team | a school's maths department
 boss: Dr Steyn | Mr Mokoena | Ms Fourie | Dr Nkosi
 role: lecturer | exam committee chair | head of department
@@ -3393,6 +3412,7 @@ F: The fixed paper went online, so the next year's paper needs the same treatmen
 
 id: marking
 tags: m text
+dom: calc | alg | act | prob | school
 org: the WTW 114 tutor team | the actuarial tutor group | a Grade 12 class in Pretoria | an online tutoring service
 boss: Karabo | Musa | Ms Jacobs | Annika
 role: tutor | marker | teacher
@@ -3419,6 +3439,7 @@ F: The student improved a lot, so the next script is easier to mark | The feedba
 
 id: econ
 tags: m text tab acad
+dom: econ
 org: an economics research unit | a policy think tank in Cape Town | the provincial treasury | a university economics department
 boss: Dr Molefe | Ms Davids | Prof Jansen | Mr Bhengu
 role: economist | policy analyst | research director
@@ -3445,6 +3466,7 @@ F: The brief made the news, so a longer report is planned | The data changed, so
 
 id: sportsstats
 tags: m text tab
+dom: sport | stats
 org: the Tuks rugby analytics team | a cricket club's stats desk | a school sports department | a netball league
 boss: Coach Mbeki | Liam | Coach Nel | Zanele
 role: performance analyst | team coach | stats volunteer
@@ -3471,6 +3493,7 @@ F: The team won, so the next match analysis is due | The selectors liked the rep
 
 id: chessrating
 tags: m text tab
+dom: chess
 org: the Tuks Chess Club | a Gauteng junior chess league | a school chess club | the provincial chess federation
 boss: Devon | Coach Sipho | Ms Ramsamy | Kabelo
 role: club executive member | chess coach | tournament director
@@ -3497,6 +3520,7 @@ F: The championship went well, so the league handbook is next | New members join
 
 id: datascience
 tags: m text tab acad
+dom: ds | stats
 org: a fintech's data science team | a retail analytics startup | a hospital data unit | a telecom churn team
 boss: Nikhil | Megan | Sanele | Chen
 role: data scientist | ML engineer | analytics lead
@@ -3523,6 +3547,7 @@ F: The model went live, so the monitoring report is next | The business wants mo
 
 id: matricguide
 tags: m text
+dom: school
 org: a matric study guide publisher | a Soweto tutoring centre | a teacher's YouTube channel | a school's matric support programme
 boss: Mr Ntuli | Ms Bezuidenhout | Mr Kariuki | Mrs Mahomed
 role: maths teacher | tutor | study guide author
@@ -3549,6 +3574,7 @@ F: The learners liked the guide, so the next chapter is due | The prelims showed
 
 id: astronomy
 tags: m text
+dom: astro | physics
 org: the Pretoria astronomy club | a school astronomy society | a planetarium outreach team
 boss: Mr Pretorius | Thandiwe | Dr Mohamed
 role: club chair | outreach officer | astronomer
@@ -3575,6 +3601,7 @@ F: The star party went well, so next month's guide is due | Visitors asked lots 
 
 id: quant
 tags: m text tab
+dom: quant | fin
 org: a Sandton trading desk | a hedge fund's quant team | a bank's derivatives desk | an options pricing startup
 boss: Shaun | Ayanda | Victor | Leila
 role: quant analyst | head of trading | derivatives quant
@@ -3601,6 +3628,7 @@ F: The traders liked the note, so the next model is due | Validation asked quest
 
 id: epidemiology
 tags: m text tab acad
+dom: epi | stats
 org: a district health research team | a clinic data unit | a university public health group
 boss: Dr Mashaba | Ms Levy | Dr Adeyemi
 role: epidemiologist | health data analyst | research lead
@@ -4257,6 +4285,511 @@ if (typeof module !== 'undefined' && module.exports) module.exports = W; else G.
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>// Formula domains: each maths setting draws its letters, subscripts, left-hand sides and named formulas from the
+// subject it is about, so a physics lab gets physics and a pension fund gets annuities. Each block below is one subject.
+// v: letters, g: Greek letters, sub: subscripted symbols, lhs: left-hand sides, q: quantity names,
+// mx: matrix names, f: real formulas, one per line, as "LaTeX @ quantity" (the plain text is worked out from the LaTeX).
+(function (G) {
+'use strict';
+const RAW = String.raw`
+id: calc
+name: calculus
+v: x y t u f g h a b c k
+g: delta epsilon theta
+sub: a_n x_0 f_1 S_n c_k b_n x_{n+1} a_{n-1}
+lhs: f(x) g(x) F(x) y h(t) a_n S_n I
+q: derivative | integral | limit | Taylor series | area under the curve | tangent line | turning point | antiderivative | series | rate of change
+mx: J H
+f:
+y = x^2 + 3x - 4 @ curve
+f(x) = x^3 - 2x @ function
+y' = 2x + 3 @ derivative
+f'(x) = 3x^2 - 2 @ derivative
+a_n = 2^n + n @ general term
+x_{n+1} = x_{n} - \frac{f(x_{n})}{f'(x_{n})} @ Newton step
+f'(x) = \frac{1}{2\sqrt{x}} @ derivative
+\frac{dy}{dx} = \frac{3x^{2} + 1}{2y} @ implicit derivative
+y = \sqrt{x^{2} + 1} @ curve
+\frac{d}{dx} x^{n} = n x^{n-1} @ power rule
+f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h} @ derivative
+\int_{0}^{1} x^{2} \, dx = \frac{1}{3} @ integral
+\int_{a}^{b} f(x) \, dx = F(b) - F(a) @ fundamental theorem
+\sum_{n=0}^{\infty} \frac{x^{n}}{n!} = e^{x} @ series
+\lim_{x \to 0} \frac{\sin x}{x} = 1 @ limit
+e^{x} = \sum_{k=0}^{\infty} \frac{x^{k}}{k!} @ Taylor series
+\int u \, dv = uv - \int v \, du @ integration by parts
+\frac{d}{dx} \sin x = \cos x @ derivative
+\frac{d}{dx} \ln x = \frac{1}{x} @ derivative
+|f(x) - L| < \epsilon @ limit condition
+\int_{0}^{\pi} \sin x \, dx = 2 @ integral
+\left( 1 + \frac{1}{n} \right)^{n} \to e @ limit
+\frac{\partial f}{\partial x} = 2xy @ partial derivative
+\nabla f = (f_{x}, f_{y}) @ gradient
+\lim_{n \to \infty} \frac{F_{n+1}}{F_{n}} = \varphi @ limit
+
+id: alg
+name: algebra
+v: x y a b c k p q r s n m
+g: lambda alpha beta
+sub: a_1 a_2 x_1 x_2 b_0 v_1 v_2 a_{ij} x_{12}
+lhs: p(x) q(x) A x y r k S_n
+q: root | factorisation | identity | eigenvalue | determinant | quadratic formula | solution | remainder | expansion | inverse
+mx: A B M P Q
+f:
+x^2 - 5x + 6 = 0 @ equation
+p(x) = x^3 - 2x^2 + x - 7 @ polynomial
+(a + b)^2 = a^2 + 2ab + b^2 @ identity
+a^2 - b^2 = (a - b)(a + b) @ identity
+x_1 + x_2 = 7 @ sum of roots
+x = \frac{-b \pm \sqrt{b^{2} - 4ac}}{2a} @ quadratic formula
+(x + y)^{n} = \sum_{k=0}^{n} \binom{n}{k} x^{k} y^{n-k} @ binomial expansion
+\binom{n}{k} = \frac{n!}{k!(n-k)!} @ binomial coefficient
+x^{\frac{1}{2}} = \sqrt{x} @ identity
+\frac{1}{x - 1} + \frac{2}{x + 1} = \frac{3x - 1}{x^{2} - 1} @ sum of fractions
+\det(A - \lambda I) = 0 @ characteristic equation
+A v = \lambda v @ eigenvalue equation
+\alpha + \beta = -\frac{b}{a} @ sum of roots
+\alpha \beta = \frac{c}{a} @ product of roots
+|x - 3| \leq 5 @ inequality
+\log_{2} 8 = 3 @ logarithm
+\ln(ab) = \ln a + \ln b @ log law
+\sum_{k=1}^{n} k = \frac{n(n+1)}{2} @ sum
+\sum_{k=0}^{n-1} a r^{k} = a \frac{1 - r^{n}}{1 - r} @ geometric sum
+\left| \frac{a}{b} \right| = \frac{|a|}{|b|} @ identity
+\prod_{i=1}^{n} (x - r_{i}) = 0 @ factorised polynomial
+\varphi = \frac{1 + \sqrt{5}}{2} @ golden ratio
+\frac{1}{\varphi} = \varphi - 1 @ identity
+
+id: prob
+name: probability
+v: p q n k X Y A B x
+g: lambda mu sigma theta Omega
+sub: X_1 X_2 p_k P_n A_i X_n p_{ij} X_{(n)}
+lhs: P(A) P(B) p E[X] F(x) f(x) M_X(t) p_k
+q: probability | expected value | variance | distribution | conditional probability | generating function | odds | chance of two heads | density | tail probability
+mx: P T
+f:
+P(A) + P(B) = 1 @ total probability
+X_1 + X_2 = S @ total
+P(X = k) = \binom{n}{k} p^{k} (1-p)^{n-k} @ binomial probability
+P(A | B) = \frac{P(A \cap B)}{P(B)} @ conditional probability
+P(X = k) = \frac{\lambda^{k} e^{-\lambda}}{k!} @ Poisson probability
+X \sim \operatorname{Poisson}(\lambda) @ distribution
+X \sim N(\mu, \sigma^2) @ distribution
+P(A \cup B) = P(A) + P(B) - P(A \cap B) @ addition rule
+f(x) = \lambda e^{-\lambda x} @ density
+\operatorname{Var}(X) = E[X^{2}] - (E[X])^{2} @ variance
+P(X > t) = e^{-\lambda t} @ tail probability
+E[X] = \sum_{x} x \, p(x) @ expected value
+E[X] = \int_{-\infty}^{\infty} x f(x) \, dx @ expected value
+M_{X}(t) = E[e^{tX}] @ generating function
+P(B) = \sum_{i=1}^{n} P(B | A_{i}) P(A_{i}) @ total probability
+P(A_{i} | B) = \frac{P(B | A_{i}) P(A_{i})}{\sum_{j} P(B | A_{j}) P(A_{j})} @ Bayes' rule
+\lim_{n \to \infty} P(|\bar{X}_{n} - \mu| > \epsilon) = 0 @ law of large numbers
+p^{2} + 2pq + q^{2} = 1 @ identity
+P(X \leq x) = 1 - e^{-x/\theta} @ distribution function
+
+id: stats
+name: statistics
+v: n x y s p r z t b
+g: mu sigma beta alpha theta rho chi
+sub: x_i y_i s_x b_0 b_1 H_0 H_1 n_1 n_2 s_{xy}
+lhs: t z s^2 \bar{x} \hat{\beta} r SE \chi^2
+q: sample mean | sample variance | test statistic | confidence interval | regression line | standard error | correlation | p-value | estimator | likelihood
+mx: \Sigma X C
+f:
+y = b_0 + b_1 x @ regression line
+s^2 = s_1^2 + s_2^2 @ pooled variance
+z = \frac{x - \mu}{\sigma} @ z-score
+t = \frac{\bar{x} - \mu_{0}}{s / \sqrt{n}} @ test statistic
+\bar{x} \pm 1.96 \frac{s}{\sqrt{n}} @ confidence interval
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_{i} @ sample mean
+s^{2} = \frac{1}{n - 1} \sum_{i=1}^{n} (x_{i} - \bar{x})^{2} @ sample variance
+r = \frac{\sum (x_{i} - \bar{x})(y_{i} - \bar{y})}{\sqrt{\sum (x_{i} - \bar{x})^{2} \sum (y_{i} - \bar{y})^{2}}} @ correlation
+\hat{\beta}_{1} = \frac{\sum (x_{i} - \bar{x})(y_{i} - \bar{y})}{\sum (x_{i} - \bar{x})^{2}} @ slope estimate
+\chi^{2} = \sum_{i=1}^{k} \frac{(O_{i} - E_{i})^{2}}{E_{i}} @ chi-squared statistic
+SE = \frac{\sigma}{\sqrt{n}} @ standard error
+H_{0} : \mu = \mu_{0} @ null hypothesis
+L(\theta) = \prod_{i=1}^{n} f(x_{i}; \theta) @ likelihood
+\ln L(\theta) = \sum_{i=1}^{n} \ln f(x_{i}; \theta) @ log-likelihood
+Y_{i} = \beta_{0} + \beta_{1} x_{i} + \varepsilon_{i} @ regression model
+\varepsilon_{i} \sim N(0, \sigma^2) @ error distribution
+\hat{p} \pm z \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} @ confidence interval
+\operatorname{Var}(\bar{X}) = \frac{\sigma^{2}}{n} @ variance of the mean
+p < \alpha @ rejection rule
+R^{2} = 1 - \frac{SS_{res}}{SS_{tot}} @ R squared
+
+id: act
+name: actuarial science
+v: v i d n x t q p
+g: delta mu
+sub: q_x p_x l_x d_x A_x a_x e_x l_{x+1} q_{x+t}
+lhs: v d A_x a_x P V q_x l_x
+q: discount factor | annuity value | net premium | reserve | survival probability | force of mortality | present value | assurance value | expected loss | interest rate
+mx: P Q
+f:
+d_x = l_x - l_y @ deaths
+q_x = 1 - p_x @ probability of death
+l_{x+1} = l_{x} p_{x} @ survivors
+v = \frac{1}{1 + i} @ discount factor
+d = \frac{i}{1 + i} @ discount rate
+a_{n} = \frac{1 - v^{n}}{i} @ annuity value
+q_{x} = \frac{d_{x}}{l_{x}} @ probability of death
+p_{x} = \frac{l_{x+1}}{l_{x}} @ survival probability
+\delta = \ln(1 + i) @ force of interest
+v^{t} = e^{-\delta t} @ discount factor
+\mu_{x} \approx -\ln p_{x} @ force of mortality
+P = \frac{A_{x}}{\ddot{a}_{x}} @ net premium
+A_{x} = \sum_{k=0}^{\infty} v^{k+1} \, {}_{k}p_{x} \, q_{x+k} @ assurance value
+\ddot{a}_{x} = \sum_{k=0}^{\infty} v^{k} \, {}_{k}p_{x} @ annuity value
+\bar{A}_{x} = \int_{0}^{\infty} v^{t} \, {}_{t}p_{x} \, \mu_{x+t} \, dt @ assurance value
+A_{x} = 1 - d \ddot{a}_{x} @ assurance value
+{}_{t}p_{x} = \exp\left( -\int_{0}^{t} \mu_{x+s} \, ds \right) @ survival probability
+{}_{t}V = A_{x+t} - P \ddot{a}_{x+t} @ reserve
+
+id: fin
+name: finance
+v: P r n i t A C F
+g: delta sigma mu
+sub: C_t P_0 r_f F_n V_0 CF_t r_{m} r_{p}
+lhs: A FV PV P r i V_0 NPV
+q: present value | future value | interest | loan repayment | yield | return | net present value | compound growth | bond price | instalment
+mx: R W
+f:
+A = P(1 + r)^n @ compound amount
+FV = PV (1 + i)^n @ future value
+I = P r t @ simple interest
+PV = \frac{FV}{(1 + i)^{n}} @ present value
+PV = \frac{C}{r} @ perpetuity value
+A = P \left( 1 + \frac{r}{m} \right)^{mt} @ compound amount
+PMT = \frac{P i}{1 - (1 + i)^{-n}} @ loan repayment
+P = \frac{C}{i} \left( 1 - \frac{1}{(1 + i)^{n}} \right) + \frac{F}{(1 + i)^{n}} @ bond price
+NPV = \sum_{t=0}^{n} \frac{C_{t}}{(1 + r)^{t}} @ net present value
+A = P e^{r t} @ continuous growth
+\delta = \ln(1 + i) @ force of interest
+E[R_{p}] = r_{f} + \beta (E[R_{m}] - r_{f}) @ expected return
+\sigma_{p}^{2} = w^{2} \sigma_{1}^{2} + (1 - w)^{2} \sigma_{2}^{2} @ portfolio variance
+r = \frac{P_{1} - P_{0}}{P_{0}} @ return
+\sum_{t=1}^{n} \frac{C}{(1 + y)^{t}} = P @ yield equation
+
+id: physics
+name: physics
+v: v a t m F x h k g r E p
+g: omega theta lambda rho tau phi
+sub: v_0 v_f x_0 E_k E_p F_g m_1 m_2 T_0 F_{net} v_{max}
+lhs: F E v x p W P T a E_k
+q: kinetic energy | period | final velocity | force | acceleration | wavelength | momentum | work done | power | displacement
+mx: R I
+f:
+v_f = v_0 + a t @ final velocity
+x = x_0 + v_0 t @ position
+E = m c^2 @ rest energy
+p = m v @ momentum
+F_g = m g @ weight
+v^2 = u^2 + 2as @ final speed
+E_{k} = \frac{1}{2} m v^{2} @ kinetic energy
+x = v_{0} t + \frac{1}{2} a t^{2} @ displacement
+F = \frac{G m_{1} m_{2}}{r^{2}} @ gravitational force
+T = 2\pi \sqrt{\frac{L}{g}} @ period
+v = f \lambda @ wave speed
+\omega = 2 \pi f @ angular frequency
+x(t) = A \cos(\omega t + \phi) @ displacement
+W = F d \cos \theta @ work done
+\tau = r F \sin \theta @ torque
+\rho = \frac{m}{V} @ density
+\Delta E = h f @ photon energy
+F_{net} = \sum_{i=1}^{n} F_{i} @ net force
+W = \int_{a}^{b} F(x) \, dx @ work done
+\bar{v} = \frac{\Delta x}{\Delta t} @ average velocity
+\dot{x} = v @ velocity
+\lambda = \frac{h}{p} @ de Broglie wavelength
+
+id: eng
+name: engineering
+v: E I L w P M A F k
+g: sigma epsilon delta tau theta
+sub: M_{max} F_s L_0 R_1 R_2 V_s I_1 w_0
+lhs: \sigma \delta M V R P \tau F_s
+q: stress | strain | bending moment | deflection | safety factor | shear force | resistance | load | stiffness | power loss
+mx: K F
+f:
+V = I R @ voltage
+P = I^2 R @ power loss
+R = R_1 + R_2 @ series resistance
+M_{max} = \frac{w L^{2}}{8} @ maximum bending moment
+\frac{1}{R} = \frac{1}{R_{1}} + \frac{1}{R_{2}} @ parallel resistance
+F_{s} = \frac{F_{fail}}{F_{applied}} @ safety factor
+\sigma = \frac{F}{A} @ stress
+\varepsilon = \frac{\Delta L}{L_{0}} @ strain
+\sigma = E \varepsilon @ Hooke's law
+\delta_{max} = \frac{5 w L^{4}}{384 E I} @ maximum deflection
+\tau = \frac{T r}{J} @ shear stress
+\sigma = \frac{M y}{I} @ bending stress
+\theta = \int_{0}^{L} \frac{M(x)}{E I} \, dx @ slope
+\sum_{i=1}^{n} F_{i} = 0 @ equilibrium
+
+id: econ
+name: economics
+v: Y C I G P Q r g u
+g: pi epsilon alpha beta
+sub: Q_d Q_s P_0 Y_t C_t G_t \pi_t P_{t-1}
+lhs: Y C Q_d \pi E GDP r MPC
+q: inflation rate | growth rate | elasticity | demand | supply | real interest rate | price index | output | multiplier | consumption
+mx: A
+f:
+Y = C + I + G @ national income
+Q_d = a - b P @ demand
+Y_t = C_t + I_t @ output
+\pi = \frac{P_{t} - P_{t-1}}{P_{t-1}} @ inflation rate
+E = \frac{\Delta Q / Q}{\Delta P / P} @ elasticity
+k = \frac{1}{1 - MPC} @ multiplier
+r \approx i - \pi @ real interest rate
+Y = A K^{\alpha} L^{1 - \alpha} @ production function
+\pi_{t} = \pi^{e} - \beta (u_{t} - u^{*}) @ Phillips curve
+GDP_{real} = \frac{GDP_{nominal}}{P} \times 100 @ real GDP
+\sum_{t=0}^{\infty} \beta^{t} u(c_{t}) @ lifetime utility
+
+id: sport
+name: sports statistics
+v: R W n p S B
+g: lambda mu
+sub: R_A R_B p_A S_n W_t
+lhs: SR RR p E W\% \mu
+q: run rate | strike rate | average | win probability | expected points | scoring rate | success rate | points per game
+mx: P
+f:
+RR = R / O @ run rate
+SR = \frac{R}{B} \times 100 @ strike rate
+p = \frac{W}{W + L} @ win percentage
+\bar{x} = \frac{R}{n} @ average
+E = \frac{R_{s}^{2}}{R_{s}^{2} + R_{a}^{2}} @ expected win share
+P(k \text{ tries}) = \frac{\lambda^{k} e^{-\lambda}}{k!} @ try probability
+\mu = \frac{1}{n} \sum_{i=1}^{n} S_{i} @ average score
+
+id: chess
+name: chess ratings
+v: R E K S n
+g: Delta
+sub: R_A R_B E_A E_B S_A K_A R_{new}
+lhs: E_A E_B R_{new} \Delta R
+q: expected score | rating change | new rating | performance rating | K factor | win probability | rating gap
+mx: S
+f:
+R_{new} = R_{old} + K(S - E) @ new rating
+E_{A} = \frac{1}{1 + 10^{(R_{B} - R_{A})/400}} @ expected score
+E_{A} + E_{B} = 1 @ expected scores
+R_{perf} = \frac{\sum R_{opp} + 400(W - L)}{n} @ performance rating
+\Delta R = K (S_{A} - E_{A}) @ rating change
+E_{A} \approx 0.5 + \frac{\Delta}{800} @ expected score
+
+id: ds
+name: data science
+v: w b x y L z n m
+g: eta theta sigma lambda alpha
+sub: x_i y_i w_j b_0 L_{train} \hat{y}_i w_{t+1}
+lhs: L \hat{y} w_{t+1} \sigma(z) J(\theta) z p
+q: loss function | gradient | update rule | prediction | logistic function | error | weight update | regularised loss | accuracy | activation
+mx: W X
+f:
+y = w x + b @ prediction
+z = w_1 x_1 + w_2 x_2 + b @ score
+\sigma(z) = \frac{1}{1 + e^{-z}} @ logistic function
+L = \frac{1}{n} \sum_{i=1}^{n} (y_{i} - \hat{y}_{i})^{2} @ mean squared error
+w_{t+1} = w_{t} - \eta \nabla L(w_{t}) @ update rule
+J(\theta) = -\frac{1}{m} \sum_{i=1}^{m} y_{i} \ln \hat{y}_{i} @ cross-entropy loss
+L_{reg} = L + \lambda \sum_{j} w_{j}^{2} @ regularised loss
+\hat{y} = \operatorname{softmax}(W x + b) @ prediction
+\frac{\partial L}{\partial w} = 2(\hat{y} - y) x @ gradient
+\operatorname{ReLU}(x) = \max(0, x) @ activation
+
+id: astro
+name: astronomy
+v: G M r T c d m L
+g: theta lambda omega
+sub: M_s r_p v_e L_s d_{pc} m_1 m_2
+lhs: T v_e F L d \theta
+q: orbital period | escape velocity | distance | gravitational force | brightness | orbital speed | angular size | redshift
+mx: R
+f:
+T^2 = k a^3 @ Kepler's third law
+v_e = \sqrt{\frac{2 G M}{r}} @ escape velocity
+F = \frac{G M m}{r^{2}} @ gravitational force
+v = \sqrt{\frac{G M}{r}} @ orbital speed
+T^{2} = \frac{4 \pi^{2}}{G M} a^{3} @ orbital period
+L = 4 \pi R^{2} \sigma T^{4} @ luminosity
+z = \frac{\Delta \lambda}{\lambda} @ redshift
+\theta \approx \frac{D}{d} @ angular size
+m - M = 5 \log_{10} \frac{d}{10} @ distance modulus
+
+id: epi
+name: epidemiology
+v: S I R N t a b
+g: beta gamma lambda
+sub: R_0 R_t S_0 I_0 I_t N_t
+lhs: R_0 \lambda RR OR I_t S
+q: reproduction number | infection rate | risk ratio | odds ratio | incidence | prevalence | expected cases | survival probability
+mx: P
+f:
+N = S + I + R @ population
+I_t = I_0 2^t @ cases
+RR = \frac{a / (a + b)}{c / (c + d)} @ risk ratio
+OR = \frac{a d}{b c} @ odds ratio
+R_{0} = \frac{\beta}{\gamma} @ reproduction number
+\frac{dS}{dt} = -\beta \frac{S I}{N} @ susceptible change
+\frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I @ infection change
+I(t) = I_{0} e^{(\beta - \gamma) t} @ cases
+S(t) = \exp\left( -\int_{0}^{t} \lambda(u) \, du \right) @ survival probability
+
+id: quant
+name: quantitative finance
+v: S K r T t C P d
+g: sigma mu Delta Gamma
+sub: S_0 S_T d_1 d_2 C_0 P_0 r_f
+lhs: C P d_1 \Delta S_T V
+q: option price | hedge ratio | volatility | expected payoff | drift | log return | delta | forward price
+mx: \Sigma C
+f:
+C - P = S_0 - K e^{-rT} @ put-call parity
+F = S_0 e^{rT} @ forward price
+C = S_{0} N(d_{1}) - K e^{-rT} N(d_{2}) @ option price
+d_{1} = \frac{\ln(S_{0}/K) + (r + \sigma^{2}/2) T}{\sigma \sqrt{T}} @ d1 term
+d_{2} = d_{1} - \sigma \sqrt{T} @ d2 term
+\Delta = \frac{\partial C}{\partial S} @ hedge ratio
+S_{T} = S_{0} \exp\left( (\mu - \frac{\sigma^{2}}{2}) T + \sigma W_{T} \right) @ share price
+\max(S_{T} - K, 0) @ payoff
+r_{t} = \ln \frac{S_{t}}{S_{t-1}} @ log return
+\sigma^{2} = \frac{1}{n - 1} \sum_{t=1}^{n} (r_{t} - \bar{r})^{2} @ volatility
+
+id: numth
+name: olympiad
+v: a b c n k p m x y
+g: phi
+sub: a_n a_1 F_n p_i x_k S_n
+lhs: a_n F_n S x n
+q: inequality | identity | bound | invariant | recurrence | sum | claim | congruence
+mx: A
+f:
+a^2 + b^2 = c^2 @ Pythagorean triple
+F_n = F_m + F_k @ recurrence
+a^p - a = k p @ Fermat's little theorem
+\frac{a + b}{2} \geq \sqrt{ab} @ AM-GM inequality
+\sum_{k=1}^{n} k^{2} = \frac{n(n+1)(2n+1)}{6} @ sum of squares
+\left( \sum a_{i} b_{i} \right)^{2} \leq \sum a_{i}^{2} \sum b_{i}^{2} @ Cauchy-Schwarz inequality
+\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k} @ Pascal's rule
+\varphi(p) = p - 1 @ totient
+\prod_{p \leq n} p < 4^{n} @ bound
+\lfloor \frac{n}{2} \rfloor \leq \frac{n}{2} @ bound
+\varphi^{2} = \varphi + 1 @ golden ratio identity
+F_{n} \approx \frac{\varphi^{n}}{\sqrt{5}} @ Fibonacci estimate
+
+id: school
+name: matric maths
+v: x y m c a b r n k h
+g: theta alpha
+sub: T_n S_n x_1 y_1 T_1 m_1
+lhs: y f(x) T_n S_n m A
+q: turning point | gradient | general term | sum to infinity | area | equation of the line | compound interest | solution
+mx: A
+f:
+y = m x + c @ straight line
+y - y_1 = m(x - x_1) @ line through a point
+T_n = a r^n @ general term
+y = a(x - p)^2 + q @ parabola
+A = P(1 + i)^n @ compound interest
+m = \frac{y_{2} - y_{1}}{x_{2} - x_{1}} @ gradient
+S_{\infty} = \frac{a}{1 - r} @ sum to infinity
+d = \sqrt{(x_{2} - x_{1})^{2} + (y_{2} - y_{1})^{2}} @ distance
+x = \frac{-b \pm \sqrt{b^{2} - 4ac}}{2a} @ roots
+\sin^{2}\theta + \cos^{2}\theta = 1 @ identity
+\frac{a}{\sin A} = \frac{b}{\sin B} @ sine rule
+a^{2} = b^{2} + c^{2} - 2bc \cos A @ cosine rule
+\sum_{k=1}^{n} (2k - 1) = n^{2} @ series
+\varphi = \frac{1 + \sqrt{5}}{2} @ golden ratio
+
+id: chem
+name: chemistry
+v: P V n R T k c m
+g: Delta
+sub: k_1 c_0 K_c K_a E_a T_1 T_2
+lhs: P V k K_c pH c
+q: rate constant | equilibrium constant | pH | concentration | pressure | half-life | yield | energy change
+mx: S
+f:
+P V = n R T @ ideal gas law
+n = c V @ moles
+pH = -\log_{10} c @ pH
+c = c_{0} e^{-kt} @ concentration
+k = A e^{-E_{a}/(RT)} @ rate constant
+t_{1/2} = \frac{\ln 2}{k} @ half-life
+K_{c} = \frac{[C]^{c} [D]^{d}}{[A]^{a} [B]^{b}} @ equilibrium constant
+\Delta G = \Delta H - T \Delta S @ Gibbs energy
+\ln \frac{k_{2}}{k_{1}} = \frac{E_{a}}{R} \left( \frac{1}{T_{1}} - \frac{1}{T_{2}} \right) @ Arrhenius equation
+
+id: bio
+name: biology
+v: N r K t p q
+g: lambda
+sub: N_0 N_t p_A q_a K_m
+lhs: N \frac{dN}{dt} p^2 v N_t
+q: population size | growth rate | carrying capacity | allele frequency | reaction speed | doubling time
+mx: L
+f:
+p + q = 1 @ allele frequencies
+p^2 + 2pq + q^2 = 1 @ Hardy-Weinberg
+N_t = N_0 \lambda^t @ population size
+\frac{dN}{dt} = r N \left( 1 - \frac{N}{K} \right) @ logistic growth
+N(t) = \frac{K}{1 + A e^{-rt}} @ population size
+v = \frac{V_{max} [S]}{K_{m} + [S]} @ reaction speed
+t_{d} = \frac{\ln 2}{r} @ doubling time
+
+id: cs
+name: computer science
+v: n T k m c
+g: Theta
+sub: T_n n_0 c_1 c_2 a_k
+lhs: T(n) f(n) a_k n
+q: running time | recurrence | bound | number of comparisons | memory use | number of steps
+mx: A
+f:
+T(n) = 2T(n/2) + n @ recurrence
+T(n) = n^2 + 3n @ running time
+T(n) = a T\left( \frac{n}{b} \right) + f(n) @ recurrence
+f(n) \leq c \, g(n) @ bound
+T(n) = \Theta(n \log n) @ running time
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2} @ number of comparisons
+\log_{2} n! \approx n \log_{2} n @ bound
+
+id: ops
+name: operations research
+v: x y c b z
+g: lambda mu rho
+sub: x_1 x_2 c_j L_q W_q
+lhs: z \rho L W L_q
+q: objective | constraint | utilisation | queue length | waiting time | cost
+mx: A
+f:
+z = 3x_1 + 5x_2 @ objective
+x_1 + x_2 \leq 4 @ constraint
+\rho = \frac{\lambda}{\mu} @ utilisation
+L = \lambda W @ Little's law
+L_{q} = \frac{\rho^{2}}{1 - \rho} @ queue length
+\min z = \sum_{j=1}^{n} c_{j} x_{j} @ objective
+`;
+// parse the blocks above
+const out = {};
+for (const blk of RAW.trim().split(/\n\s*\n/)) {
+  const d = { f: [] }; let inF = false;
+  for (const ln of blk.split('\n')) {
+    if (inF) { if (ln.trim()) d.f.push(ln.trim()); continue; }
+    const m = /^(\w+):\s*(.*)$/.exec(ln); if (!m) continue;
+    if (m[1] === 'f') { inF = true; continue; }
+    d[m[1]] = m[1] === 'q' ? m[2].split(' | ') : m[1] === 'name' || m[1] === 'id' ? m[2] : m[2].split(/\s+/);
+  }
+  out[d.id] = d;
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = out; else G.TexDomains = out;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>
 // Skill tiers, lessons and randomised job generators.
 (function (G) {
@@ -4282,6 +4815,7 @@ const cap = w => w[0].toUpperCase() + w.slice(1);
 
 // ---- client worlds: each job belongs to one client, one document and one setting (see worlds.js) ----
 const WORLDS = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./worlds.js') : (G.TexWorlds || []);
+const DOMS = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./domains.js') : (G.TexDomains || {});
 const STORY = (() => {
   const P = a => a[Math.floor(Math.random() * a.length)];
   const ACTIVE = []; let cur = null, on = true;
@@ -4299,14 +4833,15 @@ const STORY = (() => {
     if (!WORLDS.length) { cur = null; return null; }
     const pool = poolFor(id), back = ACTIVE.filter(c => pool.includes(c.w));
     if (back.length && Math.random() < 0.35) { const c = P(back); c.stage++; c.back = true; cur = c; return c; }
-    const w = P(pool), c = { w, org: P(w.org), boss: P(w.boss), role: P(w.role), doc: bare(P(w.doc)), why: P(w.why), stage: 0, back: false };
+    const w = P(pool), c = { w, org: P(w.org), boss: P(w.boss), role: P(w.role), doc: bare(P(w.doc)), why: P(w.why), stage: 0, back: false, subj: w.dom ? P(w.dom) : null };
     ACTIVE.push(c); while (ACTIVE.length > 6) ACTIVE.shift();
     cur = c; return c;
   }
   const fillF = s => (typeof VX !== 'undefined' ? VX.fill(s) : s);
   function line(c) {
     c = c || cur; if (!c) return '';
-    if (!c.back) return fillF(`${c.boss}, ${c.role} at ${c.org}, needs their ${c.doc} ${c.why}.`);
+    const sj = c.subj && c.w.dom.length > 2 && DOMS[c.subj] ? ` for ${DOMS[c.subj].name}` : '';
+    if (!c.back) return fillF(`${c.boss}, ${c.role} at ${c.org}, needs their ${c.doc}${sj} ${c.why}.`);
     const f = c.w.F[(c.stage - 1) % c.w.F.length];
     return fillF(`${c.boss} from ${c.org} is back. ${f}.`);
   }
@@ -6482,7 +7017,8 @@ function topicGen(k, want) {
   const pools = MORE[id] || {}, srcs = [{ f: t.base, st: 'base' }];
   for (const st of ['g', 'q', 's']) for (const f of pools[st] || []) srcs.push({ f: () => natJob(f()), st });
   const top = j => { try { return jobTopics(k, pieceSrc(j) || ''); } catch (e) { return []; } };
-  const draw = () => { const s = Math.random() < 0.5 ? srcs[0] : pick(srcs); let j = null; try { j = s.f(); } catch (e) { } if (j && s.st !== 'base') Object.assign(j, { style: s.st, chip: STYLE[s.st].chip, drafthead: j.drafthead || STYLE[s.st].head }); return j; };
+  const pb = STORY.cur && STORY.cur.subj && PG.SUBJ[id] ? 0.8 : 0.5;
+  const draw = () => { const s = Math.random() < pb ? srcs[0] : pick(srcs); let j = null; try { j = s.f(); } catch (e) { } if (j && s.st !== 'base') Object.assign(j, { style: s.st, chip: STYLE[s.st].chip, drafthead: j.drafthead || STYLE[s.st].head }); return j; };
   // gather jobs that use the goal topic, then pick one at random (more topics, and wanted ones, weigh more),
   // skipping any job shape shown in the last few dozen jobs so the same template doesn't keep winning
   const cands = [];
@@ -6521,20 +7057,86 @@ const PG = (() => {
   const GU = ['Gamma', 'Theta', 'Delta', 'Sigma', 'Omega', 'Phi', 'Lambda'];
   const N = (t, p, pr, tags) => ({ t, p, pr: pr == null ? 4 : pr, tags: tags || [] });
   const tg = (...ns) => [].concat(...ns.map(n => n.tags));
+  // ---- subject vocabulary: letters, subscripts, left sides and real formulas from the job's subject (see domains.js) ----
+  const Dm = () => { const c = STORY.cur; return c && c.subj ? DOMS[c.subj] || null : null; };
+  const GRK = /\\(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega)(?![a-zA-Z])/;
+  const TAGRX = [['sub', /_/], ['pow', /\^/], ['brace', /[_^]\{(?:[^{}]|\{[^{}]*\}){2,}\}/], ['frac', /\\frac/], ['sqrt', /\\sqrt/], ['binom', /\\binom/], ['greek', GRK],
+    ['rel', /\\(leq|geq|neq|approx)(?![a-z])/], ['pm', /\\(pm|mp)(?![a-z])/], ['cdot', /\\cdot/], ['times', /\\times/], ['fn', /\\(ln|exp|log|max|min|sin|cos|tan)(?![a-z])/], ['set', /\\(in|cup|cap|subset)(?![a-z])/],
+    ['dist', /\\sim(?![a-z])/], ['op', /\\operatorname/], ['infty', /\\infty/], ['int', /\\int/], ['partial', /\\(partial|nabla|propto)/], ['sum', /\\(sum|prod)(?![a-z])/], ['lim', /\\lim(?![a-z])/],
+    ['lr', /\\left/], ['bar', /\\(bar|hat|dot)\{/], ['actn', /\\(ddot|mathring|overline)|\{\}_/], ['floor', /\\lfloor/], ['text', /\\text\{/]];
+  const TLV = { actn: 9, sub: 1, pow: 1, brace: 2, frac: 2, sqrt: 2, binom: 2, sum: 4, lim: 4, lr: 4, bar: 4, floor: 4, text: 4 };
+  const tagsOf = t => TAGRX.filter(([, rx]) => rx.test(t)).map(([k]) => k);
+  const lvOf = tags => Math.max(1, ...tags.map(k => TLV[k] || 3));
+  // LaTeX to the plain text a client would type: \frac{a}{b} is a / b, x_{t+1} is x_(t+1), \alpha is alpha
+  function plainOf(src) {
+    let i = 0;
+    const ws = () => { while (src[i] === ' ') i++; };
+    const grp = () => { ws(); if (src[i] === '{') { let d = 0, j = i; for (; j < src.length; j++) { if (src[j] === '\\') { j++; continue; } if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; } const g = src.slice(i + 1, j); i = j + 1; return g; } if (src[i] === '\\') { let j = i + 1; while (/[a-zA-Z]/.test(src[j] || '')) j++; if (j === i + 1) j++; const g = src.slice(i, j); i = j; return g; } return src[i++] || ''; };
+    const wrap = a => /^-?[0-9.]+$/.test(a) || /^[A-Za-z][A-Za-z-]*'?(_\w+|_\([^()]*\))?(\^\w)?!?$/.test(a) || /^[A-Za-z]+'?\([^()]*\)$/.test(a) || /^\([^()]*\)$/.test(a) || /^\w+!$/.test(a) ? a : `(${a})`;
+    const lim = () => { let lo = null, hi = null; for (let k = 0; k < 2; k++) { ws(); if (src[i] === '_') { i++; lo = plainOf(grp()); } else if (src[i] === '^') { i++; hi = plainOf(grp()); } } return [lo, hi]; };
+    const W = { leq: ' <= ', geq: ' >= ', neq: ' != ', approx: ' ~= ', pm: ' +- ', mp: ' -+ ', cdot: ' . ', times: ' x ', to: ' -> ', infty: 'infinity', sim: ' ~ ', propto: ' proportional to ', partial: 'partial ', nabla: 'nabla ', in: ' in ', cup: ' union ', cap: ' intersect ', subset: ' subset of ', lfloor: 'floor(', rfloor: ')', cdots: '...', ldots: '...', dots: '...', quad: '   ', ',': ' ', ';': ' ', ' ': ' ', '!': '' };
+    let o = '';
+    while (i < src.length) {
+      const c = src[i];
+      if (c === '\\') {
+        let j = i + 1; while (/[a-zA-Z]/.test(src[j] || '')) j++; if (j === i + 1) j++;
+        const nm = src.slice(i + 1, j); i = j;
+        if (nm === 'frac') { const a = plainOf(grp()), b = plainOf(grp()), fr = `${wrap(a)} / ${wrap(b)}`; o += /(ln|exp|log|log_\w+|log_\(\w+\)|sin|cos|tan) $/.test(o) ? `(${fr})` : fr; }
+        else if (nm === 'sqrt') { if (src[i] === '[') { const k = src.indexOf(']', i); const n = src.slice(i + 1, k); i = k + 1; o += `root ${n} of ${wrap(plainOf(grp()))}`; } else o += `sqrt(${plainOf(grp())})`; }
+        else if (nm === 'binom') { const a = plainOf(grp()), b = plainOf(grp()); o += `C(${a}, ${b})`; }
+        else if (nm === 'left' || nm === 'right') { ws(); if (src[i] === '.') i++; else if (src[i] === '\\') { o += src[i + 1]; i += 2; } else o += src[i++]; }
+        else if (nm === 'bar' || nm === 'hat' || nm === 'dot') o += `${plainOf(grp())}-${nm}`;
+        else if (nm === 'ddot') o += `${plainOf(grp())}-double-dot`;
+        else if (nm === 'text' || nm === 'operatorname' || nm === 'mathrm') o += plainOf(grp());
+        else if (nm === 'sum' || nm === 'prod') { const [lo, hi] = lim(); o += `${nm === 'sum' ? 'sum' : 'product'}${lo ? (hi ? ` ${lo}..${hi}` : ` over ${lo}`) : ''} `; }
+        else if (nm === 'int') { const [lo, hi] = lim(); o += lo != null || hi != null ? `integral from ${lo} to ${hi} of ` : 'integral of '; }
+        else if (nm === 'lim') { const [lo] = lim(); o += `lim ${lo} `; }
+        else if (nm === 'pmod') o += ` (mod ${plainOf(grp())})`;
+        else if (nm in W) o += W[nm];
+        else if (nm === '%' || nm === '{' || nm === '}') o += nm;
+        else { o += nm; if (/[a-zA-Z0-9]/.test(src[i] || '') && !/^(ln|exp|log|max|min|sin|cos|tan|det)$/.test(nm)) o += ' '; }
+      } else if (c === '^' || c === '_') {
+        i++; const g = plainOf(grp());
+        o += c + (g.length === 1 ? g : `(${g})`);
+        if (src[i] === '\\' && /[a-zA-Z]/.test(src[i + 1] || '')) o += ' ';
+      } else if (c === '{') {
+        const g = grp();
+        if (g === '' && src[i] === '_') { i++; const l = plainOf(grp()), L1 = src[i++] || ''; let r = ''; if (src[i] === '_') { i++; r = plainOf(grp()); } o += l + L1 + r; } else o += plainOf(g);
+      } else { o += c; i++; }
+    }
+    return o.replace(/ {2,}/g, ' ').replace(/\( /g, '(').replace(/ ([),])/g, '$1').trim();
+  }
+  const BANK = {};
+  const bankOf = d => BANK[d.id] || (BANK[d.id] = d.f.map(line => { const [t, q] = line.split(' @ '); const tags = tagsOf(t); return { t, p: plainOf(t), q: q || null, tags, lv: lvOf(tags) }; }));
+  const OWNLV = { m1: 1, m2: 2, m3: 3, m4: 4 };
+  const BREC = [];
+  // a real formula from the subject that fits what this skill teaches (its own level, nothing later)
+  function bankPick(L, id) {
+    const d = Dm(); if (!d) return null;
+    const want = OWNLV[id], ok = bankOf(d).filter(b => b.lv <= L && (!want || b.lv === want) && !BREC.includes(b.t));
+    if (!ok.length) return null;
+    const b = pick(ok); BREC.push(b.t); if (BREC.length > 40) BREC.shift();
+    return b;
+  }
+  let FQ = null;
+  // split a formula at its first = that is not inside braces
+  const splitEq = t => { let d = 0; for (let i = 0; i < t.length - 2; i++) { const c = t[i]; if (c === '{') d++; else if (c === '}') d--; else if (!d && t.slice(i, i + 3) === ' = ') { const l = t.slice(0, i), r = t.slice(i + 3); return /\\(leq|geq|approx|sim)/.test(l) ? null : [l, r]; } } return null; };
+  const fromTex = t => { const tags = tagsOf(t); return N(t, plainOf(t), 4, tags); };
   const par = n => n.pr < 4 ? N(`(${n.t})`, `(${n.p})`, 4, n.tags) : n;
   const parP = n => n.pr < 4 ? `(${n.p})` : n.p;
   const isNum = s => /^-?[0-9.]+$/.test(s);
   const numS = () => { const r = Math.random(); return String(r < 0.7 ? int(2, 12) : r < 0.85 ? int(13, 99) : (int(1, 99) / 100).toFixed(2)); };
   const nm = () => { const v = numS(); return N(v, v); };
-  const vr = () => { const v = pick(VAR); return N(v, v); };
+  const vr = () => { const d = Dm(), v = d && Math.random() < 0.7 ? pick(d.v) : pick(VAR); return N(v, v); };
   // subscripts: one character at level 1, anything later
   const sub = L => {
-    const v = pick(VAR), r = Math.random();
+    const d = Dm(); if (d && d.sub && Math.random() < 0.5) { const s = d.sub.filter(x => (L >= 2 || /^[A-Za-z]_[A-Za-z0-9]$/.test(x)) && (L >= 3 || !/\\/.test(x))); if (s.length) return fromTex(pick(s)); }
+    const v = d && Math.random() < 0.6 ? pick(d.v) : pick(VAR), r = Math.random();
     if (L < 2 || r < 0.45) { const i = pick(['i', 'j', 'k', 't', 'n', '0', '1', '2', 'x']); return N(`${v}_${i}`, `${v}_${i}`, 4, ['sub']); }
     if (r < 0.75) { const i = pick(['t+1', 'n-1', 'k+1', 'ij', '12', 'x+t', 't-1']); return N(`${v}_{${i}}`, `${v}_(${i})`, 4, ['sub', 'brace']); }
     const i = pick(['i', 'j', 't']); return N(`${v}_{${i}}^{2}`, `${v}_${i}^2`, 4, ['sub', 'pow']);
   };
-  const greek = () => { const g = Math.random() < 0.85 ? pick(GL) : pick(GU); return N(`\\${g}`, g, 4, ['greek']); };
+  const greek = () => { const d = Dm(), g = d && d.g && Math.random() < 0.7 ? pick(d.g) : Math.random() < 0.85 ? pick(GL) : pick(GU); return N(`\\${g}`, g, 4, ['greek']); };
   const atom = L => { const r = Math.random(); if (L >= 3 && r < 0.28) return greek(); if (r < 0.5) return vr(); if (r < 0.72) return nm(); return sub(L); };
   const HINT = {
     sub: '_ makes a subscript.', brace: 'A subscript or power longer than one character needs braces: x_{t+1}, v^{n+1}.',
@@ -6545,15 +7147,15 @@ const PG = (() => {
     greek: 'Greek letters are their names with a backslash: \\alpha, \\sigma; a capital name gives a capital letter: \\Gamma.',
     rel: '<= is \\leq, >= is \\geq, != is \\neq, ~= is \\approx.',
     pm: '+- is \\pm.', cdot: 'a . b is a centred dot: \\cdot.', times: 'A x between two numbers is \\times.',
-    fn: '\\ln, \\exp, \\log and \\max print upright: write \\ln(x), not ln(x).',
+    fn: '\\ln, \\exp, \\log, \\max, \\sin and \\cos print upright: write \\ln(x), not ln(x).',
     infty: 'infinity is \\infty.',
     int: '\\int_{a}^{b} f(x) \\, dx: limits after _ and ^, and \\, adds the small space before dx.',
     sum: '\\sum_{i=1}^{n} puts limits below and above; \\prod works the same way.',
     lim: '\\lim_{n \\to \\infty}: the limit goes underneath, and -> is \\to.',
     lr: 'Brackets around a fraction should grow with it: \\left( ... \\right).',
-    bar: 'x-bar is \\bar{x}.', set: 'in is \\in, not in is \\notin; union, intersect and subset are \\cup, \\cap, \\subset (\\subseteq allows equal); script letters are \\mathcal{A}.', logic: '=> is \\Rightarrow, <=> is \\iff, for all is \\forall, there exists is \\exists.', font: 'Bold maths letters: \\mathbf{x}; bold Greek: \\boldsymbol{\\beta}.', partial: 'The curly d is \\partial: \\frac{\\partial f}{\\partial x}.', dist: '~ for "is distributed as" is \\sim.', cdots: 'Dots between + signs sit in the middle: \\cdots.', op: 'A name like Var is printed upright with \\operatorname{Var}.', angle: 'Angle brackets are \\langle and \\rangle, not < and >.', iint: 'A double integral is \\iint_{D}.', brace2: '\\underbrace{...}_{label} puts a brace and a label under the terms.', substack: 'Two lines under a sum: \\sum_{\\substack{line one \\\\ line two}}.', floor: 'floor(x) is \\lfloor x \\rfloor.', text: 'Words inside maths go in \\text{...}.'
+    bar: 'x-bar is \\bar{x}, x-hat is \\hat{x}, x-dot is \\dot{x}.', actn: 'a-double-dot is \\ddot{a}; tpx is {}_{t}p_{x}, with the empty {} carrying the left subscript.', set: 'in is \\in, not in is \\notin; union, intersect and subset are \\cup, \\cap, \\subset (\\subseteq allows equal); script letters are \\mathcal{A}.', logic: '=> is \\Rightarrow, <=> is \\iff, for all is \\forall, there exists is \\exists.', font: 'Bold maths letters: \\mathbf{x}; bold Greek: \\boldsymbol{\\beta}.', partial: 'The curly d is \\partial: \\frac{\\partial f}{\\partial x}; nabla is \\nabla, and proportional to is \\propto.', dist: '~ for "is distributed as" is \\sim.', cdots: 'Dots between + signs sit in the middle: \\cdots.', op: 'A name like Var is printed upright with \\operatorname{Var}.', angle: 'Angle brackets are \\langle and \\rangle, not < and >.', iint: 'A double integral is \\iint_{D}.', brace2: '\\underbrace{...}_{label} puts a brace and a label under the terms.', substack: 'Two lines under a sum: \\sum_{\\substack{line one \\\\ line two}}.', floor: 'floor(x) is \\lfloor x \\rfloor.', text: 'Words inside maths go in \\text{...}.'
   };
-  const ORD = ['substack', 'brace2', 'iint', 'angle', 'partial', 'set', 'logic', 'font', 'dist', 'op', 'cdots', 'lr', 'int', 'lim', 'sum', 'floor', 'bar', 'binom', 'sqrt', 'frac', 'fn', 'rel', 'pm', 'times', 'cdot', 'infty', 'greek', 'brace', 'pow', 'sub'];
+  const ORD = ['actn', 'substack', 'brace2', 'iint', 'angle', 'partial', 'set', 'logic', 'font', 'dist', 'op', 'cdots', 'lr', 'int', 'lim', 'sum', 'floor', 'bar', 'binom', 'sqrt', 'frac', 'fn', 'rel', 'pm', 'times', 'cdot', 'infty', 'greek', 'brace', 'pow', 'sub'];
   const hintOf = tags => { const u = ORD.filter(t => tags.includes(t)); return (u.length ? u.slice(0, 4).map(t => HINT[t]) : ['Match the target exactly.']).join(' '); };
   // a random expression of depth d, using only what level L has taught
   function ex(L, d) {
@@ -6610,14 +7212,16 @@ const PG = (() => {
     floor(L, d) { const a = ex(L, Math.max(0, d - 1)); return N(`\\lfloor ${a.t} \\rfloor`, `floor(${a.p})`, 4, tg(a).concat('floor')); },
     sumop() {
       const i = pick(['i', 'k', 'j', 't']), lo = pick(['0', '1']), hi = pick(['n', 'N', 'm', '\\infty']), op = Math.random() < 0.8 ? 'sum' : 'prod';
-      const v = pick(['x', 'c', 'w', 'a', 'y']);
-      const body = op === 'prod' ? pick([N(`(1 + i_{${i}})`, `(1 + i_${i})`), N(`p_{x+${i}}`, `p_(x+${i})`), N(`f(${v}_{${i}})`, `f(${v}_${i})`)]) : pick([N(`${v}_{${i}}`, `${v}_${i}`), N(`${v}^{${i}}`, `${v}^${i}`, 3), N(`\\frac{1}{${i}^{2}}`, `1 / ${i}^2`, 2, ['frac']), N(`(${v}_{${i}} - \\bar{${v}})^{2}`, `(${v}_${i} - ${v}-bar)^2`, 3, ['bar']), N(`${i} \\, ${v}_{${i}}`, `${i} ${v}_${i}`, 2), N(`v^{${i}} ${v}_{${i}}`, `v^${i} ${v}_${i}`, 2), N(`\\frac{${v}^{${i}}}{${i}!}`, `${v}^${i} / ${i}!`, 2, ['frac'])]);
+      const dm = Dm(), fin = !dm || ['act', 'fin'].includes(dm.id), sl = dm ? dm.v.filter(q => /^[a-z]$/.test(q) && q !== i && q !== 'v') : [], v = sl.length && Math.random() < 0.7 ? pick(sl) : pick(['x', 'c', 'w', 'a', 'y']);
+      const body = op === 'prod' ? pick([N(`f(${v}_{${i}})`, `f(${v}_${i})`)].concat(fin ? [N(`(1 + i_{${i}})`, `(1 + i_${i})`), N(`p_{x+${i}}`, `p_(x+${i})`)] : [N(`${v}_{${i}}`, `${v}_${i}`)])) : pick([N(`${v}_{${i}}`, `${v}_${i}`), N(`${v}^{${i}}`, `${v}^${i}`, 3), N(`\\frac{1}{${i}^{2}}`, `1 / ${i}^2`, 2, ['frac']), N(`(${v}_{${i}} - \\bar{${v}})^{2}`, `(${v}_${i} - ${v}-bar)^2`, 3, ['bar']), N(`${i} \\, ${v}_{${i}}`, `${i} ${v}_${i}`, 2), N(`\\frac{${v}^{${i}}}{${i}!}`, `${v}^${i} / ${i}!`, 2, ['frac'])].concat(fin ? [N(`v^{${i}} ${v}_{${i}}`, `v^${i} ${v}_${i}`, 2)] : []));
       const hp = hi === '\\infty' ? 'infinity' : hi;
       return N(`\\${op}_{${i}=${lo}}^{${hi}} ${body.t}`, `${op === 'sum' ? 'sum' : 'product'} ${i}=${lo}..${hp} ${body.p}`, 2, body.tags.concat('sum', hi === '\\infty' ? ['infty'] : []));
     },
     int() {
       const a = pick(['0', '1', 'a', '-1', '-\\infty']), b = pick(['1', 'b', '\\infty', 'T', '2', 'x']), v = b === 'x' ? 't' : pick(['x', 't', 's', 'u']);
-      const body = pick([N(`f(${v})`, `f(${v})`), N(`${v}^{2}`, `${v}^2`), N(`e^{-\\delta ${v}}`, `e^(-delta ${v})`, 4, ['greek']), N(`${v} f(${v})`, `${v} f(${v})`), N(`\\lambda e^{-\\lambda ${v}}`, `lambda e^(-lambda ${v})`, 4, ['greek']), N(`v^{${v}} \\, {}_{${v}}p_{x}`, `v^${v} ${v}px`, 4), N(`\\frac{1}{1 + ${v}^{2}}`, `1 / (1 + ${v}^2)`, 2, ['frac'])]);
+      const dm = Dm(), fin = !dm || ['act', 'fin'].includes(dm.id), sto = !dm || ['act', 'prob', 'stats', 'epi', 'quant'].includes(dm.id);
+      const body = pick([N(`f(${v})`, `f(${v})`), N(`${v}^{2}`, `${v}^2`), N(`${v} f(${v})`, `${v} f(${v})`), N(`\\frac{1}{1 + ${v}^{2}}`, `1 / (1 + ${v}^2)`, 2, ['frac'])]
+        .concat(fin ? [N(`e^{-\\delta ${v}}`, `e^(-delta ${v})`, 4, ['greek']), N(`v^{${v}} \\, {}_{${v}}p_{x}`, `v^${v} ${v}px`, 4)] : [], sto ? [N(`\\lambda e^{-\\lambda ${v}}`, `lambda e^(-lambda ${v})`, 4, ['greek'])] : []));
       const P = s => s.replace('\\infty', 'infinity');
       return N(`\\int_{${a}}^{${b}} ${body.t} \\, d${v}`, `integral from ${P(a)} to ${P(b)} of ${body.p} d${v}`, 2, body.tags.concat('int', /infty/.test(a + b) ? ['infty'] : []));
     },
@@ -6630,6 +7234,7 @@ const PG = (() => {
   };
   const REL = L => { const r = [['=', '=', 7]]; if (L >= 3) r.push(['\\leq', '<=', 1], ['\\geq', '>=', 1], ['\\neq', '!=', 0.5], ['\\approx', '~=', 1]); else r.push(['<', '<', 0.6], ['>', '>', 0.6]); let w = Math.random() * r.reduce((a, x) => a + x[2], 0); return r.find(x => (w -= x[2]) <= 0) || r[0]; };
   const LHS = L => {
+    const d = Dm(); if (d && d.lhs && Math.random() < 0.55) { const s = d.lhs.map(fromTex).filter(n => lvOf(n.tags) <= L); if (s.length) return pick(s); }
     const c = [() => vr(), () => sub(L), () => { const f = pick(['f', 'g', 'h', 'F', 'G']), v = pick(['x', 't', 'n', 'z']); return N(`${f}(${v})`, `${f}(${v})`); }];
     if (L >= 2) c.push(() => { const s = pick(['S', 'P', 'A', 'V', 'M', 'R', 'B', 'C']), i = pick(['n', 't', 'k', '0', 'T']); return N(`${s}_${i}`, `${s}_${i}`, 4, ['sub']); });
     if (L >= 3) c.push(greek, () => N('L(\\theta)', 'L(theta)', 4, ['greek']), () => { const g = pick(['mu', 'sigma', 'beta', 'lambda']), i = pick(['x', '0', '1', 't']); return N(`\\${g}_${i}`, `${g}_${i}`, 4, ['greek', 'sub']); }, () => N('E[X]', 'E[X]'));
@@ -6646,7 +7251,8 @@ const PG = (() => {
     () => `After simplifying, the ${wQ()} becomes`, () => `We estimate the ${wQ()} with`, () => `The ${wS()} defines`, () => `Please typeset the ${wQ()} from the ${wS()}:`,
     () => `Under the new basis, the ${wQ()} is`, () => `In section ${int(2, 7)}, the ${wQ()} is written`, () => `${wW()} checked the ${wQ()}:`, () => `The ${wQ()} works out as`
   ];
-  const wQ = () => STORY.get('QTY') || pick(QTY), wS = () => STORY.get('SRC') || pick(SRC), wW = () => STORY.get('staff', 0.75) || pick(WHO);
+  const multi = () => STORY.cur && STORY.cur.w.dom && STORY.cur.w.dom.length > 2;
+  const wQ = () => FQ || (multi() && Dm() && Math.random() < 0.6 ? pick(Dm().q) : null) || STORY.get('QTY') || pick(QTY), wS = () => STORY.get('SRC') || pick(SRC), wW = () => STORY.get('staff', 0.75) || pick(WHO);
   const wLead = () => { const l = STORY.get('LEAD', 0.45); return l ? VX.fill(l) : null; };
   const lead = () => wLead() || pick(OPEN)(), NUMW3 = ['a few', 'some', 'the main', 'the key'];
   // each skill forces at least one of its own features into the formula
@@ -6676,6 +7282,7 @@ const PG = (() => {
     }
   }
   function formula(id) {
+    const bq = Math.random() < 0.5 ? bankPick(LV[id], id) : null; if (bq) return bq;
     const L = LV[id], must = forced(L, id), r = REL(L), lhs = LHS(L), extra = Math.random() < 0.4 ? ex(L, 1) : null;
     let rhs = must;
     if (extra) { const op = pick(['+', '-']), e = op === '-' && extra.pr <= 1 ? par(extra) : extra; rhs = N(`${must.t} ${op} ${e.t}`, `${must.p} ${op} ${e.p}`, 1, tg(must, e)); }
@@ -6683,14 +7290,16 @@ const PG = (() => {
   }
   function mathJob(id) {
     const f = formula(id), inline = Math.random() < (id === 'm1' ? 0.4 : 0.22);
-    const j = formulaJob(lead(), f.p, f.t, hintOf(f.tags), inline ? { inline } : {});
+    FQ = f.q || null; const ld = lead(); FQ = null;
+    const j = formulaJob(ld, f.p, f.t, hintOf(f.tags), inline ? { inline } : {});
     if (inline) j.brief = 'Typeset the formula inside the sentence, in $...$, so it looks exactly like the target.';
     if (/\\left/.test(f.t)) j.requires = [req(String.raw`\\left`, 'The bracket around a fraction should grow with it: use \\left( and \\right).')];
     return j;
   }
   // m1: sentences with bits of maths in them, with numbers that agree
   function m1Job() {
-    const a = int(2, 9), b = int(1, 20), x = int(1, 12), v = pick(['x', 'n', 't', 'k']), w = pick(['y', 'z', 'm', 'p']), c = int(2, 9);
+    const dm = Dm(), lo = dm ? dm.v.filter(q => /^[a-z]$/.test(q)) : [], a = int(2, 9), b = int(1, 20), x = int(1, 12), c = int(2, 9);
+    const v = lo.length > 1 && Math.random() < 0.7 ? pick(lo) : pick(['x', 'n', 't', 'k']); let w = lo.length > 1 && Math.random() < 0.7 ? pick(lo) : pick(['y', 'z', 'm', 'p']); if (w === v) w = v === 'y' ? 'z' : 'y';
     const ss = [
       () => [`If ${v} = ${x} and ${w} = ${a}${v} + ${b}, then ${w} = ${a * x + b}.`, `If $${v} = ${x}$ and $${w} = ${a}${v} + ${b}$, then $${w} = ${a * x + b}$.`],
       () => [`We need ${v} > ${b} and ${v} < ${b + a * 10}, so ${v} = ${b + a} will do.`, `We need $${v} > ${b}$ and $${v} < ${b + a * 10}$, so $${v} = ${b + a}$ will do.`],
@@ -6706,7 +7315,7 @@ const PG = (() => {
       () => [`The rate r_t moved from ${a}% to ${b}%.`, `The rate $r_t$ moved from ${a}\\% to ${b}\\%.`],
       () => [`Call the deductible d, so the insurer pays X - d once X > d.`, `Call the deductible $d$, so the insurer pays $X - d$ once $X > d$.`],
       () => [`With ${x} claims, the average is S/${x} where S is the sum.`, `With $${x}$ claims, the average is $S/${x}$ where $S$ is the sum.`]
-    ].filter(f => f()[1] !== null);
+    ].filter(f => f()[1] !== null).filter(f => !dm || ['act', 'fin'].includes(dm.id) || !/policy|deductible|claims|rate r_t/.test(f()[0]));
     const [p1, t1] = pick(ss)(); let p2 = '', t2 = '';
     if (Math.random() < 0.5) { let s; do s = pick(ss)(); while (s[0] === p1); p2 = ' ' + s[0]; t2 = ' ' + s[1]; }
     const disp = Math.random() < 0.4 ? formula('m1') : null, ld = lead();
@@ -6723,8 +7332,11 @@ const PG = (() => {
     const dots = () => { const v = pick(['x', 'a', 'c', 'w']), n = pick(['n', 'N', 'm']); return N(`${v}_{1} + ${v}_{2} + \\dots + ${v}_{${n}}`, `${v}_1 + ${v}_2 + ... + ${v}_${n}`, 1, ['sub', 'dots']); };
     const chainL = LHS(4);
     for (let i = 0; i < n; i++) {
-      let l, k = 0; do l = LHS(4); while (used.has(l.t) && ++k < 10); used.add(l.t);
-      const r = Math.random() < 0.12 ? dots() : Math.random() < 0.6 ? forced(4, pick(['m2', 'm3', 'm4'])) : ex(4, 2);
+      let l, k = 0, r = null; const bq = mode !== 'chain' && Math.random() < 0.45 ? bankPick(4, null) : null, sp = bq && splitEq(bq.t);
+      if (sp && !used.has(sp[0])) { l = fromTex(sp[0]); r = fromTex(sp[1]); }
+      else { do l = LHS(4); while (used.has(l.t) && ++k < 10); }
+      used.add(l.t);
+      if (!r) r = Math.random() < 0.12 ? dots() : Math.random() < 0.6 ? forced(4, pick(['m2', 'm3', 'm4'])) : ex(4, 2);
       rows.push({ l: mode === 'chain' ? (i ? N('', '') : chainL) : l, r, note: mode !== 'gather*' && Math.random() < 0.2 ? pick(['by definition', 'from above', 'see note 2', 'using the data', 'rounded', 'by symmetry', 'per year', 'at 5% interest'].filter(s => !rows.some(q => q.note === s))) : '' });
     }
     const ld = pick([() => `The working for question ${int(1, 12)}:`, () => `${cap(pick(NUMW3))} definitions from the ${wS()}:`, () => `${wW()}'s derivation, step by step:`, () => `The model in the ${wS()} has these parts:`, () => `Line these up for the ${wS()}:`, () => `The ${wQ()} and what it depends on:`, () => `From the ${wS()}, the set-up is:`, () => `${wW()} needs this block in the ${wS()}:`, () => `The steps behind the ${wQ()}:`])();
@@ -6801,7 +7413,7 @@ const PG = (() => {
       const v = String(int(-9, 12)); return N(v, v);
     };
     const M = Array.from({ length: r }, () => Array.from({ length: c }, ent));
-    const name = pick(['A', 'B', 'P', 'Q', 'M', 'T', 'W', 'X', '\\Sigma', '\\Lambda']), np = name.replace('\\', '');
+    const dm = Dm(), name = dm && dm.mx && Math.random() < 0.6 ? pick(dm.mx) : pick(['A', 'B', 'P', 'Q', 'M', 'T', 'W', 'X', '\\Sigma', '\\Lambda']), np = name.replace('\\', '');
     const det = env === 'vmatrix' && r === c, lt = det ? `\\det ${name}` : name, lp = det ? `det ${np}` : np;
     const how = { pmatrix: 'round brackets', bmatrix: 'square brackets', vmatrix: 'straight bars', Bmatrix: 'curly braces', Vmatrix: 'double bars' }[env];
     const tr = Math.random() < 0.15 && !det, lt2 = tr ? `${lt}^\\top` : lt, lp2 = tr ? `${lp} transpose` : lp;
@@ -6816,6 +7428,7 @@ const PG = (() => {
   const finish = j => { const ld = j.start.split('\n')[0]; j.target = `${ld}\n${j._t}`; delete j._t; return j; };
   // act: actuarial values quoted in a sentence or lined up
   function actJob() {
+    if (Math.random() < 0.35) { const ok = bankOf(DOMS.act).filter(b => b.tags.includes('actn') && !BREC.includes(b.t)); if (ok.length) { const b = pick(ok); BREC.push(b.t); if (BREC.length > 40) BREC.shift(); FQ = b.q; const ld = lead(); FQ = null; return formulaJob(ld, b.p, b.t, hintOf(b.tags), {}); } }
     const x = int(20, 80), n = int(5, 30), t = int(1, 10), f4 = (a, b) => (a + Math.random() * (b - a)).toFixed(4);
     const sym = [
       () => [`{}_{${t}}p_{${x}}`, `tpx with t=${t}, x=${x}`, f4(0.8, 0.99)],
@@ -7049,7 +7662,8 @@ const PG = (() => {
     al: alJob, mx: () => finish(Math.random() < 0.4 ? casesJob() : matrixJob()), act: actJob, tab: tabJob
   };
   const RATE = { thesis: 0.4, mac: 0.4, ref: 0.4, esc: 0.5, sec: 0.5, emph: 0.5, list: 0.5, m1: 0.5, m2: 0.55, m3: 0.55, m4: 0.55, al: 0.55, mx: 0.5, act: 0.4, tab: 0.55 };
-  return { MAKE, RATE, formula, ex };
+  const SUBJ = { m1: 0.7, m2: 0.8, m3: 0.8, m4: 0.8, al: 0.75, mx: 0.7 };
+  return { MAKE, RATE, SUBJ, formula, ex, plainOf, tagsOf, lvOf, bankOf, DOMS };
 })();
 
 const DECK = ['base', 'base', 'base', 'base', 'combo', 'combo', 'g', 'g', 'g', 'fix', 'spot', 's', 'q', 'mix'];
@@ -7058,6 +7672,7 @@ function styledGen(id, base, tiers) {
   for (let tries = 0; tries < 4; tries++) {
     const st = pickT('style:' + id, DECK);
     if (st === 'base') return base();
+    if ((st === 'g' || st === 's' || st === 'q') && STORY.cur && STORY.cur.subj && PG.SUBJ[id] && Math.random() < 0.6) return base();
     if (st === 'g' || st === 's' || st === 'q') {
       const arr = pools[st]; if (!arr || !arr.length) continue;
       const j = natJob(pickT(`more:${id}:${st}`, arr)());
@@ -7079,10 +7694,10 @@ const RECENTJ = [], RECENTS = new Set(), jobKey = j => { try { return [].concat(
 const seenJob = j => RECENTS.has(jobKey(j));
 const markJob = j => { const k = jobKey(j); if (RECENTS.has(k)) return; RECENTJ.push(k); RECENTS.add(k); if (RECENTJ.length > 600) RECENTS.delete(RECENTJ.shift()); };
 const T = (id, name, gen, lesson) => {
-  const t = { id, name, lesson, base: () => natJob(PG.MAKE[id] && Math.random() < PG.RATE[id] ? PG.MAKE[id]() : gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => { const cl = STORY.choose(id); const j = bossJob(id); if (cl && j) { j.client = cl.org; j.story = STORY.line(cl); } return j; } } : null };
+  const t = { id, name, lesson, base: () => natJob(PG.MAKE[id] && Math.random() < (STORY.cur && STORY.cur.subj && PG.SUBJ[id] || PG.RATE[id]) ? PG.MAKE[id]() : gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => { const cl = STORY.choose(id); const j = bossJob(id); if (cl && j) { j.client = cl.org; j.story = STORY.line(cl); } return j; } } : null };
   // never show the exact same job twice in a long stretch: try again when this text came up recently
   // (a job that brings a topic the player still needs is always fine, so the boss never waits on this)
-  t.gen = want => { const k = TIERS.indexOf(t); let j; const cl = STORY.choose(id); for (let i = 0; i < 10; i++) { j = VX.vary(topicGen(k, want)); if (!seenJob(j)) break; if (want && want.length) { let tp = []; try { tp = jobTopics(k, pieceSrc(j) || ''); } catch (e) { } if (tp.some(x => want.includes(x))) break; } } markJob(j); if (cl && j) { j.client = cl.org; j.story = STORY.line(cl); j.world = cl.w.id; } return j; };
+  t.gen = want => { const k = TIERS.indexOf(t); let j; const cl = STORY.choose(id); for (let i = 0; i < 10; i++) { j = VX.vary(topicGen(k, want)); if (!seenJob(j)) break; if (want && want.length) { let tp = []; try { tp = jobTopics(k, pieceSrc(j) || ''); } catch (e) { } if (tp.some(x => want.includes(x))) break; } } if (j) for (const f of ['start', 'target']) if (typeof j[f] === 'string') j[f] = j[f].replace(DUPTHE, '$1 '); markJob(j); if (cl && j) { j.client = cl.org; j.story = STORY.line(cl); j.world = cl.w.id; } return j; };
   return t;
 };
 const TIERS = [
@@ -7193,6 +7808,7 @@ const OLD_UPGRADES = { kbd: 60, mug: 400, mon: 2500, mentor: 9000, style: 40000,
 // The LaTeX a job tests never changes. Whole plain sentences, generic lead-ins before maths, plain \item lines,
 // plain headings, people, firms, weekdays and months are swapped the same way everywhere they appear in the job.
 // Every swapped job is checked: its answer still passes and its draft still fails, or the original is kept.
+const DUPTHE = /\b(the|The|a|an|our|their) the /g;
 const VX = (() => {
   const FIRST = ['Thandi', 'Pieter', 'Devon', 'Lerato', 'Sipho', 'Anika', 'Kabelo', 'Mia', 'Naledi', 'Johan', 'Ayesha', 'Tumi', 'Zanele', 'Ruan', 'Priya', 'Bongani', 'Liam', 'Chloe', 'Nomsa', 'Themba', 'Karabo', 'Megan', 'Aidan', 'Fatima', 'Yusuf', 'Refilwe', 'Lwazi', 'Hannes', 'Elena', 'Marco', 'Amara', 'Kofi', 'Zoe', 'Nikhil', 'Sanele', 'Busi', 'Jaco', 'Riaan', 'Carmen', 'Lindiwe', 'Mpho', 'Keegan', 'Tasneem', 'Imran', 'Aisha', 'Olwethu', 'Siya', 'Andile', 'Grace', 'Daniel', 'Sarah', 'Ethan', 'Leah', 'Noah', 'Rachel', 'Tariq', 'Wei', 'Yuki', 'Hamza', 'Inge', 'Annelie', 'Werner', 'Kayla', 'Musa', 'Palesa', 'Neo', 'Dineo', 'Rethabile', 'Simphiwe', 'Gareth', 'Lebo', 'Vusi', 'Nadia', 'Shaun', 'Michelle', 'Chris', 'Anele', 'Tshepo', 'Kamva', 'Elize', 'Bianca', 'Samir', 'Ravi', 'Josh', 'Emma', 'Luca', 'Ines', 'Omar', 'Hana', 'Kieran', 'Yolanda', 'Xolani', 'Unathi', 'Zinhle', 'Thabo', 'Marius', 'Rhoda', 'Ilse', 'Cebo', 'Ziyaad'];
   const PRE = ['Umoya', 'Sable', 'Kloof', 'Jacaranda', 'Highveld', 'Protea', 'Karoo', 'Baobab', 'Fynbos', 'Kudu', 'Marula', 'Springbok', 'Aloe', 'Cedar', 'Table Bay', 'Lowveld', 'Amber', 'Indigo', 'Silverleaf', 'Mopane', 'Acacia', 'Blue Crane', 'Drakensberg', 'Eland', 'Garden Route', 'Harbour', 'Ivory Coast', 'Kingfisher', 'Lion Rock', 'Magaliesberg', 'Northstar', 'Olifants', 'Pinnacle', 'Quartz', 'Rooibos', 'Sunbird', 'Tugela', 'Umhlanga', 'Vaal', 'Waterberg', 'Yellowwood', 'Zebra', 'Granite', 'Meridian', 'Coral', 'Thorn Tree', 'Seaview', 'Riverstone'];
@@ -7231,7 +7847,7 @@ const VX = (() => {
         case 'A': return pk(ADJ);
         default: return '';
       }
-    });
+    }).replace(DUPTHE, '$1 ');
   }
   // sentence cores; tails make them longer when the original was long
   const CORE = ['{N} sent the {A} {T} on {W}', 'The {D} team signed off the {T} last week', '{N} and {N2} will present the {T} in {Pl}', '{C} asked for the {T} by the end of {M}', 'The {T} is still waiting for comments from {N}', 'Most of the {T} was written by {N}', 'We moved the {T} review to {W} afternoon', 'The {A} {T} is on the shared drive', '{N} found {k} mistakes in the {T}', 'The {T} took {k} weeks longer than planned', 'Nobody has opened the {T} since {M}', '{N} thinks the {T} needs a shorter summary', 'The client liked the {T} but wants more detail', '{C} renewed its contract for another {k} years', 'The {D} budget for {Y} was approved on {W}', 'Coffee in {Pl} is free until {M}', '{N} is leading the {T} this quarter', 'The {T} now runs in {k} minutes instead of an hour', 'Please book {Pl} for the {T} on {W}', 'The {T} goes to the board in {M}', '{N} will be out of office until {W}', 'The {Y} figures are higher than the {T} assumed', 'We still need {k} signatures on the {T}', '{N} has a few questions about the {T}', 'The auditors want to see the {T} again', 'The {T} and the {T2} disagree by a small amount', '{N} rebuilt the {T} from scratch', 'Version {n} of the {T} fixes the totals', 'The interns started on the {T} this morning', 'The {D} team is short of {k} people this month', '{C} moved its head office to {Pl}', 'Tea and cake are in {Pl} at three', '{N} wants every chart in the {T} to use the same colours', 'Lectures move to {Pl} from {W}', 'The tutor marked the {T} over the weekend', 'The {T} counts for {n} marks out of a hundred', '{N} and {N2} disagree about the {T}', 'The {T} uses data up to {M} {Y}', 'We dropped {k} old products from the {T}', 'The fire drill is on {W} at ten', 'The printer on the third floor is broken again', '{N} won the prize for the best {T}', 'Everyone should read the {T} before {W}', 'The {T} was sent to {C} by mistake', 'Parking at {Pl} is closed for repairs', 'The {T} has a new owner from {M}', '{N} added a page of notes to the {T}', 'Half of the {T} is still in draft', 'The {D} team rewrote the {T} in plain language', 'There is a short quiz on the {T} on {W}', 'The new laptops arrive in {M}', 'We lost {k} hours to the network outage', '{N} explained the {T} to the new graduates', 'The regulator asked {k} questions about the {T}', '{C} reported a profit for the {n}th year in a row', 'The {T} meeting was cancelled because of load shedding', 'The deadline for the {T} is {W} at noon', 'The {T} looks much cleaner after {N} edited it', '{N} is taking the {T} to the conference in {M}', 'Our {T} beat last year\'s by a wide margin', 'Only {k} people came to the {T} session', 'The {T} needs one more round of checks', 'The {D} manager approved the {T} without changes', 'The library extends its hours during exams', 'The study group meets in {Pl} on {W}', '{N} passed the exam on the first try', 'Results for the {T} come out in {M}', 'The office closes early on {W}', '{N} compared the {T} with the one from {Y}', 'The numbers in the {T} add up now', 'We agreed to keep the {T} under {k} pages', 'The client call moved to {W} morning', '{N} asked everyone to use the {A} template', 'The {T} uses the {Y} basis throughout', 'Two of the charts in the {T} were the wrong way round', 'The new hires shadow {N} for {k} weeks', '{C} sent a thank you note after the {T}', 'The team lunch is at {Pl} on {W}', 'Every section of the {T} now has a summary', '{N} will check the {T} once more before it goes out', 'The {T} was rejected because a page was missing', 'The {T} reached {C} a day late', 'Someone left the {T} on the printer', 'The {T} now matches the ledger exactly', 'Questions about the {T} go to {N}', 'The {T} has been translated into {k} languages'];
@@ -7481,7 +8097,7 @@ const OV = [
       [r`$\leq \quad \geq \quad \neq$`, 'Less or equal, greater or equal, not equal.'],
       [r`$\approx \quad \pm \quad \times$`, 'Approximately, plus or minus, times.'],
       [r`$\to \quad \infty \quad \sim \quad \in$`, 'Tends to, infinity, "is distributed as", "is in".'],
-      [r`$\ln(1 + i)$`, '\\ln prints upright, as function names should. Typing plain ln gives italic letters.'],
+      [r`$\ln(1 + i)$, $\sin \theta$, $\cos \theta$`, '\\ln, \\sin and \\cos print upright, as function names should. Typing plain ln or sin gives italic letters.'],
       [r`$a \quad b$`, '\\quad adds a wide space between two things.'],
       [r`$\beta, \gamma, \rho, \pi, \xi, \epsilon$`, 'A few more letters that turn up: beta, gamma, rho, pi, xi and epsilon.'],
       [r`$\exp(\mu)$`, '\\exp prints upright, like \\ln.']
@@ -7497,7 +8113,7 @@ const OV = [
       [r`\[ \lim_{n \to \infty} a_n \]`, 'A limit, with what n tends to underneath.'],
       [r`\[ \left( 1 + \frac{x}{n} \right)^n \]`, '\\left( and \\right) make brackets grow to fit what they hold.'],
       [r`\[ \left[ \frac{x^2}{2} \right]_0^b \]`, 'Square brackets grow too, and can carry limits.'],
-      [r`$\bar{x}$`, 'A bar over a letter, like a sample mean.'],
+      [r`$\bar{x}$, $\hat{\theta}$, $\dot{x}$`, 'A bar over a letter, like a sample mean; a hat for an estimate; a dot for a rate of change.'],
       [r`\[ \left\{ x : x > 5 \right\} \]`, 'Braces need a backslash in maths too, and \\left\\{ makes them grow.'],
       [r`\[ \int_{-\infty}^{x} f(u) \, du \]`, 'Limits can be anything, like -\\infty.']
     ],
@@ -7608,7 +8224,7 @@ const MOREOV = {
   3: [[r`\begin{itemize}` + '\n' + r`\item[Q1:] Define $\mu_x$.` + '\n' + r`\end{itemize}`, '\\item[label] prints your own label instead of a bullet.']],
   4: [[r`$-5$ and $f'(x)$`, 'A minus sign and a prime belong in maths mode too.']],
   5: [[r`$\binom{n}{k}$`, 'A binomial coefficient: n over k in tall brackets.'], [r`$x^{2^n}$`, 'A power of a power needs its own braces.'], [r`$\varphi = \frac{1+\sqrt{5}}{2}$`, 'One Greek letter ahead of the Greek skill: the golden ratio.']],
-  6: [[r`$a \cdot b$, $\max(0, X - d)$, $\log_2 8$`, '\\cdot is a centred dot. \\max and \\log print upright.'], [r`$x \in A$, $x \notin B$, $A \cup B$, $A \cap B$, $A \subset \Omega$`, 'Set symbols.'], [r`$x > 2 \Rightarrow x^2 > 4$, $\iff$, $\forall x$, $\exists y$`, 'Logic arrows and quantifiers.'], [r`$1, 2, \ldots, n$ and $a_1 + \cdots + a_n$`, '\\ldots sits low between commas, \\cdots sits centred between + signs.'], [r`$\varepsilon, \lambda, \Delta, \Sigma$`, 'More Greek: the curly epsilon and two capitals.'], [r`$\frac{\partial f}{\partial x}$, $y \propto x$, $\pm$, $\mp$`, 'Partial derivatives, "proportional to", plus-minus and minus-plus.'], [r`$\operatorname{Poisson}(\lambda)$`, 'Upright names for distributions and functions LaTeX doesn\'t know.']],
+  6: [[r`$a \cdot b$, $\max(0, X - d)$, $\log_2 8$`, '\\cdot is a centred dot. \\max and \\log print upright.'], [r`$x \in A$, $x \notin B$, $A \cup B$, $A \cap B$, $A \subset \Omega$`, 'Set symbols.'], [r`$x > 2 \Rightarrow x^2 > 4$, $\iff$, $\forall x$, $\exists y$`, 'Logic arrows and quantifiers.'], [r`$1, 2, \ldots, n$ and $a_1 + \cdots + a_n$`, '\\ldots sits low between commas, \\cdots sits centred between + signs.'], [r`$\varepsilon, \lambda, \Delta, \Sigma$`, 'More Greek: the curly epsilon and two capitals.'], [r`$\frac{\partial f}{\partial x}$, $\nabla f$, $y \propto x$, $\pm$, $\mp$`, 'Partial derivatives, the gradient nabla, "proportional to", plus-minus and minus-plus.'], [r`$\operatorname{Poisson}(\lambda)$`, 'Upright names for distributions and functions LaTeX doesn\'t know.']],
   7: [[r`$\left. x^2 \right|_0^1$`, '\\left. is an invisible bracket, so only the evaluation bar shows.'], [r`$\left| \frac{a}{b} \right|$, $\lfloor T_x \rfloor$`, 'Growing absolute value bars, and floor brackets.'], [r`$\langle x, y \rangle$`, 'Angle brackets, not < and >.'], [r`\[ \iint_{A} f \, dx \, dy \quad \max_{1 \leq i \leq n} X_i \]`, 'A double integral, and a max with its range underneath.']],
   8: [[r`\begin{align}` + '\n' + r`a &= b \notag \\` + '\n' + r`  &= c` + '\n' + r`\end{align}`, '\\notag removes the number from one line.'], [r`\begin{align*}` + '\n' + r`x &= 5 \quad \text{(given)}` + '\n' + r`\end{align*}`, 'A note beside a step: \\quad for a gap, \\text for upright words.'], [r`\begin{align*}` + '\n' + r`x &= 1 & y &= 2` + '\n' + r`\end{align*}`, 'Two columns of equations: an extra & between them.']],
   9: [[r`\[ \begin{pmatrix} a_{11} & \cdots \\ \vdots & \ddots \end{pmatrix} \]`, 'Dots across, down and diagonally.'], [r`\[ \begin{Bmatrix} 1 \end{Bmatrix} \begin{Vmatrix} 1 \end{Vmatrix} \quad A^\top \]`, 'Curly braces, double bars, and the transpose.'], [r`\[ \left[ \begin{array}{cc|c} 1 & 2 & 3 \end{array} \right] \]`, 'An augmented matrix: array with | in the column spec.'], [r`\[ f(x) = \begin{cases} x & x \geq 0 \\ 0 & \text{otherwise} \end{cases} \]`, '\\text{otherwise} for the last case.']],
@@ -7914,8 +8530,10 @@ function paylab() {
 // the speed bonus bar: drains from full to empty over the job's par time
 function speedUI() {
   const w = $('speed'); if (!w) return;
-  if (!job || job.kind === 'boss' || revealed) { w.hidden = true; return; }
+  if (!job || revealed) { w.hidden = true; return; }
   w.hidden = false;
+  const isB = job.kind === 'boss';
+  w.title = isB ? 'Bosses have no speed bonus, but this bar shows a fair time for a document this long' : 'Hand in a correct answer before the bar runs out for 50% more pay';
   const pr = par(job), el = passed && S.job.passEl != null ? S.job.passEl : (Date.now() - jobStart) / 1000;
   const left = Math.max(0, pr - el), f = left / pr;
   const dl = job.ev === 'deadline' && S.ev.active && S.ev.active.id === 'deadline' && attempts <= (passed ? 1 : 0);
@@ -7924,7 +8542,7 @@ function speedUI() {
   if (passed) cls = left > 0 ? 'banked' : 'gone';
   w.className = 'speed ' + cls;
   $('spfill').style.width = (f * 100).toFixed(1) + '%';
-  $('splab').textContent = passed && left > 0 ? `⏱ Speed bonus earned: +${fmt(bonus)}` : left > 0 ? `⏱ Speed bonus +${fmt(bonus)}` : `⏱ Speed bonus +${fmt(bonus)}`;
+  $('splab').textContent = isB ? (passed && left > 0 ? '⏱ Beaten inside par time' : '⏱ Boss par time') : passed && left > 0 ? `⏱ Speed bonus earned: +${fmt(bonus)}` : `⏱ Speed bonus +${fmt(bonus)}`;
   $('sptime').textContent = passed ? (left > 0 ? 'done in ' + fmtT(el) : 'ran out') : left > 0 ? fmtT(left) + ' left' : 'ran out';
 }
 function updatePreview() {
@@ -7995,7 +8613,7 @@ function submit() {
       if (perfect) S.pj[k]++, S.pw[k] += add;
       if (hintUsed) S.hintsUsed++;
       const bits = [];
-      if (fast) bits.push('speed bonus');
+      if (fast && !isBoss) bits.push('speed bonus'); else if (fast) bits.push('inside par time');
       if (attempts === 1) bits.push('first try, streak ' + S.streak);
       if (hintUsed) bits.push('hint used');
       fb.push(spent ? `<div class="msg good"><b>That's the boss done right, in ${plural(attempts, 'hand-in')}.</b> It was past its ${C.BOSS_TRIES} paid hand-ins, so it pays nothing, but now you know every part of it. Try a new version for the pay${S.boss[k] ? '' : ' and the trophy'}.</div>`
@@ -8264,7 +8882,7 @@ const tourSteps = () => {
   const firstNeed = C.NEED[1], firstCost = fmt(C.UNLOCK[1]), last = C.TIERS[N - 1].name, lastCost = fmt(C.UNLOCK[N - 1]);
   const showTab = t => () => { tab = t; renderPane(); peek(true); };
   return [
-    { title: 'Welcome to Typeset & Co.', text: `You've just opened a small typesetting firm. Clients send you messy documents, you rebuild them in LaTeX, and they pay you. Better LaTeX means better-paying clients. This tour takes about a minute, and you can skip it any time.` },
+    { title: 'Welcome to \\begin{hustle}', text: `You've just opened a small typesetting firm. Clients send you messy documents, you rebuild them in LaTeX, and they pay you. Better LaTeX means better-paying clients. This tour takes about a minute, and you can skip it any time.` },
     { el: '.jobhead', also: '#brief', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done. Some jobs carry a tag: combo (two or three things from this skill in one document), fix the bug, spot the difference, spec only (no picture until you hand in), mixed, edge case or one-off.' },
     { el: '#target', title: 'The target', text: 'This is how the finished document has to look. Your version must match it exactly: same words, same maths, same formatting.' },
     { el: '#draft', title: 'What the client sent', text: 'Their draft, in plain text. You can\'t copy from it: you type the whole thing yourself in LaTeX. That typing is the practice.' },
@@ -8511,9 +9129,9 @@ function switchSlot(i) {
 }
 function exportSlot(i) {
   const x = slotInfo(), d = i === x.active ? (save(), S) : readSlot(i); if (!d) return;
-  const blob = new Blob([JSON.stringify({ game: 'typeset-and-co', kind: 'save', name: x.names[i], exported: new Date().toISOString(), save: d }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ game: 'begin-hustle', kind: 'save', name: x.names[i], exported: new Date().toISOString(), save: d }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'typeset-and-co-' + x.names[i].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+  a.download = 'begin-hustle-' + x.names[i].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('Saved ' + x.names[i] + ' as a file.');
 }
@@ -8523,8 +9141,8 @@ function importFile(file) {
   const r = new FileReader();
   r.onload = () => {
     let o = null; try { o = JSON.parse(r.result); } catch (e) { }
-    const d = o && o.game === 'typeset-and-co' ? o.save : o;
-    if (!validSave(d)) { toast("That file isn't a Typeset & Co. save."); return; }
+    const d = o && (o.game === 'begin-hustle' || o.game === 'typeset-and-co') ? o.save : o;
+    if (!validSave(d)) { toast("That file isn't a \\begin{hustle} save."); return; }
     const x = slotInfo();
     if (o && typeof o.name === 'string' && o.name.trim()) x.names[importTo] = o.name.trim().slice(0, 30);
     setSlotInfo(x);
