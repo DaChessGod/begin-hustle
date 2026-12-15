@@ -11,16 +11,20 @@
 <style>
 :root {
   color-scheme: light dark;
-  --desk: light-dark(#e8e4dc, #15171c);
-  --panel: light-dark(#f6f3ee, #1d2027);
-  --panel2: light-dark(#efebe3, #252932);
-  --line: light-dark(#d4cec2, #343944);
-  --ink: light-dark(#15171c, #e7e6e3);
-  --muted: light-dark(#5d5a55, #a2a3a8);
+  --desk: light-dark(#dde7f4, #0b1322);
+  --panel: light-dark(#f4f8fd, #111c31);
+  --panel2: light-dark(#e5eef9, #18253f);
+  --line: light-dark(#c2d3ea, #283a5d);
+  --ink: light-dark(#0f1b2e, #e3eaf7);
+  --muted: light-dark(#4a5c78, #9aacc8);
+  --accent: light-dark(#1c5ad0, #7fb0ff);
+  --accentbg: light-dark(#1c5ad0, #2c6ae0);
   --red: light-dark(#c8231b, #ff6b5f);
-  --blue: light-dark(#2b59c3, #84a5ff);
+  --blue: light-dark(#1c5ad0, #7fb0ff);
   --green: light-dark(#23794a, #5fd08f);
   --gold: light-dark(#9a6a00, #e6b54a);
+  --bar1: light-dark(#163f8f, #0a1838);
+  --bar2: light-dark(#2160c9, #16336e);
   --paper: #fffdf8;
   --paperink: #15171c;
   --ui: 'Source Sans 3', system-ui, sans-serif;
@@ -31,16 +35,17 @@ html[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.45 var(--ui); }
 button { font: inherit; color: inherit; cursor: pointer; }
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 18px; background: linear-gradient(90deg, var(--bar1), var(--bar2)); color: #fff; border-bottom: 1px solid var(--bar1); box-shadow: 0 2px 10px rgba(10, 30, 70, .25); }
 .brand { font-family: KaTeX_Main, Georgia, serif; font-size: 22px; letter-spacing: .2px; }
-.brand i { color: var(--red); font-style: normal; }
+.brand i { color: #9fc4ff; font-style: normal; }
 .money { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.rate, .stars { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rate, .stars { color: rgba(255,255,255,.78); font-variant-numeric: tabular-nums; }
 .top .sp { flex: 1; }
-.iconbtn { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 4px 10px; }
+.iconbtn { border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; padding: 4px 10px; }
+.iconbtn:hover { background: rgba(255,255,255,.18); }
 .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
 @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; padding: 10px; } }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px; padding: 16px; }
 .jobhead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .client { font-weight: 700; font-size: 18px; }
 .tierlab { color: var(--muted); }
@@ -91,7 +96,9 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
 .btn { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 7px 14px; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.btn.primary { background: var(--accentbg); border-color: var(--accentbg); color: #fff; font-weight: 700; }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.btn:not(:disabled):hover { border-color: var(--accent); }
 .btn.small { padding: 3px 10px; font-size: 14px; }
 .kbd { font: 12px var(--mono); opacity: .8; }
 .fb { margin-top: 12px; }
@@ -102,12 +109,12 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
-.tab[aria-selected="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--accentbg); color: #fff; border-color: var(--accentbg); }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 9px 0; border-top: 1px solid var(--line); align-items: center; }
 .row:first-child { border-top: 0; }
 .row .nm { font-weight: 600; }
 .row .sub { color: var(--muted); font-size: 14px; grid-column: 1 / -1; }
-.row.cur .nm { color: var(--red); }
+.row.cur .nm { color: var(--accent); }
 .row.locked .nm { color: var(--muted); }
 .pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
 .pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold); }
@@ -121,7 +128,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ex .note { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .lib .paper { padding: 10px 14px; min-height: 0; font-size: 14px; }
 .lib .paper p { margin: 0 0 .5em; text-align: left; }
-.banner { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.banner { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .ov h2 { font-size: 20px; margin: 0 0 4px; }
 .ov .goal { margin: 6px 0 12px; }
 .ovitem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; border-top: 1px solid var(--line); padding: 12px 0; align-items: start; }
@@ -143,8 +150,12 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .tourbtns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tourbtns .sp { flex: 1; }
 .linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 4px; }
-.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; max-width: 90vw; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--bar1); color: #fff; padding: 9px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; max-width: 90vw; }
 .toast.on { opacity: 1; }
+#confirmveil { position: fixed; inset: 0; z-index: 60; background: rgba(8, 16, 34, .6); display: flex; align-items: center; justify-content: center; padding: 14px; }
+#confirmbox { width: min(420px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 12px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+#confirmbox h3 { margin: 0 0 6px; font-size: 18px; }
+#confirmbox p { margin: 0 0 14px; }
 .hidden { display: none !important; }
 .foot { color: var(--muted); font-size: 13px; padding: 0 18px 30px; max-width: 1400px; margin: 0 auto; }
 .muted { color: var(--muted); }
@@ -159,6 +170,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
   <div class="stars" id="stars"></div>
   <div class="sp"></div>
   <button class="iconbtn" id="tourbtn" title="Take the tour again">Tour</button>
+  <button class="iconbtn" id="restart" title="Start a new game from scratch">Restart</button>
   <button class="iconbtn" id="theme" title="Switch light or dark">Dark</button>
 </header>
 <main class="wrap">
@@ -222,6 +234,11 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 <div id="tourhole" class="tourhole hidden"></div>
 <div id="tourhole2" class="tourhole hidden"></div>
 <div id="tourbox" class="hidden" role="dialog" aria-label="Tour"></div>
+<div id="confirmveil" class="hidden"><div id="confirmbox" role="alertdialog" aria-modal="true" aria-labelledby="confirmh">
+  <h3 id="confirmh">Restart from scratch?</h3>
+  <p>This wipes your money, skills, stars, helpers, upgrades and stats in this browser, and you start again at special characters. It can't be undone.</p>
+  <div class="tourbtns"><button class="btn danger" id="confirmyes">Yes, restart</button><button class="btn" id="confirmno">Keep playing</button></div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script>
 // LaTeX subset engine: parses a document body, renders a preview, and checks a
@@ -2398,7 +2415,7 @@ function statsHTML() {
     <div class="row"><div class="nm">Best streak</div><div>${S.best}</div></div>
     <div class="row"><div class="nm">Time played</div><div>${Math.floor(S.played / 3600)}h ${Math.floor(S.played / 60) % 60}m</div></div>
     <div class="row"><div class="nm">Mastery stars</div><div>${totalStars()} of ${N * C.STARS.length}</div></div>
-    <p style="margin-top:14px"><button class="btn small" id="wipe">Reset game</button> <span id="wipeq" class="small"></span></p>`;
+    <p style="margin-top:14px"><button class="btn small" id="wipe">Restart from scratch</button></p>`;
 }
 function renderPane() {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
@@ -2489,7 +2506,7 @@ const tourSteps = () => {
     { el: '#pane', also: '.side .tabs', prep: showTab('hire'), title: 'Hiring helpers', text: `Helpers earn money every second, even when you close the game: you get half their rate for up to ${up('away')} hours while you're away. Each one you hire costs 15% more than the last.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('shop'), title: 'Upgrades', text: 'One-off buys that make everything better: higher pay, stronger helpers, more time for the speed bonus, cheaper hints and longer away earnings.' },
     { el: '#pane', also: '.side .tabs', prep: showTab('manual'), title: 'The Manual', text: 'A short lesson for every skill you\'ve learned, with worked examples you can come back to while you work.' },
-    { el: '#tourbtn', also: '#theme', title: 'Replay this tour', text: 'The Tour button runs this again whenever you like. Next to it you can switch between light and dark.' },
+    { el: '#tourbtn', also: '#theme', title: 'Replay, restart, dark mode', text: 'Tour runs this again whenever you like. Restart wipes the game and starts you from scratch, after asking you first. The last button switches between light and dark.' },
     { title: 'The goal', text: `Work your way up to ${last}, the last skill (${lastCost}), where jobs mix everything and never run out. It takes a few hours on purpose: you only move on once you've typed enough of each skill to know it. Your progress saves in this browser.`, end: true }
   ];
 };
@@ -2592,10 +2609,7 @@ document.addEventListener('click', e => {
   if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
   if (b.dataset.hire) { const x = C.HELPERS.find(h => h.id === b.dataset.hire), c = hcost(x); if (S.m >= c) { S.m -= c; S.h[x.id] = (S.h[x.id] || 0) + 1; render(); save(); } return; }
   if (b.dataset.buy) { const u = C.UPGRADES.find(x => x.id === b.dataset.buy); if (S.m >= u.cost && !S.u[u.id]) { S.m -= u.cost; S.u[u.id] = 1; toast(u.name + ': ' + u.desc); render(); save(); } return; }
-  if (b.id === 'wipe') {
-    if (b.dataset.armed) { try { localStorage.removeItem(SAVE); } catch (er) {} S = fresh(); S.tour = 0; tab = 'skills'; newJob(0); render(); save(); tourStart(); return; }
-    b.dataset.armed = '1'; b.textContent = 'Yes, wipe everything'; $('wipeq').textContent = 'Press again to confirm.'; return;
-  }
+  if (b.id === 'wipe') { askRestart(); return; }
   if (b.id === 'awayok') { $('away').classList.add('hidden'); return; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK = +e.target.value; renderPane(); } });
@@ -2603,6 +2617,22 @@ $('submit').onclick = submit;
 $('hint').onclick = hint;
 $('answer').onclick = reveal;
 $('tourbtn').onclick = tourStart;
+// ---------- restart ----------
+function askRestart() { if (tourI >= 0) tourEnd(); $('confirmveil').classList.remove('hidden'); $('confirmno').focus(); }
+function closeRestart() { $('confirmveil').classList.add('hidden'); }
+function doRestart() {
+  const keepTheme = S.theme, keepTour = S.tour;
+  try { localStorage.removeItem(SAVE); } catch (er) {}
+  S = fresh(); S.theme = keepTheme; S.tour = keepTour; tab = 'skills';
+  ['away', 'newtier', 'ovoffer', 'touroffer'].forEach(id => $(id).classList.add('hidden'));
+  closeRestart(); newJob(0); render(); save(); scrollTo({ top: 0 });
+  toast('New game started. Good luck!');
+}
+$('restart').onclick = askRestart;
+$('confirmno').onclick = closeRestart;
+$('confirmyes').onclick = doRestart;
+$('confirmveil').addEventListener('click', e => { if (e.target.id === 'confirmveil') closeRestart(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('confirmveil').classList.contains('hidden')) { e.preventDefault(); closeRestart(); } });
 $('ovbtn').onclick = () => openOverview(job.tier);
 $('skip').onclick = () => { S.streak = 0; newJob(S.cur); };
 $('reset').onclick = () => { $('src').value = ''; S.job.src = ''; updatePreview(); $('src').focus(); };
