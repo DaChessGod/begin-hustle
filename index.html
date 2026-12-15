@@ -122,6 +122,16 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .lib .paper { padding: 10px 14px; min-height: 0; font-size: 14px; }
 .lib .paper p { margin: 0 0 .5em; text-align: left; }
 .banner { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.ov h2 { font-size: 20px; margin: 0 0 4px; }
+.ov .goal { margin: 6px 0 12px; }
+.ovitem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; border-top: 1px solid var(--line); padding: 12px 0; align-items: start; }
+.ovitem pre { font: 13px/1.45 var(--mono); background: light-dark(#fff, #12141a); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0; white-space: pre-wrap; word-break: break-word; }
+.ovitem .paper { padding: 8px 14px; min-height: 0; font-size: 15px; }
+.ovitem .note { grid-column: 1 / -1; font-size: 15px; }
+.ovitem .num { color: var(--muted); font: 12px var(--mono); margin-right: 6px; }
+.ov .uses { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+@media (max-width: 700px) { .ovitem { grid-template-columns: 1fr; } }
+.banner .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; max-width: 90vw; }
 .toast.on { opacity: 1; }
 .hidden { display: none !important; }
@@ -143,6 +153,8 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
   <section>
     <div id="away" class="banner hidden"></div>
     <div id="newtier" class="banner hidden"></div>
+    <div id="ovoffer" class="banner hidden"></div>
+    <div class="card ov hidden" id="ovcard"></div>
     <div class="card" id="jobcard">
       <div class="jobhead">
         <div><span class="client" id="client"></span> <span class="tierlab" id="tierlab"></span></div>
@@ -173,6 +185,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
         <button class="btn" id="reset">Clear</button>
         <button class="btn" id="answer">Show answer</button>
         <button class="btn" id="skip">Skip job</button>
+        <button class="btn" id="ovbtn">Skill overview</button>
       </div>
       <div class="fb" id="fb"></div>
     </div>
@@ -1948,15 +1961,208 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 
 </script>
 <script>
+// Skill overviews: everything a skill's jobs ask for, shown before the first job.
+// Each item: [what you type, what it means in plain words]. Items are rendered live.
+(function (G) {
+'use strict';
+const r = String.raw;
+const OV = [
+  { // 1 Special characters
+    goal: 'Each job is a sentence the client pasted in raw. It has %, &, $, # or braces in it, or a file name. Your job is to type it so every character prints as it should.',
+    items: [
+      [r`Rates rose 12\%.`, 'A bare % starts a comment, so LaTeX throws away the rest of the line. A backslash prints it.'],
+      [r`Claims \& expenses`, 'A bare & is for lining up table columns. Escape it to print it.'],
+      [r`It cost \$40.`, 'A bare $ switches maths on and off.'],
+      [r`Policy \#5521`, 'A bare # is used inside command definitions.'],
+      [r`States \{active, dead\}`, 'Plain braces only group things and never print. Escape them to see them.'],
+      [r`\texttt{claims\_2024.csv}`, 'File names go in typewriter font. The _ still needs a backslash, because a bare _ makes a subscript.'],
+      [r`\verb|claims_2024.csv|`, 'Another way: \\verb prints exactly what is between the bars, so nothing needs escaping inside.']
+    ]
+  },
+  { // 2 Sections and paragraphs
+    goal: 'Each job is a short report whose headings were typed as plain lines. Turn each heading into the right command and keep the paragraphs apart.',
+    items: [
+      [r`\section{Data}`, 'A numbered heading. LaTeX does the numbering, so don\'t type the number yourself.'],
+      [r`\section{Data}` + '\n' + r`\subsection{Cleaning}`, 'A heading one level down, numbered like 1.1.'],
+      [r`\section*{Summary}`, 'The * gives a heading with no number.'],
+      ['First paragraph.\n\nSecond paragraph.', 'A blank line starts a new paragraph. A single line break does nothing.']
+    ]
+  },
+  { // 3 Emphasis and typography
+    goal: 'Each job has words that should be bold, italic or underlined, plus dashes and quotes that need typing the LaTeX way.',
+    items: [
+      [r`\emph{always}`, 'Stresses a word, in italics. This is the usual choice for emphasis.'],
+      [r`\textbf{Important}`, 'Bold.'],
+      [r`\textit{et al.}`, 'Italic, when you mean the style itself and not stress.'],
+      [r`\underline{signed}`, 'Underlined.'],
+      [r`ages 20--65`, 'Two hyphens make an en dash, for ranges.'],
+      [r`a pause --- like this`, 'Three hyphens make an em dash, for a break in a sentence.'],
+      ["``best estimate''", 'Open double quotes with two backticks, close with two apostrophes. Typing " gives the wrong shape.'],
+      ["`single'", 'Single quotes work the same way, with one of each.']
+    ],
+    uses: 'Special characters, \\texttt'
+  },
+  { // 4 Lists
+    goal: 'Each job has lines that were typed as - or 1. by hand. Rebuild them as proper LaTeX lists, nesting where the draft is indented.',
+    items: [
+      [r`\begin{itemize}` + '\n  ' + r`\item Check data` + '\n  ' + r`\item Run model` + '\n' + r`\end{itemize}`, 'Bullet points. Every entry starts with \\item.'],
+      [r`\begin{enumerate}` + '\n  ' + r`\item First` + '\n  ' + r`\item Second` + '\n' + r`\end{enumerate}`, 'Numbered steps. LaTeX does the numbering.'],
+      [r`\begin{itemize}` + '\n  ' + r`\item Inputs` + '\n  ' + r`\begin{itemize}` + '\n    ' + r`\item Rates` + '\n  ' + r`\end{itemize}` + '\n' + r`\end{itemize}`, 'For a nested list, put a whole list inside an item.'],
+      [r`\begin{itemize}` + '\n  ' + r`\item \textbf{Owner:} Sipho` + '\n' + r`\end{itemize}`, 'Bold labels at the start of an item use \\textbf from skill 3.']
+    ],
+    uses: '\\textbf'
+  },
+  { // 5 Inline and display maths
+    goal: 'Each job has maths typed as plain text, like x2 or X_1 + X_2. Put it in maths mode so variables, powers and subscripts print properly.',
+    items: [
+      [r`If $x = 2$ then the loss is $X - d$.`, 'Dollar signs put maths inside a sentence. Letters come out in italics, which marks them as variables.'],
+      [r`The insurer pays` + '\n' + r`\[ Y = X - d \]`, '\\[ and \\] put the maths on its own centred line.'],
+      [r`$x^2$ and $X_1$`, '^ makes a superscript and _ a subscript. Without braces they only lift or drop one character.'],
+      [r`$S = X_1 + X_2 + X_3$`, 'Spaces in maths don\'t matter. LaTeX spaces things out itself.']
+    ]
+  },
+  { // 6 Fractions, powers and roots
+    goal: 'Each job has a formula with fractions, roots or long powers written out in text, like (1 - v^n)/i. Turn it into real maths.',
+    items: [
+      [r`\[ \frac{1 - v^n}{i} \]`, '\\frac{top}{bottom} builds a fraction.'],
+      [r`$v^{n+1}$ vs $v^n+1$`, 'A power longer than one character needs braces, or only the first character goes up.'],
+      [r`$X_{12}$`, 'The same goes for subscripts.'],
+      [r`$\sqrt{x^2 + y^2}$`, 'Square root.'],
+      [r`$\sqrt[3]{x}$`, 'An n-th root takes the n in square brackets.']
+    ],
+    uses: 'Inline and display maths'
+  },
+  { // 7 Greek letters and symbols
+    goal: 'Each job has formulas with Greek letters and symbols typed as words, like mu, sigma or <=. Use the proper commands.',
+    items: [
+      [r`$\alpha, \delta, \theta, \mu, \sigma$`, 'Greek letters are their names with a backslash.'],
+      [r`$\Gamma, \Theta$`, 'Capitalise the command for a capital letter.'],
+      [r`$\leq \quad \geq \quad \neq$`, 'Less or equal, greater or equal, not equal.'],
+      [r`$\approx \quad \pm \quad \times$`, 'Approximately, plus or minus, times.'],
+      [r`$\to \quad \infty \quad \sim \quad \in$`, 'Tends to, infinity, "is distributed as", "is in".'],
+      [r`$\ln(1 + i)$`, '\\ln prints upright, as function names should. Typing plain ln gives italic letters.'],
+      [r`$a \quad b$`, '\\quad adds a wide space between two things.']
+    ],
+    uses: 'Fractions, powers and roots'
+  },
+  { // 8 Sums, integrals and brackets
+    goal: 'Each job has a sum, product, integral or limit written in words, often with brackets that need to grow to fit.',
+    items: [
+      [r`\[ \sum_{k=0}^{n} v^k \]`, 'A sum, with its limits after _ and ^.'],
+      [r`\[ \prod_{k=0}^{n-1} p_{x+k} \]`, 'A product works the same way.'],
+      [r`\[ \int_0^\infty e^{-\delta t} \, dt \]`, 'An integral. \\, puts a thin space before dt.'],
+      [r`\[ \lim_{n \to \infty} a_n \]`, 'A limit, with what n tends to underneath.'],
+      [r`\[ \left( 1 + \frac{x}{n} \right)^n \]`, '\\left( and \\right) make brackets grow to fit what they hold.'],
+      [r`\[ \left[ \frac{x^2}{2} \right]_0^b \]`, 'Square brackets grow too, and can carry limits.'],
+      [r`$\bar{x}$`, 'A bar over a letter, like a sample mean.']
+    ],
+    uses: 'Fractions, Greek letters, \\to and \\infty'
+  },
+  { // 9 Aligned equations
+    goal: 'Each job is a derivation or a set of equations over several lines. Line them up on the = signs.',
+    items: [
+      [r`\begin{align*}` + '\n' + r`a &= b + c \\` + '\n' + r`  &= d` + '\n' + r`\end{align*}`, '& marks where the lines line up, usually just before =. \\\\ ends each line.'],
+      [r`\begin{align}` + '\n' + r`x + y &= 5 \\` + '\n' + r`x - y &= 1` + '\n' + r`\end{align}`, 'Without the * every line gets a number.'],
+      [r`$X_1 + \dots + X_n$`, '\\dots prints three dots for "and so on".']
+    ],
+    uses: 'Fractions, \\times'
+  },
+  { // 10 Matrices and cases
+    goal: 'Each job has a matrix or a piecewise formula typed as a grid of numbers. Build it with the matching environment.',
+    items: [
+      [r`\[ \begin{pmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{pmatrix} \]`, 'Round brackets. & goes between entries and \\\\ between rows.'],
+      [r`\[ \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \]`, 'Square brackets.'],
+      [r`\[ \det \begin{vmatrix} a & b \\ c & d \end{vmatrix} \]`, 'Straight bars for a determinant. \\det prints the word upright.'],
+      [r`\[ Y = \begin{cases} 0 & X \leq d \\ X - d & X > d \end{cases} \]`, 'A piecewise formula: the value, then & and its condition.']
+    ],
+    uses: '\\leq, fractions'
+  },
+  { // 11 Actuarial notation
+    goal: 'Each job is an actuarial formula written the way you would in an email. Rebuild the proper symbols from the pieces below.',
+    items: [
+      [r`$a_{\overline{n}|}$`, 'The annuity "angle": \\overline{n} puts a bar over n and | closes the corner.'],
+      [r`$\ddot{a}_{x:\overline{n}|}$`, '\\ddot adds two dots on top, for annuities paid in advance.'],
+      ['${}_{t}p_{x}$', 'The empty {} lets you hang a subscript on the left.'],
+      ['${}_{t|}q_{x}$', 'A deferred probability: the bar goes inside the left subscript.'],
+      [r`$A^{1}_{x:\overline{n}|}$`, 'A term assurance: a 1 on top, with the angle underneath.'],
+      [r`$\bar{A}_{x}$`, 'A bar on top for continuous versions.'],
+      [r`$i^{(12)}$`, 'A nominal rate: brackets inside the superscript.'],
+      [r`$\mathbb{E}[S]$, $\operatorname{Var}(S)$`, 'Blackboard-bold E, and Var printed upright.'],
+      [r`$\mu_{x+t}$`, 'The force of mortality, with a longer subscript in braces.']
+    ],
+    uses: 'Sums, integrals, \\left and \\right'
+  },
+  { // 12 Custom commands
+    goal: 'Each job is a document that types the same thing over and over. Define a command once at the top, use it everywhere, and the output must stay the same.',
+    items: [
+      [r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`$\E[X]$`, 'A new command with no inputs. \\E now types \\mathbb{E} for you.'],
+      [r`\DeclareMathOperator{\Var}{Var}` + '\n' + r`$\Var(X)$`, 'For names like Var that should print upright, like \\ln does.'],
+      [r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + r`$\ann{10}$`, '[1] means the command takes one input, and #1 is where it goes.'],
+      [r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + r`$\tpx{5}{40}$`, 'Two inputs: #1 and #2, in order.'],
+      [r`\newcommand{\client}{Kudu Re}` + '\n' + r`\client{} signs off.`, 'In text, write \\client{} before a space, or LaTeX swallows the space.'],
+      [r`$\mathbb{E}[X \mid Y]$`, '\\mid is the "given" bar in conditional expectations.']
+    ],
+    uses: 'Actuarial notation'
+  },
+  { // 13 Tables
+    goal: 'Each job is a table pasted in as plain text with spaces or bars. Rebuild it as a proper table with a caption.',
+    items: [
+      [r`\begin{tabular}{lr}` + '\n' + r`Year & Claims \\` + '\n' + r`2024 & 120 \\` + '\n' + r`\end{tabular}`, 'The {lr} says two columns: one left-aligned, one right-aligned (c centres). & between cells, \\\\ at the end of each row.'],
+      [r`\begin{tabular}{lr}` + '\n' + r`\toprule` + '\n' + r`Year & Claims \\` + '\n' + r`\midrule` + '\n' + r`2024 & 120 \\` + '\n' + r`\bottomrule` + '\n' + r`\end{tabular}`, 'The three rules give clean lines: top, under the header, and bottom.'],
+      [r`\begin{table}[h]` + '\n' + r`\centering` + '\n' + r`\caption{Claims by year}` + '\n' + r`\begin{tabular}{lr}` + '\n' + r`2024 & 120 \\` + '\n' + r`\end{tabular}` + '\n' + r`\end{table}`, 'The table environment adds a numbered caption. \\centering centres it, and the caption goes above.'],
+      [r`\begin{tabular}{lrr}` + '\n' + r` & \multicolumn{2}{c}{Rate} \\` + '\n' + r`\cmidrule{2-3}` + '\n' + r`Age & M & F \\` + '\n' + r`\end{tabular}`, '\\multicolumn{2}{c}{...} makes one cell span two columns. \\cmidrule{2-3} draws a short line under columns 2 to 3.'],
+      [r`\begin{tabular}{lr}` + '\n' + r`Lapse rate & 4.5\% \\` + '\n' + r`\end{tabular}`, 'A % in a cell still needs its backslash.']
+    ],
+    uses: 'Special characters'
+  },
+  { // 14 Figures, labels and references
+    goal: 'Each job says things like "see Figure 2" or "by equation (1)" with the numbers typed by hand. Label the figure, table or equation and refer to it, so the number stays right.',
+    items: [
+      [r`\begin{figure}[h]` + '\n' + r`\centering` + '\n' + r`\includegraphics[width=0.7\textwidth]{plot.png}` + '\n' + r`\caption{Claim sizes}` + '\n' + r`\label{fig:claims}` + '\n' + r`\end{figure}` + '\n' + r`Figure~\ref{fig:claims} shows it.`, 'A figure. width=0.7\\textwidth makes it 70% of the page width. The caption goes below, and \\label comes after \\caption. \\ref prints the number, and ~ is a space that never breaks a line, so "Figure" and its number stay together.'],
+      [r`\begin{equation}` + '\n' + r`a = \frac{1 - v^n}{i} \label{eq:a}` + '\n' + r`\end{equation}` + '\n' + r`By \eqref{eq:a}, the value is known.`, 'A numbered equation, labelled inside. \\eqref is \\ref with the brackets added.'],
+      [r`\begin{table}[h]` + '\n' + r`\centering` + '\n' + r`\caption{Claims}` + '\n' + r`\label{tab:claims}` + '\n' + r`\begin{tabular}{lr}` + '\n' + r`2024 & 120 \\` + '\n' + r`\end{tabular}` + '\n' + r`\end{table}` + '\n' + r`See Table~\ref{tab:claims}.`, 'Tables get labels the same way, straight after the caption.']
+    ],
+    uses: 'Sections, fractions, tables'
+  },
+  { // 15 Citations and BibTeX
+    goal: 'Half the jobs swap (Author, year) notes in a sentence for \\cite. The other half ask you to write the BibTeX entry for a reference.',
+    items: [
+      [r`As shown by \cite{lee1992}.`, '\\cite{key} prints the reference number. The keys are in the library under each job.'],
+      [r`Earlier work \cite{mack1993,kaas2008}.`, 'Cite works that sit side by side in one \\cite, with commas.'],
+      ['@article{mack1993,\n  author = {Mack, Thomas},\n  title = {Distribution-Free Calculation of the Standard Error of Chain Ladder Reserve Estimates},\n  journal = {ASTIN Bulletin},\n  year = {1993}, volume = {23}, number = {2},\n  pages = {213--225}\n}', 'An article entry: the key, then each field in braces, separated by commas. Page ranges use --.'],
+      ['@book{hardy2003,\n  author = {Hardy, Mary R.},\n  title = {Investment Guarantees},\n  publisher = {Wiley},\n  year = {2003}\n}', 'A book has a publisher instead of a journal, and sometimes an edition like {2nd}.'],
+      ['@book{key,\n  author = {Lee, Ronald D. and Carter, Lawrence R.},\n  title = {Forecasting {U.S.} Mortality},\n  publisher = {X}, year = {1992}\n}', 'Authors are Surname, First, joined with "and". Extra braces, as in {U.S.}, keep capitals as typed.'],
+      ['@book{key,\n  author = {B{\\"u}hlmann, Hans},\n  title = {Credibility}, publisher = {X}, year = {1967}\n}', '{\\"u} types ü.']
+    ],
+    uses: '-- for ranges'
+  },
+  { // 16 Thesis chapters
+    goal: 'Each job is a whole chapter section that mixes skills you already have. There is nothing new here, just more of everything in one document.',
+    items: [
+      [r`\section{Model}`, 'Headings, from skill 2.'],
+      [r`\begin{itemize}` + '\n  ' + r`\item \emph{Rates} from 2024` + '\n' + r`\end{itemize}`, 'Lists and emphasis, from skills 3 and 4.'],
+      [r`\[ V = \sum_{k=0}^{n} v^k \, {}_{k}p_{x} \]`, 'Maths, sums and actuarial notation, from skills 5 to 11.'],
+      [r`\begin{align*}` + '\n' + r`a &= b \\` + '\n' + r`  &= c` + '\n' + r`\end{align*}`, 'Aligned equations, from skill 9.'],
+      [r`\begin{equation}` + '\n' + r`a = \frac{1 - v^n}{i} \label{eq:a}` + '\n' + r`\end{equation}` + '\n' + r`From \eqref{eq:a}, the value follows.`, 'Labels and references, from skill 14. Tables and figures from skills 13 and 14 turn up too.']
+    ],
+    uses: 'Everything so far'
+  }
+];
+const API = { OV };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexOverview = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 {
-const E = window.TexEngine, C = window.TexContent;
+const E = window.TexEngine, C = window.TexContent, OV = window.TexOverview.OV;
 const $ = id => document.getElementById(id);
 const SAVE = 'typeset-co-save-v1';
 const N = C.TIERS.length;
 const AWAY_RATE = 0.5;
 
 // ---------- state ----------
-const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0 });
+const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0 });
 let S;
 
 function load(hot) {
@@ -1997,6 +2203,7 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 let job = null, jobStart = 0, attempts = 0, hintUsed = false, revealed = false, passed = false, previewTimer = 0;
 
 function newJob(k) {
+  if (ovOpen) { ovOpen = false; $('ovcard').classList.add('hidden'); $('jobcard').classList.remove('hidden'); }
   const t = C.TIERS[k];
   let j;
   for (let i = 0; i < 20; i++) { j = t.gen(); if (!S.job || j.target !== S.job.target) break; }
@@ -2021,6 +2228,7 @@ function showJob() {
   $('fb').innerHTML = revealed ? answerHTML() : '';
   setButtons();
   updatePreview(); paylab();
+  offer();
 }
 function setButtons() {
   $('submit').innerHTML = passed ? 'Next job <span class="kbd">Ctrl+Enter</span>' : 'Hand it in <span class="kbd">Ctrl+Enter</span>';
@@ -2130,6 +2338,7 @@ function manualHTML() {
   const opts = C.TIERS.slice(0, S.tier + 1).map((x, i) => `<option value="${i}" ${i === manK ? 'selected' : ''}>${i + 1}. ${x.name}</option>`).join('');
   const T = C.TIERS[manK], LL = T.lesson;
   let h = `<select id="mansel" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;margin-bottom:8px">${opts}</select>`;
+  h += `<p style="margin:0 0 8px"><button class="btn small" data-ovk="${manK}">Open the skill overview</button></p>`;
   h += `<div class="lesson"><p>${E.esc(LL.blurb)}</p>`;
   for (const [src, note] of LL.ex) {
     let out;
@@ -2194,8 +2403,49 @@ function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on
 function unlock(k) {
   if (k !== S.tier + 1 || S.done[k - 1] < C.NEED[k] || S.m < C.UNLOCK[k]) return;
   S.m -= C.UNLOCK[k]; S.tier = k; S.cur = k; manK = k;
-  toast('Learned ' + C.TIERS[k].name + '. Read the manual page, then try a job.');
+  toast('Learned ' + C.TIERS[k].name + '.');
   tab = 'manual'; renderPane(); newJob(k); render(); save();
+}
+
+
+// ---------- skill overviews ----------
+let ovOpen = false;
+function untouched() { return S.job && !S.job.attempts && !String(S.job.src || '').trim() && !S.job.revealed; }
+function restartClock() { if (untouched()) { S.job.t0 = Date.now(); jobStart = S.job.t0; paylab(); } }
+function offer() {
+  const k = job.tier, el = $('ovoffer');
+  if (S.ov[k] || ovOpen) { el.classList.add('hidden'); return; }
+  el.innerHTML = `<span><b>New skill: ${E.esc(C.TIERS[k].name)}.</b> Want a quick overview of everything this section uses before your first job?</span>
+    <span class="acts"><button class="btn small primary" data-ov="open">Show the overview</button><button class="btn small" data-ov="skip">Skip to the jobs</button></span>`;
+  el.classList.remove('hidden');
+}
+function ovHTML(k) {
+  const o = OV[k], t = C.TIERS[k];
+  let h = `<div class="jobhead"><div><span class="client">Overview</span> <span class="tierlab">· ${k + 1}. ${E.esc(t.name)}</span></div><div class="paylab">${plural(o.items.length, 'thing')} to know</div></div>
+    <p class="goal">${E.esc(o.goal)}</p>`;
+  o.items.forEach(([src, note], i) => {
+    let out;
+    try { out = /^@/.test(src) ? E.preview(src, { mode: 'bib' }) : E.preview(src, { bib: C.LIB }); } catch (e) { out = ''; }
+    h += `<div class="ovitem"><pre><span class="num">${i + 1}</span>${E.esc(src)}</pre><div class="paper">${out}</div><div class="note">${E.esc(note)}</div></div>`;
+  });
+  if (o.uses) h += `<p class="uses">Also uses what you learned before: ${E.esc(o.uses)}.</p>`;
+  const back = k === job.tier && !untouched() ? 'Back to the job' : 'Start the jobs';
+  h += `<div class="btns"><button class="btn primary" data-ov="close">${back}</button><span class="muted small" style="align-self:center">You can open this again with Skill overview under any job, or from the Manual tab.</span></div>`;
+  return h;
+}
+function openOverview(k) {
+  S.ov[k] = 1; ovOpen = true;
+  $('ovoffer').classList.add('hidden');
+  $('ovcard').innerHTML = ovHTML(k);
+  $('ovcard').classList.remove('hidden'); $('jobcard').classList.add('hidden');
+  $('ovcard').scrollIntoView({ block: 'start' });
+  save();
+}
+function closeOverview() {
+  ovOpen = false;
+  $('ovcard').classList.add('hidden'); $('jobcard').classList.remove('hidden');
+  restartClock(); offer(); save();
+  $('src').focus();
 }
 
 // ---------- events ----------
@@ -2204,6 +2454,8 @@ document.addEventListener('click', e => {
   if (b.dataset.tab) { tab = b.dataset.tab; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); return; }
   if (b.dataset.work) { S.cur = +b.dataset.work; manK = S.cur; newJob(S.cur); render(); save(); return; }
   if (b.dataset.unlock) { unlock(+b.dataset.unlock); return; }
+  if (b.dataset.ov) { const a = b.dataset.ov; if (a === 'open') openOverview(job.tier); else if (a === 'close') closeOverview(); else { S.ov[job.tier] = 1; $('ovoffer').classList.add('hidden'); restartClock(); save(); $('src').focus(); } return; }
+  if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
   if (b.dataset.hire) { const x = C.HELPERS.find(h => h.id === b.dataset.hire), c = hcost(x); if (S.m >= c) { S.m -= c; S.h[x.id] = (S.h[x.id] || 0) + 1; render(); save(); } return; }
   if (b.dataset.buy) { const u = C.UPGRADES.find(x => x.id === b.dataset.buy); if (S.m >= u.cost && !S.u[u.id]) { S.m -= u.cost; S.u[u.id] = 1; toast(u.name + ': ' + u.desc); render(); save(); } return; }
   if (b.id === 'wipe') {
@@ -2216,6 +2468,7 @@ document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK 
 $('submit').onclick = submit;
 $('hint').onclick = hint;
 $('answer').onclick = reveal;
+$('ovbtn').onclick = () => openOverview(job.tier);
 $('skip').onclick = () => { S.streak = 0; newJob(S.cur); };
 $('reset').onclick = () => { $('src').value = ''; S.job.src = ''; updatePreview(); $('src').focus(); };
 $('src').addEventListener('input', () => { S.job.src = $('src').value; if (passed) return; updatePreview(); $('mine').classList.remove('ok'); });
