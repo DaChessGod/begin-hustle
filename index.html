@@ -631,6 +631,33 @@ button.lockc:hover { background: var(--accentbg); color: var(--accent); }
 .anscap { margin: 8px 0 3px; font-size: 12px; font-weight: 650; letter-spacing: .02em; color: var(--muted); text-transform: uppercase; }
 .ansc { font: 13px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--editor); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
 #ovcard, .sidecard, .wrap > section { overflow-x: hidden; }
+
+/* overview: topic groups, jump chips, you-type / it-prints cards */
+.ovjump { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.ovj { border: 1px solid var(--line); background: var(--panel2); color: var(--ink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform .12s, border-color .12s; }
+.ovj code { font: 12.5px var(--mono); }
+.ovj:hover { transform: translateY(-1px); border-color: var(--accent); }
+.ovj.ok { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); color: var(--green); }
+.ovj.new { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.ovj.filt { margin-left: auto; font-weight: 650; background: transparent; border-style: dashed; }
+.ovj.filt.on { background: color-mix(in srgb, var(--accent) 16%, transparent); border-style: solid; }
+.ovgrp { --c: hsl(var(--h) 70% 55%); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 12px; padding: 4px 14px 6px; margin: 0 0 12px; background: color-mix(in srgb, var(--c) 5%, var(--panel)); scroll-margin-top: 56px; }
+.ovgrp.met { --c: var(--green); }
+.ovgrp.misc { --c: var(--muted); }
+.ovgrp.flash { animation: ovflash .9s ease-out; }
+@keyframes ovflash { 0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 60%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.ovgh { display: flex; align-items: center; gap: 8px; padding: 8px 0 6px; flex-wrap: wrap; }
+.ovgn { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--c); color: #fff; flex: none; }
+.ovgl { font: 600 14.5px var(--mono); color: var(--ink); }
+.ovgc { margin-left: auto; font-size: 12px; color: var(--muted); }
+.ovgh .ovchip { margin: 0; }
+.ovgrp .ovitem { border-top: 1px dashed var(--line); padding: 10px 0; }
+.ovgrp .ovitem:first-of-type { border-top: 0; padding-top: 2px; }
+.ovlab { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 3px; }
+.ovcode, .ovout { min-width: 0; }
+.ovout .paper { border-radius: 6px; }
+#ovcard.ovonly .ovgrp.met, #ovcard.ovonly .ovgrp.misc, #ovcard.ovonly .ovj.ok { display: none; }
+@media (prefers-reduced-motion: reduce) { .ovgrp.flash { animation: none; } .ovj { transition: none; } }
 </style>
 </head>
 <body>
@@ -5042,7 +5069,7 @@ function topicGen(k, want) {
   const pools = MORE[id] || {}, srcs = [{ f: t.base, st: 'base' }];
   for (const st of ['g', 'q', 's']) for (const f of pools[st] || []) srcs.push({ f: () => natJob(f()), st });
   const top = j => { try { return jobTopics(k, pieceSrc(j) || ''); } catch (e) { return []; } };
-  const draw = () => { const s = Math.random() < 0.4 ? srcs[0] : pick(srcs); let j = null; try { j = s.f(); } catch (e) { } if (j && s.st !== 'base') Object.assign(j, { style: s.st, chip: STYLE[s.st].chip, drafthead: j.drafthead || STYLE[s.st].head }); return j; };
+  const draw = () => { const s = Math.random() < 0.5 ? srcs[0] : pick(srcs); let j = null; try { j = s.f(); } catch (e) { } if (j && s.st !== 'base') Object.assign(j, { style: s.st, chip: STYLE[s.st].chip, drafthead: j.drafthead || STYLE[s.st].head }); return j; };
   // gather jobs that use the goal topic, then pick one at random (more topics, and wanted ones, weigh more),
   // skipping any job shape shown in the last few dozen jobs so the same template doesn't keep winning
   const cands = [];
@@ -5070,6 +5097,521 @@ function topicGen(k, want) {
   }
   return best;
 }
+// ---------- procedural jobs ----------
+// Formulas, aligned working, matrices, cases, actuarial values and tables are built from parts on every request:
+// an expression tree is drawn from what the skill teaches (plus what came before) and written out twice,
+// once as LaTeX for the target and once as the plain text a client would type. The lead sentence is assembled too.
+const PG = (() => {
+  const LV = { m1: 1, m2: 2, m3: 3, m4: 4, al: 4, mx: 3, act: 4 };
+  const VAR = 'abcdfghkmnpqrstuvwxyz'.split('');
+  const GL = ['alpha', 'beta', 'gamma', 'delta', 'theta', 'lambda', 'mu', 'sigma', 'rho', 'pi', 'xi', 'epsilon', 'phi', 'tau', 'omega', 'kappa', 'nu', 'eta'];
+  const GU = ['Gamma', 'Theta', 'Delta', 'Sigma', 'Omega', 'Phi', 'Lambda'];
+  const N = (t, p, pr, tags) => ({ t, p, pr: pr == null ? 4 : pr, tags: tags || [] });
+  const tg = (...ns) => [].concat(...ns.map(n => n.tags));
+  const par = n => n.pr < 4 ? N(`(${n.t})`, `(${n.p})`, 4, n.tags) : n;
+  const parP = n => n.pr < 4 ? `(${n.p})` : n.p;
+  const isNum = s => /^-?[0-9.]+$/.test(s);
+  const numS = () => { const r = Math.random(); return String(r < 0.7 ? int(2, 12) : r < 0.85 ? int(13, 99) : (int(1, 99) / 100).toFixed(2)); };
+  const nm = () => { const v = numS(); return N(v, v); };
+  const vr = () => { const v = pick(VAR); return N(v, v); };
+  // subscripts: one character at level 1, anything later
+  const sub = L => {
+    const v = pick(VAR), r = Math.random();
+    if (L < 2 || r < 0.45) { const i = pick(['i', 'j', 'k', 't', 'n', '0', '1', '2', 'x']); return N(`${v}_${i}`, `${v}_${i}`, 4, ['sub']); }
+    if (r < 0.75) { const i = pick(['t+1', 'n-1', 'k+1', 'ij', '12', 'x+t', 't-1']); return N(`${v}_{${i}}`, `${v}_(${i})`, 4, ['sub', 'brace']); }
+    const i = pick(['i', 'j', 't']); return N(`${v}_{${i}}^{2}`, `${v}_${i}^2`, 4, ['sub', 'pow']);
+  };
+  const greek = () => { const g = Math.random() < 0.85 ? pick(GL) : pick(GU); return N(`\\${g}`, g, 4, ['greek']); };
+  const atom = L => { const r = Math.random(); if (L >= 3 && r < 0.28) return greek(); if (r < 0.5) return vr(); if (r < 0.72) return nm(); return sub(L); };
+  const HINT = {
+    sub: '_ makes a subscript.', brace: 'A subscript or power longer than one character needs braces: x_{t+1}, v^{n+1}.',
+    pow: '^ makes a power; braces when the power is more than one character: e^{-x}.',
+    frac: '\\frac{top}{bottom} for a fraction; a / b in the client\'s text means a fraction.',
+    sqrt: '\\sqrt{...} for a square root, \\sqrt[n]{...} for an n-th root.',
+    binom: 'C(n, k) is \\binom{n}{k}.',
+    greek: 'Greek letters are their names with a backslash: \\alpha, \\sigma; a capital name gives a capital letter: \\Gamma.',
+    rel: '<= is \\leq, >= is \\geq, != is \\neq, ~= is \\approx.',
+    pm: '+- is \\pm.', cdot: 'a . b is a centred dot: \\cdot.', times: 'A x between two numbers is \\times.',
+    fn: '\\ln, \\exp, \\log and \\max print upright: write \\ln(x), not ln(x).',
+    infty: 'infinity is \\infty.',
+    int: '\\int_{a}^{b} f(x) \\, dx: limits after _ and ^, and \\, adds the small space before dx.',
+    sum: '\\sum_{i=1}^{n} puts limits below and above; \\prod works the same way.',
+    lim: '\\lim_{n \\to \\infty}: the limit goes underneath, and -> is \\to.',
+    lr: 'Brackets around a fraction should grow with it: \\left( ... \\right).',
+    bar: 'x-bar is \\bar{x}.', set: 'in is \\in, not in is \\notin; union, intersect and subset are \\cup, \\cap, \\subset (\\subseteq allows equal); script letters are \\mathcal{A}.', logic: '=> is \\Rightarrow, <=> is \\iff, for all is \\forall, there exists is \\exists.', font: 'Bold maths letters: \\mathbf{x}; bold Greek: \\boldsymbol{\\beta}.', partial: 'The curly d is \\partial: \\frac{\\partial f}{\\partial x}.', dist: '~ for "is distributed as" is \\sim.', cdots: 'Dots between + signs sit in the middle: \\cdots.', op: 'A name like Var is printed upright with \\operatorname{Var}.', angle: 'Angle brackets are \\langle and \\rangle, not < and >.', iint: 'A double integral is \\iint_{D}.', brace2: '\\underbrace{...}_{label} puts a brace and a label under the terms.', substack: 'Two lines under a sum: \\sum_{\\substack{line one \\\\ line two}}.', floor: 'floor(x) is \\lfloor x \\rfloor.', text: 'Words inside maths go in \\text{...}.'
+  };
+  const ORD = ['substack', 'brace2', 'iint', 'angle', 'partial', 'set', 'logic', 'font', 'dist', 'op', 'cdots', 'lr', 'int', 'lim', 'sum', 'floor', 'bar', 'binom', 'sqrt', 'frac', 'fn', 'rel', 'pm', 'times', 'cdot', 'infty', 'greek', 'brace', 'pow', 'sub'];
+  const hintOf = tags => { const u = ORD.filter(t => tags.includes(t)); return (u.length ? u.slice(0, 4).map(t => HINT[t]) : ['Match the target exactly.']).join(' '); };
+  // a random expression of depth d, using only what level L has taught
+  function ex(L, d) {
+    if (d <= 0) return atom(L);
+    const opts = [['sum', 3], ['prod', 2.5], ['atom', 0.8], ['pow', 1.6]];
+    if (L >= 2) opts.push(['frac', 2.6], ['sqrt', 1.1], ['binom', 0.25]);
+    if (L >= 3) opts.push(['fn', 1.1], ['pm', 0.35], ['cdot', 0.5], ['times', 0.2]);
+    if (L >= 4) opts.push(['lr', 0.6], ['bar', 0.4], ['floor', 0.2], ['sumop', 0.7]);
+    let w = Math.random() * opts.reduce((a, o) => a + o[1], 0);
+    return F[(opts.find(o => (w -= o[1]) <= 0) || opts[0])[0]](L, d);
+  }
+  const F = {
+    atom: L => atom(L),
+    sum(L, d) {
+      const xs = Array.from({ length: Math.random() < 0.75 ? 2 : 3 }, () => ex(L, d - 1));
+      let t = xs[0].t, p = xs[0].p;
+      for (const x of xs.slice(1)) { const op = Math.random() < 0.6 ? '+' : '-', y = op === '-' && x.pr <= 1 ? par(x) : x; t += ` ${op} ${y.t}`; p += ` ${op} ${y.p}`; }
+      return N(t, p, 1, tg(...xs));
+    },
+    prod(L, d) {
+      const a = Math.random() < 0.6 ? N(String(int(2, 12)), null) : atom(L); if (a.p == null) a.p = a.t;
+      let b = ex(L, d - 1); if (b.pr <= 1) b = par(b);
+      if (isNum(a.t) && /^[0-9.(-]/.test(b.t)) return L < 3 ? F.sum(L, d) : N(`${a.t} \\cdot ${b.t}`, `${a.p} . ${b.p}`, 2, tg(a, b).concat('cdot'));
+      if (isNum(b.t)) return N(`${b.t} ${a.t}`, `${b.p}${a.p.length > 1 ? ' ' : ''}${a.p}`, 2, tg(a, b));
+      const glue = a.p.length > 1 || /^[a-z]{2}/.test(b.p) || !isNum(a.p) && /^[A-Za-z]/.test(b.p) && b.p.length > 1 ? ' ' : '';
+      return N(`${a.t} ${b.t}`, `${a.p}${glue}${b.p}`, 2, tg(a, b));
+    },
+    pow(L, d) {
+      const b = Math.random() < 0.7 || L < 2 ? atom(L) : par(ex(L, d - 1));
+      if (b.tags.includes('sub')) return F.sum(L, d);
+      const e = L < 2 ? pick([N('2', '2'), N('3', '3'), vr(), N('k', 'k')]) : pick([N('2', '2'), N(String(int(3, 9)), null), vr(), N('n+1', 'n+1', 1), N('-x', '-x', 1), N('2t', '2t', 2), N('-1', '-1', 1), N('k-1', 'k-1', 1), N('-2x', '-2x', 2), N('1/2', null)].concat(L >= 3 ? [N('-\\delta t', '-delta t', 2, ['greek'])] : []));
+      if (e.t === '1/2') { e.t = '\\frac{1}{2}'; e.p = '(1/2)'; e.tags = ['frac']; }
+      if (e.p == null) e.p = e.t;
+      const long = e.t.length > 1 && !/^\\frac/.test(e.t);
+      return N(long || e.tags.length ? `${b.t}^{${e.t}}` : `${b.t}^${e.t}`, `${b.p}^${long && e.p[0] !== '(' ? '(' + e.p + ')' : e.p}`, 3, tg(b, e).concat('pow', long ? ['brace'] : []));
+    },
+    frac(L, d) { const a = ex(L, d - 1), b = Math.random() < 0.5 ? atom(L) : ex(L, d - 1); return N(`\\frac{${a.t}}{${b.t}}`, `${parP(a)} / ${parP(b)}`, 2, tg(a, b).concat('frac')); },
+    sqrt(L, d) {
+      const a = ex(L, d - 1);
+      if (Math.random() < 0.3) { const n = int(3, 5); return N(`\\sqrt[${n}]{${a.t}}`, `root ${n} of ${parP(a)}`, 4, tg(a).concat('sqrt')); }
+      return N(`\\sqrt{${a.t}}`, `sqrt(${a.p})`, 4, tg(a).concat('sqrt'));
+    },
+    binom() { const n = pick(['n', 'm', String(int(5, 20))]), k = pick(['k', 'r', 'j', String(int(2, 4))]); return N(`\\binom{${n}}{${k}}`, `C(${n}, ${k})`, 4, ['binom']); },
+    fn(L, d) {
+      const f = pick(['ln', 'ln', 'exp', 'log', 'max']), a = ex(L, d - 1);
+      if (f === 'max') { const b = atom(L); return N(`\\max(${a.t}, ${b.t})`, `max(${a.p}, ${b.p})`, 4, tg(a, b).concat('fn')); }
+      return N(`\\${f}(${a.t})`, `${f}(${a.p})`, 4, tg(a).concat('fn'));
+    },
+    pm(L, d) { const a = atom(L); let b = ex(L, d - 1); if (b.pr <= 1) b = par(b); return N(`${a.t} \\pm ${b.t}`, `${a.p} +- ${b.p}`, 1, tg(a, b).concat('pm')); },
+    cdot(L) { const a = atom(L), b = atom(L); return N(`${a.t} \\cdot ${b.t}`, `${a.p} . ${b.p}`, 2, tg(a, b).concat('cdot')); },
+    times() { const a = String(int(2, 12)), b = String(int(2, 99)); return N(`${a} \\times ${b}`, `${a} x ${b}`, 2, ['times']); },
+    lr(L, d) { const a = F.frac(L, Math.max(1, d - 1)), e = pick([N(String(int(2, 5)), null), vr(), N('n', 'n')]); if (e.p == null) e.p = e.t; return N(`\\left( ${a.t} \\right)^${e.t}`, `(${a.p})^${e.p}`, 3, tg(a, e).concat('lr')); },
+    bar() { const v = pick(['x', 'y', 'X', 'z', 'Y']); return N(`\\bar{${v}}`, `${v}-bar`, 4, ['bar']); },
+    floor(L, d) { const a = ex(L, Math.max(0, d - 1)); return N(`\\lfloor ${a.t} \\rfloor`, `floor(${a.p})`, 4, tg(a).concat('floor')); },
+    sumop() {
+      const i = pick(['i', 'k', 'j', 't']), lo = pick(['0', '1']), hi = pick(['n', 'N', 'm', '\\infty']), op = Math.random() < 0.8 ? 'sum' : 'prod';
+      const v = pick(['x', 'c', 'w', 'a', 'y']);
+      const body = op === 'prod' ? pick([N(`(1 + i_{${i}})`, `(1 + i_${i})`), N(`p_{x+${i}}`, `p_(x+${i})`), N(`f(${v}_{${i}})`, `f(${v}_${i})`)]) : pick([N(`${v}_{${i}}`, `${v}_${i}`), N(`${v}^{${i}}`, `${v}^${i}`, 3), N(`\\frac{1}{${i}^{2}}`, `1 / ${i}^2`, 2, ['frac']), N(`(${v}_{${i}} - \\bar{${v}})^{2}`, `(${v}_${i} - ${v}-bar)^2`, 3, ['bar']), N(`${i} \\, ${v}_{${i}}`, `${i} ${v}_${i}`, 2), N(`v^{${i}} ${v}_{${i}}`, `v^${i} ${v}_${i}`, 2), N(`\\frac{${v}^{${i}}}{${i}!}`, `${v}^${i} / ${i}!`, 2, ['frac'])]);
+      const hp = hi === '\\infty' ? 'infinity' : hi;
+      return N(`\\${op}_{${i}=${lo}}^{${hi}} ${body.t}`, `${op === 'sum' ? 'sum' : 'product'} ${i}=${lo}..${hp} ${body.p}`, 2, body.tags.concat('sum', hi === '\\infty' ? ['infty'] : []));
+    },
+    int() {
+      const a = pick(['0', '1', 'a', '-1', '-\\infty']), b = pick(['1', 'b', '\\infty', 'T', '2', 'x']), v = b === 'x' ? 't' : pick(['x', 't', 's', 'u']);
+      const body = pick([N(`f(${v})`, `f(${v})`), N(`${v}^{2}`, `${v}^2`), N(`e^{-\\delta ${v}}`, `e^(-delta ${v})`, 4, ['greek']), N(`${v} f(${v})`, `${v} f(${v})`), N(`\\lambda e^{-\\lambda ${v}}`, `lambda e^(-lambda ${v})`, 4, ['greek']), N(`v^{${v}} \\, {}_{${v}}p_{x}`, `v^${v} ${v}px`, 4), N(`\\frac{1}{1 + ${v}^{2}}`, `1 / (1 + ${v}^2)`, 2, ['frac'])]);
+      const P = s => s.replace('\\infty', 'infinity');
+      return N(`\\int_{${a}}^{${b}} ${body.t} \\, d${v}`, `integral from ${P(a)} to ${P(b)} of ${body.p} d${v}`, 2, body.tags.concat('int', /infty/.test(a + b) ? ['infty'] : []));
+    },
+    lim() {
+      const n = pick(['n', 'h', 'x', 'm']), to = n === 'h' ? '0' : '\\infty';
+      const body = n === 'h' ? pick([N('\\frac{f(x + h) - f(x)}{h}', '(f(x + h) - f(x)) / h', 2, ['frac']), N('\\frac{e^{h} - 1}{h}', '(e^h - 1) / h', 2, ['frac'])]) : pick([N(`\\left( 1 + \\frac{${pick(['x', 'r', '1', 'i'])}}{${n}} \\right)^${n}`, null, 3, ['lr', 'frac']), N(`\\frac{S_{${n}}}{${n}}`, `S_${n} / ${n}`, 2, ['frac']), N(`\\frac{\\ln ${n}}{${n}}`, `ln ${n} / ${n}`, 2, ['frac', 'fn']), N(`\\sqrt[${n}]{${n}}`, `root ${n} of ${n}`, 4, ['sqrt'])]);
+      if (body.p == null) { const m = body.t.match(/frac\{(.+)\}\{/); body.p = `(1 + ${m[1]} / ${n})^${n}`; }
+      return N(`\\lim_{${n} \\to ${to}} ${body.t}`, `lim ${n} -> ${to === '0' ? '0' : 'infinity'} ${body.p}`, 2, body.tags.concat('lim', to === '0' ? [] : ['infty']));
+    }
+  };
+  const REL = L => { const r = [['=', '=', 7]]; if (L >= 3) r.push(['\\leq', '<=', 1], ['\\geq', '>=', 1], ['\\neq', '!=', 0.5], ['\\approx', '~=', 1]); else r.push(['<', '<', 0.6], ['>', '>', 0.6]); let w = Math.random() * r.reduce((a, x) => a + x[2], 0); return r.find(x => (w -= x[2]) <= 0) || r[0]; };
+  const LHS = L => {
+    const c = [() => vr(), () => sub(L), () => { const f = pick(['f', 'g', 'h', 'F', 'G']), v = pick(['x', 't', 'n', 'z']); return N(`${f}(${v})`, `${f}(${v})`); }];
+    if (L >= 2) c.push(() => { const s = pick(['S', 'P', 'A', 'V', 'M', 'R', 'B', 'C']), i = pick(['n', 't', 'k', '0', 'T']); return N(`${s}_${i}`, `${s}_${i}`, 4, ['sub']); });
+    if (L >= 3) c.push(greek, () => N('L(\\theta)', 'L(theta)', 4, ['greek']), () => { const g = pick(['mu', 'sigma', 'beta', 'lambda']), i = pick(['x', '0', '1', 't']); return N(`\\${g}_${i}`, `${g}_${i}`, 4, ['greek', 'sub']); }, () => N('E[X]', 'E[X]'));
+    const n = pick(c)(); if (n.p == null) n.p = n.t.replace(/\\hat\{\\(\w+)\}/, '$1-hat'); return n;
+  };
+  // the sentence before a formula, built from parts
+  const QTY = ['expected loss', 'net premium', 'reserve', 'test statistic', 'growth rate', 'present value', 'variance', 'hazard rate', 'likelihood', 'discount factor', 'claim frequency', 'average severity', 'loss ratio', 'risk margin', 'surrender value', 'error term', 'smoothed rate', 'forecast', 'payout', 'bonus rate', 'drift', 'score', 'development factor', 'credibility weight', 'tail probability', 'yield', 'cost per claim', 'profit margin', 'interest credit', 'decay factor', 'force of interest', 'step size', 'estimate', 'update rule', 'moment', 'weight', 'benchmark', 'net cash flow', 'lapse rate', 'mean', 'standard error', 'premium loading', 'retention', 'gradient', 'total cost'];
+  const SRC = ['tutorial sheet', 'lecture handout', 'pricing memo', 'model note', 'exam paper', 'board pack', 'textbook', 'reserving report', 'project brief', 'spreadsheet', 'assignment', 'research paper', 'study guide', 'slide deck', 'valuation report', 'worked solution', 'class test', 'methods section', 'appendix', 'tutor\'s email', 'formula sheet', 'past paper', 'team wiki'];
+  const WHO = ['Thandi', 'Pieter', 'Lerato', 'Sipho', 'Anika', 'Kabelo', 'Naledi', 'Johan', 'Ayesha', 'Ruan', 'Priya', 'Bongani', 'Fatima', 'Yusuf', 'Marco', 'Nikhil', 'Zanele', 'Wei', 'Karabo', 'Elena'];
+  const OPEN = [
+    () => `In the ${pick(SRC)}, the ${pick(QTY)} is`, () => `The ${pick(SRC)} gives the ${pick(QTY)} as`, () => `From the ${pick(SRC)}:`, () => `${pick(WHO)} wrote the ${pick(QTY)} like this:`,
+    () => `Question ${int(1, 12)}${pick(['', '(a)', '(b)', '(c)'])} uses`, () => `On slide ${int(2, 40)}, the ${pick(QTY)} is defined by`, () => `${pick(WHO)}'s ${pick(SRC)} says`, () => `For the ${pick(QTY)}, we use`,
+    () => `Step ${int(2, 6)} of the ${pick(SRC)}:`, () => `The ${pick(QTY)} satisfies`, () => `${pick(WHO)} asked for this line in the ${pick(SRC)}:`, () => `Equation ${int(1, 9)} in the ${pick(SRC)} is`,
+    () => `After simplifying, the ${pick(QTY)} becomes`, () => `We estimate the ${pick(QTY)} with`, () => `The ${pick(SRC)} defines`, () => `Please typeset the ${pick(QTY)} from the ${pick(SRC)}:`,
+    () => `Under the new basis, the ${pick(QTY)} is`, () => `In section ${int(2, 7)}, the ${pick(QTY)} is written`, () => `${pick(WHO)} checked the ${pick(QTY)}:`, () => `The ${pick(QTY)} works out as`
+  ];
+  const lead = () => pick(OPEN)(), NUMW3 = ['a few', 'some', 'the main', 'the key'];
+  // each skill forces at least one of its own features into the formula
+  const OWN = { m1: ['pow', 'sub', 'plain'], m2: ['frac', 'frac', 'sqrt', 'pow', 'binom'], m3: ['greek', 'rel', 'fn', 'pm', 'cdot', 'times', 'int', 'set', 'logic', 'bold', 'partial', 'dist', 'cdots', 'op'], m4: ['sumop', 'sumop', 'lr', 'bar', 'floor', 'int', 'lim', 'angle', 'iint', 'brace2', 'substack'] };
+  function forced(L, id) {
+    const w = pick(OWN[id] || ['plain']), d = int(1, 2);
+    switch (w) {
+      case 'frac': return F.frac(L, d); case 'sqrt': return F.sqrt(L, d); case 'binom': { const k = pick(['k', 'j', 'r']), n = pick(['n', 'm']); return N(`\\binom{${n}}{${k}} p^${k} (1-p)^{${n}-${k}}`, `C(${n}, ${k}) p^${k} (1-p)^(${n}-${k})`, 2, ['binom', 'pow', 'brace']); }
+      case 'pow': return F.pow(L, d); case 'sub': { const a = sub(L), b = Math.random() < 0.5 ? sub(L) : nm(); return N(`${a.t} + ${b.t}`, `${a.p} + ${b.p}`, 1, tg(a, b)); }
+      case 'greek': { const g = greek(), b = ex(L, 1); return N(`${g.t} ${par(b).t}`, `${g.p} ${par(b).p}`, 2, tg(g, b)); }
+      case 'fn': return F.fn(L, d); case 'pm': return F.pm(L, d); case 'cdot': return F.cdot(L); case 'times': return F.times();
+      case 'sumop': return F.sumop(); case 'lr': return F.lr(L, 2); case 'bar': { const b = F.bar(), z = pick(['1.96', 'z', '2', 't']), s = pick(['s', '\\sigma']); return N(`${b.t} \\pm ${z} \\frac{${s}}{\\sqrt{n}}`, `${b.p} +- ${z} ${s.replace('\\', '')} / sqrt(n)`, 1, ['bar', 'pm', 'frac', 'sqrt'].concat(s[0] === '\\' ? ['greek'] : [])); }
+      case 'floor': return F.floor(L, 1); case 'int': return F.int(); case 'lim': return F.lim();
+      case 'rel': return ex(L, d);
+      case 'set': { const A = pick(['A', 'B', 'S', 'E']), B = pick(['C', 'D', 'F', 'T']), v = pick(['x', 'y', 'k', '\\omega']), vp = v.replace('\\', ''); return pick([N(`${v} \\in ${A} \\cup ${B}`, `${vp} in ${A} union ${B}`, 1, ['set']), N(`${A} \\cap ${B} \\subset \\Omega`, `${A} intersect ${B} subset of Omega`, 1, ['set']), N(`${v} \\notin ${A}`, `${vp} not in ${A}`, 1, ['set']), N(`\\mathcal{${A}} \\subseteq \\mathcal{${B}}`, `script ${A} subset-or-equal script ${B}`, 1, ['set', 'font'])]); }
+      case 'logic': { const a = ex(L, 1), b = ex(L, 1); return pick([N(`${a.t} > 0 \\Rightarrow ${b.t} > 0`, `${a.p} > 0 => ${b.p} > 0`, 1, tg(a, b).concat('logic')), N(`\\forall x \; ${a.t} \\geq 0`, `for all x: ${a.p} >= 0`, 1, tg(a).concat('logic')), N(`\\exists n : ${a.t} < \\epsilon`, `there exists n with ${a.p} < epsilon`, 1, tg(a).concat('logic', 'greek')), N(`${a.t} = 0 \\iff ${b.t} = 0`, `${a.p} = 0 <=> ${b.p} = 0`, 1, tg(a, b).concat('logic'))]); }
+      case 'bold': { const v = pick(['x', 'y', 'w', 'b', 'u']), M = pick(['A', 'X', 'W', 'B']); return pick([N(`\\mathbf{${M}} \\mathbf{${v}}`, `${M}${v} (both bold)`, 2, ['font']), N(`\\mathbf{${v}} + \\boldsymbol{\\beta}`, `${v} + beta (both bold)`, 1, ['font'])]); }
+      case 'partial': { const f = pick(['f', 'V', 'L', 'u']), v = pick(['x', 't', '\\theta', 'r']), vp = v.replace('\\', ''); return pick([N(`\\frac{\\partial ${f}}{\\partial ${v}}`, `partial ${f} / partial ${vp}`, 2, ['frac', 'partial']), N(`\\frac{\\partial^2 ${f}}{\\partial ${v}^2}`, `partial^2 ${f} / partial ${vp}^2`, 2, ['frac', 'partial'])]); }
+      case 'dist': { const D = pick([['N(\\mu, \\sigma^2)', 'N(mu, sigma^2)'], ['\\operatorname{Poisson}(\\lambda)', 'Poisson(lambda)'], ['\\operatorname{Exp}(\\lambda)', 'Exp(lambda)'], ['\\Gamma(\\alpha, \\beta)', 'Gamma(alpha, beta)']]), X = pick(['X', 'Y', 'N', 'S']); return N(`${X} \\sim ${D[0]}`, `${X} ~ ${D[1]}`, 1, ['greek', 'dist'].concat(/operatorname/.test(D[0]) ? ['op'] : [])); }
+      case 'cdots': { const v = pick(['x', 'a', 'c', 'w']), n = pick(['n', 'N', 'm']); return N(`${v}_1 + ${v}_2 + \\cdots + ${v}_${n}`, `${v}_1 + ${v}_2 + ... + ${v}_${n} (centred dots)`, 1, ['sub', 'cdots']); }
+      case 'op': { const o = pick(['Var', 'Cov', 'Corr', 'E', 'SD']), a = o === 'Cov' || o === 'Corr' ? 'X, Y' : pick(['X', 'S', 'Y']); return N(`\\operatorname{${o}}(${a})`, `${o}(${a})`, 4, ['op']); }
+      case 'angle': { const a = pick(['x', 'u', 'f']), b = pick(['y', 'v', 'g']); return N(`\\langle ${a}, ${b} \\rangle`, `<${a}, ${b}>  (angle brackets)`, 4, ['angle']); }
+      case 'iint': { const R = pick(['D', 'R', 'A']); return N(`\\iint_{${R}} f(x, y) \\, dx \\, dy`, `double integral over ${R} of f(x, y) dx dy`, 2, ['int', 'iint']); }
+      case 'brace2': { const v = pick(['x', 'a', 'c']), n = pick(['n', 'k']), w = pick(['S_n', 'T', 'n', 'S']); return N(`\\underbrace{${v}_1 + \\cdots + ${v}_${n}}_{${w}}`, `${v}_1 + ... + ${v}_${n}, with a brace underneath labelled ${w}`, 2, ['brace2', 'cdots']); }
+      case 'substack': { const i = pick(['i', 'k']), j = pick(['j', 'l']); return N(`\\sum_{\\substack{${i} < ${j} \\\\ ${i}, ${j} \\leq n}} a_{${i}${j}}`, `sum over i < j, with i, j <= n on a second line under the sum, of a_ij`.replace(/i/g, i).replace(/j/g, j), 2, ['sum', 'substack', 'rel']); }
+      default: return ex(L, d);
+    }
+  }
+  function formula(id) {
+    const L = LV[id], must = forced(L, id), r = REL(L), lhs = LHS(L), extra = Math.random() < 0.4 ? ex(L, 1) : null;
+    let rhs = must;
+    if (extra) { const op = pick(['+', '-']), e = op === '-' && extra.pr <= 1 ? par(extra) : extra; rhs = N(`${must.t} ${op} ${e.t}`, `${must.p} ${op} ${e.p}`, 1, tg(must, e)); }
+    return { t: `${lhs.t} ${r[0]} ${rhs.t}`, p: `${lhs.p} ${r[1]} ${rhs.p}`, tags: tg(lhs, rhs).concat(r[0] !== '=' && L >= 3 ? ['rel'] : []) };
+  }
+  function mathJob(id) {
+    const f = formula(id), inline = Math.random() < (id === 'm1' ? 0.4 : 0.22);
+    const j = formulaJob(lead(), f.p, f.t, hintOf(f.tags), inline ? { inline } : {});
+    if (inline) j.brief = 'Typeset the formula inside the sentence, in $...$, so it looks exactly like the target.';
+    if (/\\left/.test(f.t)) j.requires = [req(String.raw`\\left`, 'The bracket around a fraction should grow with it: use \\left( and \\right).')];
+    return j;
+  }
+  // m1: sentences with bits of maths in them, with numbers that agree
+  function m1Job() {
+    const a = int(2, 9), b = int(1, 20), x = int(1, 12), v = pick(['x', 'n', 't', 'k']), w = pick(['y', 'z', 'm', 'p']), c = int(2, 9);
+    const ss = [
+      () => [`If ${v} = ${x} and ${w} = ${a}${v} + ${b}, then ${w} = ${a * x + b}.`, `If $${v} = ${x}$ and $${w} = ${a}${v} + ${b}$, then $${w} = ${a * x + b}$.`],
+      () => [`We need ${v} > ${b} and ${v} < ${b + a * 10}, so ${v} = ${b + a} will do.`, `We need $${v} > ${b}$ and $${v} < ${b + a * 10}$, so $${v} = ${b + a}$ will do.`],
+      () => [`Each term ${v}_k grows like ${a}^k, so ${v}_3 is about ${a ** 3}.`, `Each term $${v}_k$ grows like $${a}^k$, so $${v}_3$ is about $${a ** 3}$.`],
+      () => [`Square it: ${v}^2 = ${x * x} when ${v} = ${x}.`, `Square it: $${v}^2 = ${x * x}$ when $${v} = ${x}$.`],
+      () => [`Let c_i be the claim on policy i, for i = 1 to ${x + 2}.`, `Let $c_i$ be the claim on policy $i$, for $i = 1$ to $${x + 2}$.`],
+      () => [`The total is X_1 + X_2 = ${a + b}, with X_1 = ${a}.`, `The total is $X_1 + X_2 = ${a + b}$, with $X_1 = ${a}$.`],
+      () => [`Since ${w} = ${v}^2 and ${v} = ${c}, we get ${w} = ${c * c}.`, `Since $${w} = ${v}^2$ and $${v} = ${c}$, we get $${w} = ${c * c}$.`],
+      () => [`Year ${v} runs from ${v} = 0 to ${v} = ${x}.`, `Year $${v}$ runs from $${v} = 0$ to $${v} = ${x}$.`],
+      () => [`The weights w_1 and w_2 add up to 1.`, `The weights $w_1$ and $w_2$ add up to $1$.`],
+      () => [`At ${v} = ${x} the curve gives ${w} = ${a}${v} - ${b} = ${a * x - b}.`, `At $${v} = ${x}$ the curve gives $${w} = ${a}${v} - ${b} = ${a * x - b}$.`],
+      () => [`Both a^2 and b^2 are at least 0, so a^2 + b^2 >= 0 too.`, null],
+      () => [`The rate r_t moved from ${a}% to ${b}%.`, `The rate $r_t$ moved from ${a}\\% to ${b}\\%.`],
+      () => [`Call the deductible d, so the insurer pays X - d once X > d.`, `Call the deductible $d$, so the insurer pays $X - d$ once $X > d$.`],
+      () => [`With ${x} claims, the average is S/${x} where S is the sum.`, `With $${x}$ claims, the average is $S/${x}$ where $S$ is the sum.`]
+    ].filter(f => f()[1] !== null);
+    const [p1, t1] = pick(ss)(); let p2 = '', t2 = '';
+    if (Math.random() < 0.5) { let s; do s = pick(ss)(); while (s[0] === p1); p2 = ' ' + s[0]; t2 = ' ' + s[1]; }
+    const disp = Math.random() < 0.4 ? formula('m1') : null, ld = lead();
+    return {
+      brief: 'Put every bit of maths in maths mode: $...$ inside a sentence, \\[ ... \\] for a formula on its own line.' + (disp ? '' : ' Numbers that are part of the maths go inside too.'),
+      start: `${ld}\n${p1}${p2}${disp ? '\n' + disp.p : ''}`, target: `${ld}\n${t1}${t2}${disp ? '\n\\[ ' + disp.t + ' \\]' : ''}`,
+      hint: 'Every variable, and every number in a calculation, goes in $...$, even a single letter like $x$. % is \\% in text.' + (disp ? ' The formula on its own line goes in \\[ ... \\]. ' + hintOf(disp.tags) : '')
+    };
+  }
+  // al: a few definitions or steps lined up on =
+  function alJob() {
+    const mode = pick(['align*', 'align*', 'align*', 'align', 'notag', 'gather*', 'split', 'tag', 'chain']);
+    const n = mode === 'tag' ? 1 : int(2, mode === 'chain' ? 3 : 4), rows = [], used = new Set();
+    const dots = () => { const v = pick(['x', 'a', 'c', 'w']), n = pick(['n', 'N', 'm']); return N(`${v}_{1} + ${v}_{2} + \\dots + ${v}_{${n}}`, `${v}_1 + ${v}_2 + ... + ${v}_${n}`, 1, ['sub', 'dots']); };
+    const chainL = LHS(4);
+    for (let i = 0; i < n; i++) {
+      let l, k = 0; do l = LHS(4); while (used.has(l.t) && ++k < 10); used.add(l.t);
+      const r = Math.random() < 0.12 ? dots() : Math.random() < 0.6 ? forced(4, pick(['m2', 'm3', 'm4'])) : ex(4, 2);
+      rows.push({ l: mode === 'chain' ? (i ? N('', '') : chainL) : l, r, note: mode !== 'gather*' && Math.random() < 0.2 ? pick(['by definition', 'from above', 'see note 2', 'using the data', 'rounded', 'by symmetry', 'per year', 'at 5% interest'].filter(s => !rows.some(q => q.note === s))) : '' });
+    }
+    const ld = pick([() => `The working for question ${int(1, 12)}:`, () => `${cap(pick(NUMW3))} definitions from the ${pick(SRC)}:`, () => `${pick(WHO)}'s derivation, step by step:`, () => `The model in the ${pick(SRC)} has these parts:`, () => `Line these up for the ${pick(SRC)}:`, () => `The ${pick(QTY)} and what it depends on:`, () => `From the ${pick(SRC)}, the set-up is:`, () => `${pick(WHO)} needs this block in the ${pick(SRC)}:`, () => `The steps behind the ${pick(QTY)}:`])();
+    const tx = s => s.replace(/%/g, '\\%'), note = r => r.note ? ` \\quad \\text{(${tx(r.note)})}` : '';
+    const w = Math.max(...rows.map(r => r.l.p.length)), skip = int(0, n - 1), lab = pick(['*', '1a', 'A', '2.1', '\\dagger', 'R']);
+    const plain = rows.map((r, i) => `${mode === 'chain' && i ? ' '.repeat(chainL.p.length) : r.l.p.padEnd(w)} = ${r.r.p}${r.note ? '   (' + r.note + ')' : ''}${mode === 'notag' && i === skip ? '   [no number on this line]' : ''}`).join('\n');
+    const line = (r, i, amp) => `${r.l.t} ${amp ? '&' : ''}= ${r.r.t}${note(r)}${mode === 'notag' && i === skip ? ' \\notag' : ''}${i < rows.length - 1 ? ' \\\\' : ''}`.replace(/^ /, '');
+    let body, brief, how;
+    if (mode === 'gather*') { body = `\\begin{gather*}\n${rows.map((r, i) => line(r, i, false)).join('\n')}\n\\end{gather*}`; brief = `${n} lines, each centred on its own, with no lining up and no numbers.`; how = '\\begin{gather*} ... \\end{gather*} centres each line; \\\\ between lines, and no &.'; }
+    else if (mode === 'split') { body = `\\begin{equation}\n\\begin{split}\n${rows.map((r, i) => line(r, i, true)).join('\n')}\n\\end{split}\n\\end{equation}`; brief = `Lined up on =, but the whole block gets one equation number: split inside equation.`; how = '\\begin{equation} \\begin{split} ... \\end{split} \\end{equation}: & before each =, \\\\ between lines, one number for the block.'; }
+    else if (mode === 'tag') { const r = rows[0]; body = `\\begin{equation}\n${r.l.t} = ${r.r.t}${note(r)} \\tag{${lab}}\n\\end{equation}`; brief = `One numbered equation, but with its own label (${lab.replace('\\dagger', 'a dagger')}) in place of a number: \\tag.`; how = `\\begin{equation} ... \\tag{${lab}} \\end{equation} replaces the number with your label.`; }
+    else { const env = mode === 'align*' || mode === 'chain' ? 'align*' : 'align'; body = `\\begin{${env}}\n${rows.map((r, i) => line(r, i, true)).join('\n')}\n\\end{${env}}`;
+      brief = mode === 'chain' ? `One working, step by step: each new line starts with = and lines up under the first.` : `Line the ${n} lines up on their = signs${mode === 'align' ? ', and number every line (align, not align*)' : mode === 'notag' ? ', number them (align), but leave the marked line without a number' : ''}.`;
+      how = `\\begin{${env}} ... \\end{${env}}: & goes just before each =, \\\\ ends every line but the last.${mode === 'chain' ? ' A line that starts with &= lines up under the first =.' : ''}${mode === 'notag' ? ' \\notag at the end of a line takes its number away.' : ''}`; }
+    if (rows.some(r => r.note)) brief += ' The notes in brackets are words inside the maths: use \\text{...}.';
+    const tags = [].concat(...rows.map(r => tg(r.l, r.r)));
+    return {
+      brief, start: `${ld}\n${mode === 'tag' ? plain + `   [label it (${lab.replace('\\dagger', 'dagger')})]` : plain}`, target: `${ld}\n${body}`,
+      hint: `${how}${rows.some(r => r.note) ? ' \\quad \\text{(note)} for the notes.' : ''}${tags.includes('dots') ? ' ... between + signs is \\dots here.' : ''} ` + hintOf(tags)
+    };
+  }
+  // mx: matrices and cases with fresh entries
+  function casesJob() {
+    const v = pick(['x', 'X', 't', 'n', 'Y']), f = pick(['f', 'g', 'h', 'P', 'B', 'L']), big = v === 'X' || v === 'Y';
+    const c0 = big ? int(1, 9) * 1000 : int(0, 5), c1 = big ? c0 + int(1, 9) * 1000 : c0 + int(2, 20);
+    const val = () => { const e = ex(3, 1); return e; };
+    const three = Math.random() < 0.45, lv = Math.random() < 0.5 ? N('0', '0') : val();
+    const pieces = three ? [[lv, `${v} < ${c0}`, `${v} < ${c0}`], [val(), `${c0} \\leq ${v} < ${c1}`, `${c0} <= ${v} < ${c1}`], [nm(), `${v} \\geq ${c1}`, `${v} >= ${c1}`]]
+      : [[lv, `${v} ${pick([['<', '\\geq'], ['\\leq', '>']])[0]} ${c0}`], [val(), null]];
+    if (!three) { const lt = pieces[0][1].includes('\\leq'); pieces[0][2] = pieces[0][1].replace('\\leq', '<='); pieces[1][1] = `${v} ${lt ? '>' : '\\geq'} ${c0}`; pieces[1][2] = pieces[1][1].replace('\\geq', '>='); }
+    const lhs = /^[a-z]$/.test(f) ? `${f}(${v})` : f;
+    return {
+      brief: 'One formula with cases: use the cases environment.',
+      start: `${lead()}\n` + pieces.map(p => `${lhs} = ${p[0].p} if ${p[2]}`).join('\n'),
+      target: null, _t: `\\[ ${lhs} = \\begin{cases} ` + pieces.map(p => `${p[0].t} & ${p[1]}`).join(' \\\\ ') + ' \\end{cases} \\]',
+      hint: '\\begin{cases} value & condition \\\\ ... \\end{cases}: & before each condition, \\\\ between the cases; <= is \\leq, >= is \\geq. ' + hintOf(tg(...pieces.map(p => p[0])))
+    };
+  }
+  const mlead = () => pick([() => `From the ${pick(SRC)}:`, () => `${pick(WHO)} needs this in the ${pick(SRC)}:`, () => `Question ${int(1, 12)}${pick(['', '(a)', '(b)'])}:`, () => `For the ${pick(SRC)}, please typeset:`, () => `Step ${int(2, 6)} of the ${pick(SRC)} uses`, () => `The ${pick(SRC)} has this line:`, () => `${pick(WHO)} wrote:`])();
+  // a general m by n matrix with dots
+  function genMx() {
+    const a = pick(['a', 'x', 'b', 'w']), m = pick(['m', 'n', 'k']), n = pick(['n', 'p', 'q'].filter(v => v !== m)), name = pick(['A', 'X', 'M']), env = pick(['pmatrix', 'bmatrix']);
+    return { brief: `The general ${m} by ${n} matrix, with dots for the entries left out.`, start: `${mlead()}\n${name} =\n${a}_11   ...  ${a}_1${n}\n  :     .     :\n${a}_${m}1   ...  ${a}_${m}${n}\n(dots across, down and diagonal)`,
+      target: null, _t: `\\[ ${name} = \\begin{${env}} ${a}_{11} & \\cdots & ${a}_{1${n}} \\\\ \\vdots & \\ddots & \\vdots \\\\ ${a}_{${m}1} & \\cdots & ${a}_{${m}${n}} \\end{${env}} \\]`,
+      hint: '\\cdots across, \\vdots down, \\ddots diagonal. Two-character subscripts need braces: a_{11}.' };
+  }
+  // an augmented matrix with a bar: array
+  function augMx() {
+    const r = int(2, 3), M = Array.from({ length: r }, () => Array.from({ length: r + 1 }, () => String(int(-9, 12))));
+    const spec = 'c'.repeat(r) + '|c';
+    return { brief: `An augmented matrix: ${r} columns, a vertical bar, then the right-hand side. Use array inside \\left[ ... \\right].`, start: `${mlead()}\n` + M.map(row => row.slice(0, r).map(x => x.padStart(3)).join(' ') + '  |' + row[r].padStart(3)).join('\n') + '\n(square brackets around the whole thing)',
+      target: null, _t: `\\[ \\left[ \\begin{array}{${spec}} ` + M.map(row => row.join(' & ')).join(' \\\\ ') + ' \\end{array} \\right] \\]',
+      hint: `\\begin{array}{${spec}} sets the columns, with | for the bar; \\left[ ... \\right] puts brackets around it.` };
+  }
+  // an arrow with a label
+  function arrowMx() {
+    const f = pick(['f', 'g', 'T', '\\phi']), A = pick(['A', 'X', 'V', '\\mathbb{R}']), B = pick(['B', 'Y', 'W']), over = Math.random() < 0.7;
+    const fp = f.replace('\\', ''), Ap = A === '\\mathbb{R}' ? 'R (blackboard bold)' : A;
+    if (A === '\\mathbb{R}') return augMx();
+    return { brief: `An arrow with a label ${over ? 'above' : 'below'} it.`, start: `${mlead()}\n${Ap} --${fp}--> ${B}   (label ${fp} ${over ? 'above' : 'below'} a long arrow)`,
+      target: null, _t: `\\[ ${A} \\${over ? 'overset' : 'underset'}{${f}}{\\longrightarrow} ${B} \\]`,
+      hint: `\\${over ? 'overset' : 'underset'}{label}{\\longrightarrow} puts the label ${over ? 'over' : 'under'} a long arrow.` };
+  }
+  function matrixJob() {
+    const r = int(2, 3), c = Math.random() < 0.75 ? r : int(2, 4), env = pick(['pmatrix', 'pmatrix', 'bmatrix', 'bmatrix', 'vmatrix', 'Bmatrix', 'Vmatrix']);
+    if (Math.random() < 0.3) return pick([genMx, augMx, arrowMx])();
+    const kind = pick(['num', 'num', 'mixed', 'greek', 'frac', 'dec']);
+    const ent = () => {
+      const q = Math.random(), k = kind === 'mixed' ? pick(['num', 'var', 'greek', 'frac']) : kind;
+      if (k === 'var' || k === 'greek' && q < 0.35) { const v = pick(['a', 'b', 'c', 'x', 'y', 'p', 'q']) + (q < 0.15 ? '_' + int(1, 3) : ''); return N(v.replace(/_(\d)/, '_$1'), v); }
+      if (k === 'greek') return greek();
+      if (k === 'frac' && q < 0.6) { const a = int(1, 5), b = int(2, 9); return N(`\\frac{${a}}{${b}}`, `${a}/${b}`); }
+      if (k === 'dec') { const v = (int(0, 99) / 100).toFixed(2); return N(v, v); }
+      const v = String(int(-9, 12)); return N(v, v);
+    };
+    const M = Array.from({ length: r }, () => Array.from({ length: c }, ent));
+    const name = pick(['A', 'B', 'P', 'Q', 'M', 'T', 'W', 'X', '\\Sigma', '\\Lambda']), np = name.replace('\\', '');
+    const det = env === 'vmatrix' && r === c, lt = det ? `\\det ${name}` : name, lp = det ? `det ${np}` : np;
+    const how = { pmatrix: 'round brackets', bmatrix: 'square brackets', vmatrix: 'straight bars', Bmatrix: 'curly braces', Vmatrix: 'double bars' }[env];
+    const tr = Math.random() < 0.15 && !det, lt2 = tr ? `${lt}^\\top` : lt, lp2 = tr ? `${lp} transpose` : lp;
+    const gap = Math.max(...[].concat(...M).map(e => e.p.length)) + 2;
+    return {
+      brief: `A ${r} by ${c} matrix in ${how}.${det ? ' The left side is its determinant.' : ''}`,
+      start: `${mlead()}\n${lp2} =\n` + M.map(row => row.map(e => e.p.padStart(gap - 2)).join('  ')).join('\n'),
+      target: null, _t: `\\[ ${lt2} = \\begin{${env}} ` + M.map(row => row.map(e => e.t).join(' & ')).join(' \\\\ ') + ` \\end{${env}} \\]`,
+      hint: `\\begin{${env}} a & b \\\\ c & d \\end{${env}} gives ${how}: & between entries, \\\\ between rows.${det ? ' \\det prints det upright.' : ''}${tr ? ' Transpose is ^\\top.' : ''}${kind === 'frac' || kind === 'mixed' ? ' 1/2 in an entry is \\frac{1}{2}.' : ''}${kind === 'greek' || kind === 'mixed' ? ' Greek names get a backslash.' : ''}`
+    };
+  }
+  const finish = j => { const ld = j.start.split('\n')[0]; j.target = `${ld}\n${j._t}`; delete j._t; return j; };
+  // act: actuarial values quoted in a sentence or lined up
+  function actJob() {
+    const x = int(20, 80), n = int(5, 30), t = int(1, 10), f4 = (a, b) => (a + Math.random() * (b - a)).toFixed(4);
+    const sym = [
+      () => [`{}_{${t}}p_{${x}}`, `tpx with t=${t}, x=${x}`, f4(0.8, 0.99)],
+      () => [`q_{${x}}`, `qx with x=${x}`, f4(0.001, 0.03)],
+      () => [`\\hat{q}_{${x}}`, `q-hat x with x=${x}`, f4(0.001, 0.03)],
+      () => [`A_{${x}}`, `Ax with x=${x}`, f4(0.1, 0.7)],
+      () => [`\\ddot{a}_{${x}}`, `a-double-dot x with x=${x}`, (8 + Math.random() * 12).toFixed(3)],
+      () => [`\\ddot{a}_{${x}:\\overline{${n}}|}`, `a-double-dot x:n with x=${x}, n=${n}`, (5 + Math.random() * 10).toFixed(3)],
+      () => [`A_{${x}:\\overline{${n}}|}`, `A x:n with x=${x}, n=${n}`, f4(0.4, 0.9)],
+      () => [`{}_{${n}}E_{${x}}`, `nEx with n=${n}, x=${x}`, f4(0.3, 0.9)],
+      () => [`\\mathring{e}_{${x}}`, `e-ring x with x=${x}`, (5 + Math.random() * 50).toFixed(2)],
+      () => [`\\mu_{${x}}`, `mu x with x=${x}`, (0.001 + Math.random() * 0.03).toFixed(5)],
+      () => [`a_{\\overline{${n}}|}`, `a-angle n with n=${n}`, (4 + Math.random() * 12).toFixed(3)],
+      () => [`\\bar{A}_{${x}}`, `A-bar x with x=${x}`, f4(0.1, 0.7)]
+    ];
+    const picked = sample(sym, int(2, 3)).map(f => f());
+    const ld = pick([`At ${pick(['4%', '5%', '6%', '3.5%', '4.5%'])} interest, the table gives`, 'The valuation basis gives', 'From the life table:', 'The spreadsheet shows', 'For this policyholder,', 'The pricing run gives', `${pick(WHO)} looked up`, 'The exam data sheet lists', 'The model output has']);
+    const inline = Math.random() < 0.5, last = picked.length - 1;
+    return {
+      brief: inline ? 'Write the values inline, one $...$ each, in one sentence like the target.' : 'Line the values up on = with align*.',
+      start: `${ld}\n` + picked.map(s => `${s[1]}: ${s[2]}`).join('\n'),
+      target: inline ? `${ld} ` + picked.map((s, i) => `${i === last ? 'and ' : ''}$${s[0]} = ${s[2]}$`).join(picked.length > 2 ? ', ' : ' ') + '.' : `${ld}\n\\begin{align*}\n` + picked.map((s, i) => `${s[0]} &= ${s[2]}${i < last ? ' \\\\' : ''}`).join('\n') + '\n\\end{align*}',
+      hint: 'tpx is {}_{t}p_{x} (the empty {} carries the left subscript), nEx is {}_{n}E_{x}. a-double-dot is \\ddot{a}, q-hat is \\hat{q}, A-bar is \\bar{A}, e-ring is \\mathring{e}; the term n goes in \\overline{n}| after a colon: \\ddot{a}_{x:\\overline{n}|}.'
+    };
+  }
+  // tab: a table with fresh columns, rows, alignment and rules
+  function tabJob() {
+    const COLS = [['Year', () => String(int(2012, 2026)), 'r'], ['Age band', () => { const a = int(2, 7) * 10; return `${a}--${a + 9}`; }, 'l'], ['Claims', () => String(int(10, 999)), 'r'], ['Premium', () => String(int(100, 9999)), 'r'], ['Rate', () => (Math.random() * 0.2).toFixed(3), 'r'], ['Lapses', () => String(int(0, 80)), 'r'], ['Region', () => pick(['Gauteng', 'Western Cape', 'KZN', 'Free State', 'Limpopo', 'North West', 'Eastern Cape', 'Mpumalanga']), 'l'], ['Product', () => pick(['Funeral', 'Life', 'Motor', 'Home', 'Disability', 'Annuity', 'Credit life', 'Gap cover']), 'l'], ['A/E', () => (0.7 + Math.random() * 0.6).toFixed(2), 'r'], ['Reserve (R m)', () => String(int(10, 900)), 'r'], ['Policies', () => String(int(50, 5000)), 'r'], ['Score', () => String(int(40, 99)), 'r'], ['Status', () => pick(['Open', 'Closed', 'Pending', 'Paid', 'Declined']), 'l'], ['Growth', () => `${int(1, 25)}\\%`, 'r'], ['Team', () => pick(['Pricing', 'Claims', 'Finance', 'Risk', 'Data', 'Audit']), 'l'], ['Month', () => pick(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']), 'l'], ['Name', () => pick(WHO), 'l']];
+    const nc = int(2, 4), cols = sample(COLS, nc), nr = int(2, 4);
+    const rows = Array.from({ length: nr }, () => cols.map(c => c[1]()));
+    const al = cols.map(c => Math.random() < 0.15 ? 'c' : c[2]).join('');
+    const booktabs = Math.random() < 0.55, bold = Math.random() < 0.3, vlines = !booktabs && Math.random() < 0.3;
+    const spec = vlines ? '|' + al.split('').join('|') + '|' : al;
+    const top = booktabs ? '\\toprule' : '\\hline', mid = booktabs ? '\\midrule' : '\\hline', bot = booktabs ? '\\bottomrule' : '\\hline';
+    const plain = s => s.replace(/\\%/g, '%').replace(/--/g, '-');
+    const where = { l: 'left', r: 'right', c: 'centred' };
+    const ld = pick(['Please make this a table:', 'Table for the report:', `${pick(WHO)} sent these figures:`, 'The summary table:', 'Turn this into a proper table:', 'Figures for the appendix:', 'Here is the extract:', 'From the spreadsheet:']);
+    const float = Math.random() < 0.3, capt = pick([`${pick(cols)[0]} by ${pick(['year', 'region', 'product', 'team', 'month'])}`, `Summary of the ${pick(SRC)} figures`, `${pick(['Claims', 'Lapse', 'Premium', 'Exposure', 'Survey'])} results`, `Data from ${pick(WHO)}`, `${pick(['First', 'Second', 'Final', 'Draft'])} extract`]);
+    return {
+      brief: (float ? `A table float, centred, with the caption "${capt}" under the table. Inside it, a` : 'A') + ` ${nr}-row table with ${nc} columns, ${al.split('').map(a => where[a]).join(', ')} aligned.${booktabs ? ' Use booktabs rules (\\toprule, \\midrule, \\bottomrule).' : vlines ? ' \\hline rules and vertical lines between the columns.' : ' Use \\hline for the rules.'}${bold ? ' Headings in bold.' : ''}`,
+      start: `${ld}\n` + [cols.map(c => c[0]).join(' | '), ...rows.map(r => r.map(plain).join(' | '))].join('\n'),
+      target: `${ld}\n\n${float ? `\\begin{table}[h]\n\\centering\n` : ''}\\begin{tabular}{${spec}}\n${top}\n${cols.map(c => bold ? `\\textbf{${c[0]}}` : c[0]).join(' & ')} \\\\\n${mid}\n` + rows.map(r => r.join(' & ') + ' \\\\').join('\n') + `\n${bot}\n\\end{tabular}${float ? `\n\\caption{${capt}}\n\\end{table}` : ''}`,
+      hint: `\\begin{tabular}{${spec}}: one letter per column (l, c, r)${vlines ? ', | for a vertical line' : ''}. & between cells, \\\\ at the end of each row.${booktabs ? ' \\toprule, \\midrule and \\bottomrule come from booktabs.' : ' \\hline draws a rule.'}${cols.some(c => c[0] === 'Age band') ? ' An age range uses an en dash: 20--29.' : ''}${cols.some(c => c[0] === 'Growth') ? ' % is \\%.' : ''}${bold ? ' \\textbf{...} for each heading.' : ''}${float ? ' Wrap it in \\begin{table}[h], \\centering, then the tabular, then \\caption{...}, and \\end{table}.' : ''}`
+    };
+  }
+  // ---- text skills: sentences, headings and lists assembled from parts ----
+  const S = (w, e) => VX.sentence(w, e || '.'), F2 = s => VX.fill(s);
+  const ESCF = {
+    pct: () => { const n = Math.random() < 0.7 ? String(int(2, 95)) : `${int(0, 9)}.${int(1, 9)}`; return [`${n}%`, `${n}\\%`, 'pct']; },
+    amp: () => ['&', '\\&', 'amp'],
+    usd: () => { const n = Math.random() < 0.5 ? String(int(2, 999)) : `${int(1, 99)}.${int(10, 99)}`; return [`$${n}`, `\\$${n}`, 'usd']; },
+    hash: () => { const n = String(int(10, 99999)); return [`#${n}`, `\\#${n}`, 'hash']; },
+    file: () => { const f = pick(['claims', 'lapses', 'premiums', 'reserves', 'exposure', 'deaths', 'quotes', 'members', 'payments', 'survey', 'rates', 'model_out', 'run_log', 'tables', 'scores']), y = String(int(2015, 2026)), e = pick(['csv', 'csv', 'xlsx', 'txt', 'R', 'py', 'tex']); return [`${f}_${y}.${e}`, `\\texttt{${f.replace(/_/g, '\\_')}\\_${y}.${e}}`, 'file']; },
+    col: () => { const c = pick(['claim_amt', 'sum_assured', 'policy_id', 'date_of_birth', 'lapse_flag', 'issue_age', 'paid_to_date', 'exposure_yrs', 'gross_prem', 'risk_class', 'death_date', 'agent_code', 'region_id', 'cover_type']); return [c, `\\texttt{${c.replace(/_/g, '\\_')}}`, 'col']; },
+    set: () => { const s = pick(['active, lapsed, dead', 'healthy, sick, dead', 'open, settled', 'low, medium, high', 'single, married, widowed', 'A, B, C', 'yes, no', 'red, amber, green', '0, 1', 'male, female']); return [`{${s}}`, `\\{${s}\\}`, 'braces']; }
+  };
+  const ESCC = [
+    ['{N} raised the fee by ', 'pct', ' for {C}'], ['the {T} ', 'amp', ' the {T2} are both late'], ['the quote came to ', 'usd', ' a month'], ['ticket ', 'hash', ' is still open'],
+    ['save the output as ', 'file'], ['the column ', 'col', ' is empty for ', 'pct', ' of rows'], ['each member is in one of ', 'set'], ['{N} ', 'amp', ' {N2} will check ', 'file'],
+    ['order ', 'hash', ' cost ', 'usd'], ['the {D} team expects ', 'pct', ' growth'], ['join ', 'col', ' onto ', 'file'], ['policy ', 'hash', ' lapsed after ', 'pct', ' of the term'],
+    ['the budget for the {T} is ', 'usd'], ['the states are ', 'set'], ['{C} pays ', 'usd', ' per claim ', 'amp', ' covers VAT'], ['sort ', 'file', ' by ', 'col'],
+    ['interest of ', 'pct', ' applies from {M}'], ['invoice ', 'hash', ' for ', 'usd', ' went to {C}'], ['{N} renamed ', 'file'], ['only ', 'pct', ' of the {T} is done'],
+    ['the codes ', 'set', ' mean the same thing'], ['research ', 'amp', ' development took ', 'pct'], ['room ', 'hash', ' is booked for the {T}'], ['the tickets were ', 'usd', ' each']
+  ];
+  const ESCJ = [', and ', '; ', ', but ', ', so ', ' while '];
+  const ESCO = ['', 'Note: ', 'Update: ', 'From {N}: ', 'Reminder: ', 'FYI, ', 'Quick one: ', 'Email from {C}: '];
+  function escJob() {
+    const k = Math.random() < 0.6 ? 2 : 3, cl = sample(ESCC, k), used = new Set();
+    let p = F2(pick(ESCO)), x = p, kind = [];
+    cl.forEach((c, i) => {
+      if (i) { const j = i === k - 1 && Math.random() < 0.4 ? '. ' : pick(ESCJ); p += j; x += j; }
+      const fill = F2(c.filter(s => !ESCF[s]).join('\u0001')).split('\u0001'); let fi = 0;
+      c.forEach(s => { if (ESCF[s]) { const [a, b, kd] = ESCF[s](); p += a; x += b; kind.push(kd); } else { const s2 = fill[fi++]; p += s2; x += s2; } });
+    });
+    const capF = s => s.replace(/(^|\. |: )([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    p = capF(p) + '.'; x = capF(x) + '.';
+    const H = { pct: '% is \\%', amp: '& is \\&', usd: '$ is \\$', hash: '# is \\#', file: 'file names go in \\texttt{...} with _ written \\_', col: 'column names go in \\texttt{...} too, with \\_', braces: '{ and } are \\{ and \\}' };
+    return { brief: 'The client pasted this straight into LaTeX. Fix it so it prints exactly like the target.', start: p, target: x, hint: 'Escape each special character: ' + [...new Set(kind)].map(k => H[k]).join('; ') + '.' };
+  }
+  function secJob() {
+    const n = int(2, 4), pat = pick(['flat', 'flat', 'nest', 'nest', 'star', 'deep']), parts = [];
+    let plain = [], tex = [];
+    for (let i = 0; i < n; i++) {
+      let lvl = 'section';
+      if (pat === 'nest' && i > 0) lvl = Math.random() < 0.6 ? 'subsection' : 'section';
+      if (pat === 'deep') lvl = ['section', 'subsection', 'subsubsection', 'paragraph'][Math.min(i, 3)];
+      const star = pat === 'star' ? i === 0 || Math.random() < 0.3 : Math.random() < 0.1 && lvl !== 'paragraph';
+      const h = VX.head(), ps = Array.from({ length: int(1, 2) }, () => Array.from({ length: int(1, 2) }, () => S(int(7, 15))));
+      let foot = null; if (Math.random() < 0.15) { foot = F2(pick(['See the {T} for details', 'Figures from {C}', 'Thanks to {N} for the data', 'Updated on {W}', 'As at {M} {Y}'])) + '.'; }
+      const deco = Math.random() < 0.12 ? pick(['quote', 'center']) : null;
+      parts.push({ lvl, star, h, ps, foot, deco });
+    }
+    const label = pt => pt.lvl === 'paragraph' ? 'run-in bold paragraph heading' : `${pt.star ? 'unnumbered ' : ''}${pt.lvl.replace('subsub', 'sub-sub')}`;
+    for (const pt of parts) {
+      plain.push(`${pt.h}   [${label(pt)}]`);
+      const pp = pt.ps.map((s, i) => s.join(' ')), last = pp.length - 1;
+      pp.forEach((s, i) => plain.push(s + (pt.foot && i === last ? ` (footnote: ${pt.foot})` : '')));
+      if (pt.deco) plain.push(pt.deco === "quote" ? `"${S(int(6, 10))}" (as an indented quote)` : `${cap(F2("{A} {T}"))} (centred)`);
+      const body = pt.ps.map((s, i) => s.join(' ') + (pt.foot && i === last ? `\\footnote{${pt.foot}}` : ''));
+      const decoT = pt.deco ? '\n\n' + (pt.deco === 'quote' ? `\\begin{quote}\n${plain[plain.length - 1].replace(/^"|" \(as an indented quote\)$/g, '')}\n\\end{quote}` : `\\begin{center}\n${plain[plain.length - 1].replace(/ \(centred\)$/, '')}\n\\end{center}`) : '';
+      tex.push(`\\${pt.lvl}${pt.star ? '*' : ''}{${pt.h}}${pt.lvl === 'paragraph' ? ' ' + body.join('\n\n') : '\n' + body.join('\n\n')}${decoT}`);
+    }
+    const tags = new Set(parts.map(p => p.lvl + (p.star ? '*' : '')));
+    return {
+      brief: `Turn the marked headings into LaTeX headings (the marks in brackets say which kind), and split the text into paragraphs like the target.${parts.some(p => p.foot) ? ' The footnote goes in \\footnote{...} right after its sentence.' : ''}`,
+      start: plain.join('\n'), target: tex.join('\n\n'),
+      hint: [...tags].map(t => `\\${t}{...}`).join(', ') + '. A blank line starts a new paragraph.' + (tags.has('paragraph') ? ' \\paragraph{Heading} runs into the text that follows it on the same line.' : '') + ([...tags].some(t => t.endsWith('*')) ? ' The * removes the number.' : '') + (parts.some(p => p.deco === 'quote') ? ' \\begin{quote} ... \\end{quote} indents a quote.' : '') + (parts.some(p => p.deco === 'center') ? ' \\begin{center} ... \\end{center} centres a line.' : '')
+    };
+  }
+  function emphJob() {
+    const w = S(int(9, 16)).replace(/\.$/, '').split(' '), N0 = w.length;
+    const STY = [['emph', 'emphasised'], ['textbf', 'bold'], ['textit', 'italic'], ['underline', 'underlined'], ['texttt', 'typewriter'], ['textsc', 'small capitals'], ['textbf', 'bold'], ['emph', 'emphasised']];
+    const k = int(1, Math.min(3, Math.floor(N0 / 3))), spans = [], taken = new Set();
+    for (let i = 0; i < 30 && spans.length < k; i++) { const a = int(0, N0 - 1), len = Math.random() < 0.7 ? 1 : 2, b = Math.min(N0 - 1, a + len - 1); let ok = true; for (let q = a - 1; q <= b + 1; q++) if (taken.has(q)) ok = false; if (!ok || /[,;:]$/.test(w[b]) && len > 1) continue; for (let q = a; q <= b; q++) taken.add(q); spans.push([a, b, pick(STY)]); }
+    const tx = w.slice(), used = [];
+    for (const [a, b, s] of spans) { const m = w[b].match(/^(.*?)([,;:]?)$/); const inner = w.slice(a, b).concat(m[1]).join(' '); for (let q = a; q <= b; q++) tx[q] = ''; tx[a] = `\\${s[0]}{${inner}}${m[2]}`; used.push(s); }
+    let plain = w.join(' '), tex = tx.filter(Boolean).join(' ');
+    const ex2 = pick(['', '', 'range', 'dash', 'quote', 'dots']);
+    if (ex2 === 'range') { const a = int(1, 60), b = a + int(2, 40), what = pick(['pages', 'ages', 'rows', 'years', 'weeks', 'slides']); plain += ` (${what} ${a}-${b})`; tex += ` (${what} ${a}--${b})`; }
+    if (ex2 === 'dash') { const s = F2(pick(['ask {N} first', 'not {C}', 'the {A} one', 'on {W}', 'and that is final'])); plain += ` - ${s}`; tex += ` --- ${s}`; }
+    if (ex2 === 'quote') { const q = pick(['best estimate', 'nice to have', 'urgent', 'final', 'draft only', 'in progress', 'low risk']); plain += `, marked "${q}"`; tex += `, marked \`\`${q}''`; }
+    if (ex2 === 'dots') { plain += '...'; tex += '\\ldots'; } else { plain += '.'; tex += '.'; }
+    const H = { emph: '\\emph{...} for emphasis', textbf: '\\textbf{...} for bold', textit: '\\textit{...} for italics', underline: '\\underline{...}', texttt: '\\texttt{...} for typewriter', textsc: '\\textsc{...} for small capitals' };
+    return {
+      brief: 'Make the text look exactly like the target: same styles, dashes and quotes.' + (used.length ? ' Styled: ' + used.map((s, i) => `"${tex.match(new RegExp('\\\\' + s[0] + '\\{([^}]*)\\}'))?.[1] || ''}" ${s[1]}`).join(', ') + '.' : ''),
+      start: plain, target: tex,
+      hint: [...new Set(used.map(s => H[s[0]]))].join(', ') + '.' + (ex2 === 'range' ? ' A range takes an en dash: --.' : ex2 === 'dash' ? ' A dash in a sentence is an em dash: ---.' : ex2 === 'quote' ? " Quotes: two backticks to open, two apostrophes to close: ``like this''." : ex2 === 'dots' ? ' Three dots are \\ldots.' : '')
+    };
+  }
+  function listJob() {
+    const kind = pick(['itemize', 'enumerate', 'itemize', 'enumerate', 'description', 'nest', 'nest']);
+    const ld = F2(pick(['To do for the {T}:', 'Things to check in the {T}:', 'For the {D} team:', 'Before {W}:', '{N}\'s list for {C}:', 'Agenda for {W}:', 'Steps for the {T}:', 'Open points on the {T}:', 'Reminders from {N}:', 'Plan for {M}:']));
+    if (kind === 'description') {
+      const terms = sample([['Basis', 'the set of assumptions'], ['Reserve', 'money set aside for future claims'], ['Lapse', 'a policy that stops before its term'], ['Exposure', 'time at risk'], ['Loading', 'an extra charge on the premium'], ['Retention', 'the risk kept after reinsurance'], ['Surplus', 'assets above liabilities'], ['Deductible', 'the part of a claim the client pays'], ['Owner', '{N}'], ['Deadline', '{W}'], ['Client', '{C}'], ['Status', '{A}'], ['Venue', '{Pl}'], ['Topic', 'the {T}']], int(2, 4)).map(([a, b]) => [a, F2(b)]);
+      return { brief: 'A list of terms and what they mean: the description list.', start: `${ld}\n` + terms.map(t => `${t[0]}: ${t[1]}`).join('\n'), target: `${ld}\n\\begin{description}\n` + terms.map(t => `  \\item[${t[0]}] ${t[1]}`).join('\n') + '\n\\end{description}', hint: '\\begin{description} with \\item[Term] meaning: the term goes in square brackets and prints in bold.' };
+    }
+    const outer = kind === 'nest' ? pick(['itemize', 'enumerate']) : kind, inner = kind === 'nest' ? pick(['itemize', 'enumerate']) : null;
+    const n = int(3, 5), items = Array.from({ length: n }, () => VX.item(int(4, 9), false)), at = int(0, n - 2);
+    const subs = inner ? Array.from({ length: int(2, 3) }, () => VX.item(int(3, 6), false)) : [];
+    const boldAt = Math.random() < 0.2 ? int(0, n - 1) : -1;
+    const mk = (e, i) => e === 'enumerate' ? `${i + 1}.` : '-';
+    const plain = items.map((it, i) => `${mk(outer, i)} ${it}${i === boldAt ? ' (first word bold)' : ''}` + (inner && i === at ? '\n' + subs.map((s, q) => `    ${inner === 'enumerate' ? String.fromCharCode(97 + q) + ')' : '-'} ${s}`).join('\n') : '')).join('\n');
+    const tex = `\\begin{${outer}}\n` + items.map((it, i) => `  \\item ${i === boldAt ? it.replace(/^(\S+)/, '\\textbf{$1}') : it}` + (inner && i === at ? `\n  \\begin{${inner}}\n` + subs.map(s => `    \\item ${s}`).join('\n') + `\n  \\end{${inner}}` : '')).join('\n') + `\n\\end{${outer}}`;
+    return { brief: inner ? `A list with a list inside one item. Outer list ${outer === 'enumerate' ? 'numbered' : 'bulleted'}, inner list ${inner === 'enumerate' ? 'numbered' : 'bulleted'}.` : 'Turn these notes into a proper LaTeX list that matches the target.', start: `${ld}\n${plain}`, target: `${ld}\n${tex}`, hint: `\\begin{${outer}} ... \\end{${outer}} with \\item for each entry.${inner ? ` The inner \\begin{${inner}} ... \\end{${inner}} goes inside the item, after its text.` : ''}${boldAt >= 0 ? ' \\textbf{...} for the bold word.' : ''}` };
+  }
+  // mac: a repeated phrase or formula piece becomes a command
+  function macJob() {
+    const mode = pick(['text', 'text', 'math0', 'math1', 'math1']);
+    if (mode === 'text') {
+      const nm = pick(['client', 'firm', 'proj', 'team', 'co', 'org', 'prog', 'fund', 'event']), val = F2(pick(['{C}', '{C}', 'the {T}', 'the {D} team', '{A} {T}']));
+      const k = int(2, 3), sents = sample(['{X} sent the {T} on {W}', 'The {T} is owned by {X}', 'Everyone at {X} has read the {T}', '{N} will present {X} results in {Pl}', 'Please copy {X} on the {T}', 'The budget for {X} is due in {M}', '{X} asked {N} for the {A} {T}', 'Thanks to {X} for hosting the {T}', 'Ask {X} about the {T}', 'The {T} for {X} moved to {W}'], k).map(F2);
+      const V = cap(val), out = sents.map(s => s.replace('{X}', s.startsWith('{X}') ? V : val)), useV = sents.map(s => s.replace('{X}', `\\${nm}{}`));
+      const cased = out.join('. ') + '.';
+      if (sents.some(s => s.startsWith('{X}')) && V !== val) return macJob();
+      return { brief: `This text repeats itself. Define \\${nm} for "${val}" (use \\${nm}{} so the space after it stays), then use your command everywhere. The output must not change.`, start: cased, target: cased,
+        answer: `\\newcommand{\\${nm}}{${val}}\n` + useV.join('. ') + '.', requires: [req(String.raw`\\newcommand\s*\{?\s*\\${nm}\s*\}?`, `Define \\${nm}: \\newcommand{\\${nm}}{${val}}.`), req(String.raw`\\${nm}(?![A-Za-z])`, `Use \\${nm} for every "${val}".`, k + 1)],
+        hint: `\\newcommand{\\${nm}}{${val}} at the top, then \\${nm}{} each time. The {} keeps the space after it.` };
+    }
+    if (mode === 'math0') {
+      const M = pick([['sumn', '\\sum_{i=1}^{n}'], ['vn', 'v^{n}'], ['eps', '\\varepsilon'], ['lam', '\\lambda'], ['half', '\\frac{1}{2}'], ['dt', '\\, dt'], ['sig', '\\sigma^{2}'], ['inv', '\\frac{1}{n}']]);
+      const xs = Array.from({ length: int(2, 3) }, () => { const a = atom(3); return M[0] === 'dt' ? `\\int_{0}^{${pick(['1', 'T', 'n'])}} ${a.t} ${M[1]}` : `${M[1]} ${a.t}`; });
+      const lhs = LHS(3), body = `${lhs.t} = ${xs.join(pick([' + ', ' - ']))}`;
+      const tgt = `\\[ ${body} \\]`, ans = `\\newcommand{\\${M[0]}}{${M[1]}}\n\\[ ${body.split(M[1]).join(`\\${M[0]}`)} \\]`;
+      return { brief: `This formula repeats ${M[1]}. Define \\${M[0]} for it, then use \\${M[0]} each time. The output must not change.`, start: tgt, target: tgt, answer: ans, requires: [req(String.raw`\\newcommand\s*\{?\s*\\${M[0]}\s*\}?`, `Define \\${M[0]}: \\newcommand{\\${M[0]}}{${M[1]}}.`), req(String.raw`\\${M[0]}(?![A-Za-z])`, `Use \\${M[0]} every time.`, xs.length + 1)], hint: `\\newcommand{\\${M[0]}}{${M[1]}} at the top, then \\${M[0]} in the formula.` };
+    }
+    const M = pick([['pr', 'P(#1)'], ['ex', 'E[#1]'], ['sq', '#1^{2}'], ['pv', 'v^{#1}'], ['hz', '\\mu_{#1}'], ['bv', '\\mathbf{#1}'], ['lg', '\\log(#1)'], ['ab', '\\left| #1 \\right|']]);
+    const args = sample(['x', 'y', 'n', 't', 'A', 'B', 'X', 'Y', 'k', 'x+1', '2n', 'n-1'], int(2, 3)), use = a => M[1].replace('#1', a);
+    const lhs = LHS(3), op = pick([' + ', ' - ', ' \\cdot ']), body = `${lhs.t} = ${args.map(use).join(op)}`;
+    const tgt = `\\[ ${body} \\]`, ans = `\\newcommand{\\${M[0]}}[1]{${M[1]}}\n\\[ ${lhs.t} = ${args.map(a => `\\${M[0]}{${a}}`).join(op)} \\]`;
+    return { brief: `The pattern ${M[1].replace('#1', '...')} comes up ${args.length} times with different insides. Define \\${M[0]} with one argument, so \\${M[0]}{x} gives ${use('x')}, and use it each time.`, start: tgt, target: tgt, answer: ans,
+      requires: [req(String.raw`\\newcommand\s*\{?\s*\\${M[0]}\s*\}?\s*\[1\]`, `Define \\${M[0]} with one argument: \\newcommand{\\${M[0]}}[1]{${M[1]}}.`), req(String.raw`\\${M[0]}\s*\{`, `Use \\${M[0]}{...} every time.`, args.length)],
+      hint: `\\newcommand{\\${M[0]}}[1]{${M[1]}}: #1 stands for what you put in the braces.` };
+  }
+  // ref: sections or equations that point at each other
+  function refJob() {
+    const id = int(10, 99);
+    if (Math.random() < 0.5) {
+      const n = int(2, 3), heads = Array.from({ length: n }, () => VX.head()), keys = heads.map((h, i) => 'sec:' + (h.toLowerCase().replace(/[^a-z]+/g, '').slice(0, 6) || 's') + i);
+      const from = n - 1, to = int(0, n - 2), word = pick(['Section', 'Section', 'see Section']);
+      const lines = heads.map((h, i) => ({ h, s: S(int(7, 13)) }));
+      const refS = F2(pick(['The method follows {R}', 'As set out in {R}, the {T} is late', '{N} explains the {T} in {R}', 'The figures in {R} still need a check']));
+      const plain = lines.map((l, i) => `${l.h}   [section ${i + 1}]\n${l.s}${i === from ? ' ' + refS.replace('{R}', `${word} ${to + 1}`) + '.' : ''}`).join('\n');
+      const tex = lines.map((l, i) => `\\section{${l.h}}\n\\label{${keys[i]}}\n${l.s}${i === from ? ' ' + refS.replace('{R}', `${word}~\\ref{${keys[to]}}`) + '.' : ''}`).join('\n\n');
+      return { brief: `Number the sections, give each one a \\label, and write the section number in the text with \\ref, so it stays right if sections move.`, start: plain, target: tex,
+        requires: [req(String.raw`\\label\s*\{`, 'Give the sections a \\label{...} each.', n), req(String.raw`\\ref\s*\{`, 'Write the section number with \\ref{...}, not by hand.')], hint: '\\section{...} then \\label{sec:name} right after it; Section~\\ref{sec:name} in the text. The ~ keeps "Section" and its number together.' };
+    }
+    const k = 2, fs = Array.from({ length: k }, () => formula(pick(['m2', 'm3']))), keys = fs.map((f, i) => `eq:${pick(['a', 'b', 'c', 'd', 'v', 'p', 'r'])}${id}${i}`);
+    const ld = lead().replace(/ (is|as|by|uses|says|defines|satisfies|becomes|with|written)$/, '').replace(/:$/, '');
+    const tail = F2(pick(['Combining {1} and {2} gives the result', 'Subtract {1} from {2} to see the change', '{N} checked {1} against {2}', 'Both {1} and {2} hold for every {T}', 'Use {2} first, then {1}']));
+    return { brief: 'Number both equations, label them, and point at them in the text with \\eqref.', start: `${ld}:\n` + fs.map((f, i) => `${f.p}      (${i + 1})`).join('\n') + '\n' + tail.replace('{1}', '(1)').replace('{2}', '(2)') + '.',
+      target: `${ld}:\n` + fs.map((f, i) => `\\begin{equation}\n${f.t}\n\\label{${keys[i]}}\n\\end{equation}`).join('\n') + '\n' + tail.replace('{1}', `\\eqref{${keys[0]}}`).replace('{2}', `\\eqref{${keys[1]}}`) + '.',
+      requires: [req(String.raw`\\label\s*\{`, 'Label both equations.', 2), req(String.raw`\\eqref\s*\{`, 'Point at the equations with \\eqref{...}.', 2)],
+      hint: 'Each formula in its own \\begin{equation} ... \\end{equation} with a \\label{eq:name}; \\eqref{eq:name} prints the number in brackets. ' + hintOf(fs[0].tags.concat(fs[1].tags)) };
+  }
+  // thesis: one chapter-like stretch that pulls fresh pieces from several earlier skills
+  function thesisJob() {
+    const pool = ['sec', 'emph', 'list', 'esc', 'm2', 'm3', 'm4', 'al', 'mx', 'act', 'tab', 'ref', 'mac'], parts = [];
+    for (const id of sample(pool, 6)) { if (parts.length >= (Math.random() < 0.5 ? 2 : 3)) break; let j = null; try { j = natJob(MAKE[id]()); } catch (e) { } if (j && pieceOK(j) && fits(j, parts)) parts.push(j); }
+    if (parts.length < 2) return MAKE.sec();
+    return combine(parts, { brief: `${parts.length} pieces from different parts of the thesis, in one document. Do them in this order.` });
+  }
+  const MAKE = {
+    m1: () => Math.random() < 0.55 ? m1Job() : mathJob('m1'), m2: () => mathJob('m2'), m3: () => mathJob('m3'), m4: () => mathJob('m4'),
+    esc: escJob, sec: secJob, emph: emphJob, list: listJob,
+    mac: macJob, ref: refJob, thesis: thesisJob,
+    al: alJob, mx: () => finish(Math.random() < 0.4 ? casesJob() : matrixJob()), act: actJob, tab: tabJob
+  };
+  const RATE = { thesis: 0.3, mac: 0.3, ref: 0.3, esc: 0.35, sec: 0.3, emph: 0.35, list: 0.35, m1: 0.45, m2: 0.5, m3: 0.5, m4: 0.5, al: 0.5, mx: 0.45, act: 0.3, tab: 0.35 };
+  return { MAKE, RATE, formula, ex };
+})();
+
 const DECK = ['base', 'base', 'base', 'base', 'combo', 'combo', 'g', 'g', 'g', 'fix', 'spot', 's', 'q', 'mix'];
 function styledGen(id, base, tiers) {
   const pools = MORE[id] || {};
@@ -5093,9 +5635,14 @@ function styledGen(id, base, tiers) {
 // Write single-character scripts the way people do (x^2, not x^{2}); the checker accepts both.
 const nat = s => typeof s === 'string' ? s.replace(/(?<!\{\})(?<!\\)([_^])\{([A-Za-z0-9])\}/g, '$1$2') : s;
 const natJob = j => { if (j && j.mode !== 'bib') { j.target = nat(j.target); if (j.answer) j.answer = nat(j.answer); j.hint = nat(j.hint); } return j; };
+const RECENTJ = [], RECENTS = new Set(), jobKey = j => { try { return [].concat(j.answer || j.target).join('\n'); } catch (e) { return ''; } };
+const seenJob = j => RECENTS.has(jobKey(j));
+const markJob = j => { const k = jobKey(j); if (RECENTS.has(k)) return; RECENTJ.push(k); RECENTS.add(k); if (RECENTJ.length > 600) RECENTS.delete(RECENTJ.shift()); };
 const T = (id, name, gen, lesson) => {
-  const t = { id, name, lesson, base: () => natJob(gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => bossJob(id) } : null };
-  t.gen = want => VX.vary(topicGen(TIERS.indexOf(t), want));
+  const t = { id, name, lesson, base: () => natJob(PG.MAKE[id] && Math.random() < PG.RATE[id] ? PG.MAKE[id]() : gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => bossJob(id) } : null };
+  // never show the exact same job twice in a long stretch: try again when this text came up recently
+  // (a job that brings a topic the player still needs is always fine, so the boss never waits on this)
+  t.gen = want => { const k = TIERS.indexOf(t); let j; for (let i = 0; i < 10; i++) { j = VX.vary(topicGen(k, want)); if (!seenJob(j)) break; if (want && want.length) { let tp = []; try { tp = jobTopics(k, pieceSrc(j) || ''); } catch (e) { } if (tp.some(x => want.includes(x))) break; } } markJob(j); return j; };
   return t;
 };
 const TIERS = [
@@ -5397,7 +5944,7 @@ const VX = (() => {
   return { vary, sentence, item, head, fill };
 })();
 
-const API = { _own: k => ownItems(k), topicsOf, jobTopics, texTokens, pieceSrc, TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug, VX };
+const API = { _own: k => ownItems(k), topicsOf, jobTopics, texTokens, pieceSrc, TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug, VX, PG };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -6220,12 +6767,28 @@ function ovHTML(k) {
   if (locked) h += `<p class="ovlock">You haven't learned this skill yet. This is a preview of what its jobs will use.</p>`;
   else if (nT > 1) { const u = had.filter(i => i < nT).length; h += `<div class="req ovreq"><span>Topics used in jobs</span><span class="rbar"><i style="width:${Math.round(100 * u / nT)}%"></i></span><span class="rv">${u} / ${nT}</span></div>`; }
   h += `<p class="goal">${E.esc(o.goal)}</p>`;
+  // group the items by the topic they teach, so the page reads as a short list of ideas with examples under each
+  const tops = C.topicsOf(k), groups = new Map();
   o.items.forEach(([src, note], i) => {
-    let out;
-    try { out = /^@/.test(src) ? E.preview(src, { mode: 'bib' }) : E.preview(src, { bib: C.LIB }); } catch (e) { out = ''; }
-    let chip = '';
-    if (!locked) { const tp = C.jobTopics(k, src).filter(x => x < nT); if (tp.length) chip = tp.every(x => had.includes(x)) ? '<span class="ovchip ok">✓ used in a job</span>' : '<span class="ovchip new">not met yet</span>'; }
-    h += `<div class="ovitem ${chip.includes('ok') ? 'met' : ''}"><pre><span class="num">${i + 1}</span>${E.esc(src)}</pre><div class="paper">${out}</div><div class="note">${chip}${E.esc(note)}</div></div>`;
+    let tp = []; try { tp = C.jobTopics(k, src).filter(x => x < nT); } catch (e) { }
+    const g = tp.length ? Math.max(...tp) : -1;
+    if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ src, note, i, tp });
+  });
+  const order = [...groups.keys()].sort((a, b) => (a < 0) - (b < 0) || a - b);
+  const gname = g => g < 0 ? 'Good to know' : tops[g].label;
+  const gmet = g => g >= 0 && had.includes(g);
+  if (order.length > 1) {
+    h += `<div class="ovjump" role="navigation" aria-label="Topics on this page">` + order.map((g, n) => `<button class="ovj ${locked ? '' : gmet(g) ? 'ok' : g >= 0 ? 'new' : ''}" data-ovjump="ovg${n}" title="Jump to ${E.esc(gname(g))}">${g < 0 ? '💡 ' : !locked && gmet(g) ? '✓ ' : ''}<code>${E.esc(gname(g))}</code></button>`).join('') + (locked ? '' : `<button class="ovj filt" data-ovf="1" title="Show only the topics you haven't used in a job yet">Only new ones</button>`) + `</div>`;
+  }
+  order.forEach((g, n) => {
+    const its = groups.get(g), met = !locked && gmet(g);
+    h += `<section class="ovgrp ${met ? 'met' : ''} ${g < 0 ? 'misc' : ''}" id="ovg${n}" style="--h:${(212 + k * 23 + n * 31) % 360}"><div class="ovgh"><span class="ovgn">${n + 1}</span><code class="ovgl">${E.esc(gname(g))}</code>${locked || g < 0 ? '' : met ? '<span class="ovchip ok">✓ used in a job</span>' : '<span class="ovchip new">not met yet</span>'}<span class="ovgc">${plural(its.length, 'example')}</span></div>`;
+    its.forEach(({ src, note, i }) => {
+      let out;
+      try { out = /^@/.test(src) ? E.preview(src, { mode: 'bib' }) : E.preview(src, { bib: C.LIB }); } catch (e) { out = ''; }
+      h += `<div class="ovitem"><div class="ovcode"><span class="ovlab">You type</span><pre>${E.esc(src)}</pre></div><div class="ovout"><span class="ovlab">It prints</span><div class="paper">${out}</div></div><div class="note">${E.esc(note)}</div></div>`;
+    });
+    h += `</section>`;
   });
   if (o.uses) h += `<p class="uses">Also uses what you learned before: ${E.esc(o.uses)}.</p>`;
   const back = k === job.tier && untouched() ? 'Start the jobs' : 'Back to the job';
@@ -6378,6 +6941,8 @@ document.addEventListener('click', e => {
   if (b.dataset.mode) { setMode(b.dataset.mode); return; }
   if (b.dataset.ov) { const a = b.dataset.ov; if (a === 'open') openOverview(job.tier); else if (a === 'close') closeOverview(); else { S.ov[job.tier] = 1; $('ovoffer').classList.add('hidden'); restartClock(); save(); $('src').focus(); } return; }
   if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
+  if (b.dataset.ovjump) { const el = $(b.dataset.ovjump); if (el) { const card = $('ovcard'), nav = card.querySelector('.ovnav'); card.scrollTo({ top: el.offsetTop - (nav ? nav.offsetHeight + 8 : 0) - card.offsetTop, behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } return; }
+  if (b.dataset.ovf) { const on = $('ovcard').classList.toggle('ovonly'); b.classList.toggle('on', on); b.textContent = on ? 'Show all' : 'Only new ones'; return; }
   if (b.dataset.lv) { const l = C.SHOP.find(x => x.id === b.dataset.lv), i = lvl(l.id); if (l.lv[i] && l.lv[i][0] <= S.tier) { const c = C.lvCost(l, i); if (S.m >= c) { S.m -= c; S.lv[l.id] = i + 1; toast(`${l.name} level ${i + 1}: ${effText(l, l.eff === 'pay' ? up('pay') - 1 : l.lv.slice(0, i + 1).reduce((a, v) => a + v[1], 0))}.`); paylab(); render(); save(); } } return; }
   if (b.dataset.ev) { evAnswer(b.dataset.ev === 'take', +(b.dataset.i || 0)); return; }
   if (b.id === 'evpill') { openPanel('events'); return; }
