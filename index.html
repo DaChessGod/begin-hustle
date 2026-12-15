@@ -98,7 +98,9 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .paper .lnk { color: #1f4fd1; text-decoration: underline; text-decoration-thickness: 1px; }
 .paper .fs-A { font-size: .5em; } .paper .fs-B { font-size: .7em; } .paper .fs-C { font-size: .8em; } .paper .fs-D { font-size: .9em; }
 .paper .fs-F { font-size: 1.2em; } .paper .fs-G { font-size: 1.44em; } .paper .fs-H { font-size: 1.73em; } .paper .fs-J { font-size: 2.07em; } .paper .fs-K { font-size: 2.49em; }
-.paper .fnm { font-size: .65em; line-height: 0; }
+.paper .fnm { font-size: .65em; line-height: 0; vertical-align: baseline; position: relative; top: -.55em; }
+/* code fonts: no ligatures, so <- stays two characters and != stays as typed */
+textarea, code, pre, .draft, .kbd, .bk, .ptr { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .paper .fnotes { border-top: 1px solid #b8b3a8; width: 40%; padding-top: .3em; margin-top: 1em; }
 .paper .fnotes p { width: 250%; font-size: .82em; margin: 0 0 .2em; text-align: left; }
 .paper p.hasfill { display: flex; flex-wrap: wrap; align-items: baseline; text-align: left; white-space: pre-wrap; }
