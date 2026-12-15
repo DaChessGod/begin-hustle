@@ -178,6 +178,11 @@ textarea, code, pre, .draft, .kbd, .bk, .ptr, .paper pre.verb { font-variant-lig
 .dx-tdiff { border-left: 3px solid #e0a100; padding-left: 8px; margin-left: -11px; }
 .dx-blk { outline: 2px solid #d93025; outline-offset: 3px; border-radius: 4px; position: relative; margin: 10px 0; }
 .dx-tblk { outline: 2px dashed #e0a100; outline-offset: 3px; border-radius: 4px; margin: 10px 0; }
+.paper pre.verb .dx-vline { background: rgba(217, 48, 37, .07); }
+.paper pre.verb .dx-vline.t { background: rgba(224, 161, 0, .10); }
+.paper pre.verb .dx-bad, .paper pre.verb .dx-need { padding: 0; border-radius: 2px; }
+.dx-ws { opacity: .75; }
+.dx-vgap { display: inline-block; color: #8a1c12; font: italic 12px var(--ui); border: 1px dashed #d93025; border-radius: 4px; padding: 0 6px; background: #fff5f4; }
 .dx-gap { border: 2px dashed #d93025; color: #8a1c12; border-radius: 6px; padding: 4px 10px; margin: 8px 0; font: 13px var(--ui); background: #fff5f4; }
 .dx-tag { display: inline-block; font: 600 11px var(--ui); color: #fff; background: #d93025; border-radius: 4px; padding: 1px 6px; margin-bottom: 4px; }
 li.dx-tli { background: #fff1c2; border-radius: 3px; }
@@ -1082,6 +1087,7 @@ class Parser {
     if (env === 'tabular' || env === 'tabularx') return [this.parseTabular(env)];
     if (/^(equation|align|gather)\*?$|^displaymath$/.test(env)) return [this.parseMathEnv(env, at)];
     this.i = at;
+    if (env === 'verbatim' || env === 'lstlisting') this.err(`\\begin{${env}} is never closed`, `A ${env} block ends at \\end{${env}}, spelt exactly the same, on its own line. Until then everything prints as code.`);
     if (MATH_ONLY_ENVS.includes(env)) this.err(`${env} only works inside maths`, `Put it inside display maths: \\[ \\begin{${env}} ... \\end{${env}} \\]`);
     const sug = suggest(env, ENVS);
     this.err(`Unknown environment "${env}"`, sug ? `Did you mean ${sug}?` : '');
@@ -1659,7 +1665,7 @@ function canon(blocks) {
       case 'mini': case 'sub': return { t: b.t, fk: b.kind, width: b.width, centered: b.centered, blocks: canon(b.blocks) };
       case 'title': return { t: 'title', title: canonRuns(b.title), author: authorsSplit(b.author).map(canonRuns).filter(a => a.length), date: canonRuns(b.date || []) };
       case 'toc': return { t: 'toc', which: b.kind, entries: (b.entries || []).map(e => ({ lvl: e.lvl, num: e.num, runs: canonRuns(e.runs) })) };
-      case 'verb': return { t: 'verb', text: b.text.split('\n').map(l => l.replace(/\s+$/, '')).join('\n') };
+      case 'verb': return { t: 'verb', kind: b.env, text: b.text.split('\n').map(l => l.replace(/\s+$/, '')).join('\n') };
       case 'thebib': return { t: 'thebib', items: b.items.map(it => ({ label: it.label == null ? null : labKey(it.label), blocks: canon(it.blocks) })) };
       case 'fnotes': return { t: 'fnotes', items: b.items.map(it => ({ n: it.n, runs: canonRuns(it.runs) })) };
       case 'math': return { t: 'math', m: b.mml, rows: b.rows, nums: b.nums, kind: b.kind, src: b.src };
@@ -1700,7 +1706,7 @@ function describe(b) {
     float: b.kind, caption: b.sub ? 'subcaption' : 'caption', img: 'image', tabular: b.env === 'tabularx' || (b.spec && b.spec.env === 'tabularx') ? 'table (tabularx)' : 'table (tabular)', bibl: 'reference list',
     flush: b.al === 'l' ? 'flushleft block' : 'flushright block', abstract: 'abstract', thm: (b.name || 'theorem') + ' block', proof: 'proof',
     mini: 'minipage', sub: 'subfigure', title: 'title block (\\maketitle)', toc: { toc: 'table of contents', lof: 'list of figures', lot: 'list of tables' }[b.which || b.kind] || 'contents list',
-    verb: 'verbatim block', thebib: 'thebibliography list', fnotes: 'footnotes'
+    verb: b.kind === 'lstlisting' ? 'lstlisting block' : 'verbatim block', thebib: 'thebibliography list', fnotes: 'footnotes'
   }[b.t] || b.t;
 }
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -1714,6 +1720,7 @@ function diffRuns(t, p, where) {
     let i = 0; while (i < ts.length && ts[i] === ps[i]) i++;
     if (i >= ps.length) return `${where}: your text stops early. The target carries on: “${snippet(ts, i)}”`;
     if (i >= ts.length) return `${where}: you have extra text at the end: “${snippet(ps, i)}”`;
+    if (ps[i] === '\\' && '%_$#&{}'.includes(ts[i]) && ps[i + 1] === ts[i]) return `${where}: you wrote \\${ts[i]} inside \\verb, but nothing is escaped there, so the backslash prints too. Write ${ts[i]} on its own. Target: “${snippet(ts, i)}”. Yours: “${snippet(ps, i)}”.`;
     return `${where}: the text differs. Target: “${snippet(ts, i)}”. Yours: “${snippet(ps, i)}”.`;
   }
   const words = rs => { const w = []; rs.forEach(r => { if (r.k === 't') for (const ch of r.s) w.push([ch, r.st]); else if (r.k === 's') w.push([' ', '']); else w.push(['', 'm']); }); return w; };
@@ -1793,11 +1800,7 @@ function diffBlocks(T, P, where) {
         if (t.entries.length !== p.entries.length) m = `${cap(w)}: the target lists ${t.entries.length} entr${t.entries.length === 1 ? 'y' : 'ies'}, yours lists ${p.entries.length}. The list is built from your ${t.which === 'toc' ? 'numbered headings' : 'captions'}.`;
         else for (let k = 0; k < t.entries.length && !m; k++) m = diffRuns(t.entries[k].runs, p.entries[k].runs, `${cap(w)}, entry ${k + 1}`) || (key(t.entries[k]) !== key(p.entries[k]) ? `${cap(w)}, entry ${k + 1}: the level or number differs.` : null);
         break;
-      case 'verb': {
-        const tl = t.text.split('\n'), pl = p.text.split('\n'); let k = 0; while (k < tl.length && tl[k] === pl[k]) k++;
-        m = k >= tl.length ? `${cap(w)}: you have extra lines at the end.` : `${cap(w)}, line ${k + 1}: verbatim text is kept exactly as typed, spaces included. Target: “${tl[k]}”. Yours: “${pl[k] ?? ''}”.`;
-        break;
-      }
+      case 'verb': m = verbDiff(t.text, p.text, cap(w), t.kind || 'verbatim'); break;
       case 'thebib':
         if (t.items.length !== p.items.length) m = `${cap(w)}: the target has ${t.items.length} entries, yours has ${p.items.length}.`;
         else for (let k = 0; k < t.items.length && !m; k++) {
@@ -1864,11 +1867,127 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 function lint(src) {
   const tips = [];
-  const s = String(src);
+  const s = blankRaw(src); // text typed inside code blocks and \verb is printed as is, so these don't apply there
   if (/(^|[^\\])%/.test(s)) tips.push('An unescaped % starts a comment: LaTeX ignores everything after it on that line. Write \\% for a percent sign.');
   if (/(^|[^\\])\$\$/.test(s)) tips.push('$$ ... $$ works, but \\[ ... \\] is the proper LaTeX way to write display maths.');
   if (/(^|[^\\])"/.test(s)) tips.push('Straight " quotes come out wrong in LaTeX. Use ``like this\'\' for double quotes.');
   return tips;
+}
+
+// ---------- code blocks (verbatim, lstlisting) and \verb ----------
+// Where the raw, typed-as-is text sits in the source: the body of each code block and each \verb|...|.
+function rawSpans(src) {
+  const s = String(src), out = [];
+  const re = /\\begin\s*\{(verbatim|lstlisting)\}(\[[^\]\n]*\])?([\s\S]*?)\\end\s*\{\1\}/g; let m;
+  while ((m = re.exec(s))) { const a = m.index + m[0].indexOf('}') + 1 + (m[2] ? m[2].length : 0); out.push({ a, b: a + m[3].length, env: m[1], body: m[3] }); }
+  // a code block that never closes properly: its text still isn't LaTeX, up to the next \end{...}
+  const ur = /\\begin\s*\{(verbatim|lstlisting)\}/g;
+  while ((m = ur.exec(s))) {
+    const a = m.index + m[0].length; if (out.some(x => a >= x.a && a <= x.b)) continue;
+    const e = s.slice(a).search(/\\end\s*\{/); out.push({ a, b: e < 0 ? s.length : a + e, env: m[1], open: true });
+  }
+  const vr = /\\verb\*?([^\sA-Za-z*{])/g;
+  while ((m = vr.exec(s))) {
+    if (out.some(x => m.index >= x.a && m.index < x.b)) continue;
+    const e = s.indexOf(m[1], m.index + m[0].length);
+    if (e < 0 || s.slice(m.index, e).includes('\n')) continue;
+    out.push({ a: m.index + m[0].length, b: e, env: 'verb' }); vr.lastIndex = e + 1;
+  }
+  return out.sort((x, y) => x.a - y.a);
+}
+// the source with that raw text blanked out (line numbers and positions kept), so checks meant for normal LaTeX skip it
+function blankRaw(src) {
+  let s = String(src);
+  for (const r of rawSpans(s)) s = s.slice(0, r.a) + s.slice(r.a, r.b).replace(/[^\n]/g, ' ') + s.slice(r.b);
+  return s;
+}
+const codeLines = body => body.replace(/^[ \t]*\n/, '').replace(/\s+$/, '').split('\n').map(l => l.replace(/\s+$/, ''));
+const showWs = x => x.replace(/ /g, '·').replace(/\t/g, '→');
+const lead = x => /^[ \t]*/.exec(x)[0];
+const plural2 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const lnSnip = (s, i) => { const a = Math.max(0, i - 18), b = Math.min(s.length, i + 18); return (a > 0 ? '…' : '') + s.slice(a, b) + (b < s.length ? '…' : ''); };
+// why one line of code differs from the target's, in plain words, pointing at the spot
+function lineWhy(a, b, env) {
+  const where = env === 'verb' ? 'inside \\verb' : `inside ${env}`;
+  const unesc = b.replace(/\\([%_$#&{}])/g, '$1').replace(/\\textbackslash(\{\})?/g, '\\');
+  if (unesc === a && unesc !== b) { const e = /\\([%_$#&{}]|textbackslash)/.exec(b); return `you wrote \\${e[1]}, but nothing is escaped ${where}, so the backslash would print too. Write ${e[1] === 'textbackslash' ? '\\' : e[1]} on its own.`; }
+  if (a.trim() === b.trim() && lead(a) !== lead(b)) {
+    const n = s => lead(s).replace(/\t/g, '    ').length;
+    if (/\t/.test(lead(b))) return `the indent differs. The target starts this line with ${plural2(n(a), 'space')}, yours starts with a tab character. Indent with spaces instead.`;
+    return `the indent differs. The target starts this line with ${plural2(n(a), 'space')}, yours with ${plural2(n(b), 'space')}. Spaces at the start of a line print too. In the editor, Tab puts in 2 spaces.`;
+  }
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const col = i + 1;
+  if (a.replace(/\s+/g, '') === b.replace(/\s+/g, '')) {
+    const ws = (s, k) => { let x = k; while (/[ \t]/.test(s[x] || '')) x++; let y = k; while (y > 0 && /[ \t]/.test(s[y - 1])) y--; return s.slice(y, x).length; };
+    const ta = ws(a, i), pb = ws(b, i);
+    const next = (a.slice(i).trimStart()[0] || '');
+    return `at character ${col} the spacing differs. The target has ${ta ? plural2(ta, 'space') : 'no space'}${next ? ` before “${next}”` : ''} here, yours has ${pb ? plural2(pb, 'space') : 'none'}. Every space prints exactly as typed. Target: “${showWs(lnSnip(a, i))}”. Yours: “${showWs(lnSnip(b, i))}” (· is a space).`;
+  }
+  if (a.toLowerCase() === b.toLowerCase()) return `at character ${col} a capital letter differs. Target: “${lnSnip(a, i)}”. Yours: “${lnSnip(b, i)}”.`;
+  if (i >= b.length) return `your line stops early at character ${col}. The target carries on: “${lnSnip(a, i)}”.`;
+  if (i >= a.length) return `you have extra text from character ${col}: “${lnSnip(b, i)}”.`;
+  return `character ${col} is “${showWs(b[i])}” in yours but “${showWs(a[i])}” in the target. Target: “${lnSnip(a, i)}”. Yours: “${lnSnip(b, i)}”.`;
+}
+// lines matched up between the target and yours, with the gaps where they differ
+function lineGaps(TL, PL) {
+  const pairs = lcsPairs(TL, PL, (x, y) => x === y);
+  const ends = [[-1, -1], ...pairs, [TL.length, PL.length]], gaps = [];
+  for (let k = 1; k < ends.length; k++) {
+    const [t0, p0] = ends[k - 1], [t1, p1] = ends[k];
+    if (t1 - t0 > 1 || p1 - p0 > 1) gaps.push({ t: [t0 + 1, t1], p: [p0 + 1, p1] });
+  }
+  return { pairs, gaps };
+}
+// the first thing that's wrong in a code block, with its line and the spot in it
+function verbFirst(tt, pt) {
+  const TL = tt.split('\n'), PL = pt.split('\n');
+  const { gaps } = lineGaps(TL, PL);
+  if (!gaps.length) return null;
+  const g = gaps[0], nt = g.t[1] - g.t[0], np = g.p[1] - g.p[0];
+  if (nt && np) return { kind: 'line', tl: g.t[0], pl: g.p[0], a: TL[g.t[0]], b: PL[g.p[0]] };
+  if (nt) return { kind: 'missing', tl: g.t[0], pl: g.p[0], a: TL[g.t[0]], n: nt };
+  return { kind: 'extra', tl: g.t[0], pl: g.p[0], b: PL[g.p[0]], n: np };
+}
+function verbDiff(tt, pt, w, env) {
+  const f = verbFirst(tt, pt); if (!f) return null;
+  if (f.kind === 'line') return `${w}, line ${f.pl + 1}: ${lineWhy(f.a, f.b, env)}`;
+  if (f.kind === 'missing') return f.a === '' ? `${w}: the target has a blank line before your line ${f.pl + 1}. Blank lines inside the block print too.` : `${w}: you're missing ${f.n > 1 ? f.n + ' lines' : 'a line'} before your line ${f.pl + 1}. The target has “${lnSnip(f.a, 0)}” there.`;
+  return f.b === '' ? `${w}, line ${f.pl + 1}: this blank line isn't in the target. Blank lines inside the block print too, so take it out.` : `${w}, line ${f.pl + 1}: this line isn't in the target: “${lnSnip(f.b, 0)}”.`;
+}
+// a code block drawn with the differing lines and characters marked
+function verbMarkHTML(tt, pt) {
+  const TL = tt.split('\n'), PL = pt.split('\n');
+  const { gaps } = lineGaps(TL, PL);
+  const tOut = TL.map(l => esc(l)), pOut = PL.map(l => esc(l)), missBefore = new Map();
+  const vis = x => esc(x).replace(/ /g, '<span class="dx-ws">·</span>').replace(/\t/g, '<span class="dx-ws">→</span>');
+  const seg = (arr, ok, cls, miss) => {
+    let h = '', buf = ''; const fl = () => { if (buf) h += `<span class="${cls}">${vis(buf)}</span>`; buf = ''; };
+    arr.forEach((ch, i) => { if (miss && miss.has(i)) { fl(); h += MISS; } if (ok.has(i)) { fl(); h += esc(ch); } else buf += ch; });
+    fl(); if (miss && miss.has(arr.length)) h += MISS; return h;
+  };
+  const charMark = (a, b) => {
+    const A = [...a], B = [...b], cp = lcsPairs(A, B, (x, y) => x === y);
+    const ends = [[-1, -1], ...cp, [A.length, B.length]], before = new Set();
+    for (let k = 1; k < ends.length; k++) { const [t0, p0] = ends[k - 1], [t1, p1] = ends[k]; if (t1 - t0 > 1 && p1 - p0 === 1) before.add(p1); }
+    return [seg(A, new Set(cp.map(x => x[0])), 'dx-need'), seg(B, new Set(cp.map(x => x[1])), 'dx-bad', before)];
+  };
+  for (const g of gaps) {
+    const nt = g.t[1] - g.t[0], np = g.p[1] - g.p[0];
+    for (let q = 0; q < Math.max(nt, np); q++) {
+      const ti = g.t[0] + q, pi = g.p[0] + q;
+      if (q < nt && q < np) { const [x, y] = charMark(TL[ti], PL[pi]); tOut[ti] = `<span class="dx-vline t">${x}</span>`; pOut[pi] = `<span class="dx-vline">${y}</span>`; }
+      else if (q < nt) tOut[ti] = `<span class="dx-vline t"><span class="dx-need">${esc(TL[ti]) || '⏎ blank line'}</span></span>`;
+      else pOut[pi] = `<span class="dx-vline"><span class="dx-bad">${esc(PL[pi]) || '⏎ extra blank line'}</span></span>`;
+    }
+    if (nt > np) missBefore.set(g.p[1], nt - np);
+  }
+  const ph = [];
+  for (let i = 0; i <= PL.length; i++) {
+    if (missBefore.has(i)) ph.push(`<span class="dx-vgap">▲ ${missBefore.get(i) > 1 ? missBefore.get(i) + ' lines missing here' : 'a line is missing here'}</span>`);
+    if (i < PL.length) ph.push(pOut[i]);
+  }
+  return [`<pre class="verb">${tOut.join('\n')}</pre>`, `<pre class="verb">${ph.join('\n')}</pre>`];
 }
 
 // ---------- checking ----------
@@ -2034,6 +2153,7 @@ function markPair(t, p) {
     const pt = tableHTML(p, bad, 'dx-cell'), tt = tableHTML(t, bad, 'dx-tcell');
     return rulesBad ? [wrapT(tt, 'dx-tblk'), wrapT(pt, 'dx-blk')] : [tt, pt];
   }
+  if (t.t === 'verb' && p.t === 'verb') { const c = x => codeLines(x).join('\n'); const [a, b] = verbMarkHTML(c(t.text), c(p.text)); return [wrapT(a, 'dx-tdiff'), wrapT(b, 'dx-diff')]; }
   return [wrapT(blocksHTML([t]), 'dx-tblk'), wrapT(blocksHTML([p]), 'dx-blk')];
 }
 function markBlocks(TB, PB) {
@@ -2069,8 +2189,26 @@ function markDiff(src, job) {
 
 // Plain-English pointers to likely causes in the source, with line numbers. They never print the answer.
 function pointers(src, job) {
-  const out = [], s = String(src), lines = s.split('\n');
+  const out = [], raw = String(src), s = blankRaw(raw), lines = s.split('\n');
   const lineAt = i => s.slice(0, i).split('\n').length;
+  // code blocks: the first line that differs from the target's, as a line in the editor
+  if (job && job.mode !== 'bib') {
+    try {
+      const T = compileTarget([].concat(job.target)[0], { bib: job.bib || [] }), tv = [];
+      eachBlock(T.blocks, b => { if (b.t === 'verb') tv.push(b); });
+      const pv = rawSpans(raw).filter(r => r.env !== 'verb' && !r.open);
+      for (let k = 0; k < Math.min(tv.length, pv.length) && out.length < 2; k++) {
+        const body = pv[k].body, skip = /^[ \t]*\n/.test(body) ? 1 : 0;
+        const f = verbFirst(codeLines(tv[k].text).join('\n'), codeLines(body).join('\n'));
+        if (!f) continue;
+        const ln = lineAt(pv[k].a) + skip + f.pl;
+        out.push(f.kind === 'line' ? `Line ${ln}: your code ${f.a.trim() === f.b.trim() ? 'is indented differently from' : 'first differs from'} the target here, ${f.a.trim() === f.b.trim() ? 'at the start of the line' : 'at character ' + ([...f.a].findIndex((c, i) => c !== f.b[i]) + 1 || f.a.length + 1)}.`
+          : f.kind === 'missing' ? `Line ${ln}: ${f.a === '' ? 'the target has a blank line here' : 'a line of the code is missing here'}.`
+          : `Line ${ln}: ${f.b === '' ? 'this blank line' : 'this line'} isn't in the target's code.`);
+      }
+    } catch (e) { }
+  }
+  { const vr = /\\verb\*?([^\sA-Za-z*{])/g; let mm; while ((mm = vr.exec(s))) { const e = s.indexOf(mm[1], mm.index + mm[0].length); if (e < 0 || s.slice(mm.index, e).includes('\n')) { out.push(`Line ${lineAt(mm.index)}: this \\verb starts with ${mm[1]} but never closes with another ${mm[1]} on the same line.`); break; } } }
   const code = s.replace(/(^|[^\\])%[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length)); // blank out comments, keep positions
   // braces
   const st = [];
@@ -2092,7 +2230,7 @@ function pointers(src, job) {
   const dl = []; for (let i = 0; i < code.length; i++) { if (code[i] === '\\') { i++; continue; } if (code[i] === '$') dl.push(i); }
   if (dl.length % 2) out.push(`Line ${lineAt(dl[dl.length - 1])}: this $ opens maths that never closes. Maths needs a $ at each end.`);
   // command names typed without their backslash, only for commands this job uses
-  const tgt = [].concat(job && job.target || '')[0] + '\n' + (job && job.answer || '');
+  const tgt = blankRaw([].concat(job && job.target || '')[0] + '\n' + (job && job.answer || ''));
   const words = new Set(tgt.replace(/\\[A-Za-z]+/g, ' ').match(/[A-Za-z]+/g) || []);
   const cmds = new Set((tgt.match(/\\([A-Za-z]{2,})/g) || []).map(x => x.slice(1)).filter(c => !words.has(c)));
   for (let ln = 0; ln < lines.length && out.length < 4; ln++) {
