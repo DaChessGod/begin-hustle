@@ -54,10 +54,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .specwait { color: var(--muted, #667); font-style: italic; margin: 8px 0; }
 .paylab { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .paylab b { color: var(--ink); }
-.work { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "ed tg" "ed mn"; grid-template-rows: auto 1fr; gap: 12px; }
-.edcol { grid-area: ed; display: flex; flex-direction: column; } .tgcol { grid-area: tg; } .mncol { grid-area: mn; }
-.edcol textarea { flex: 1; min-height: 320px; }
-@media (max-width: 720px) { .work { grid-template-columns: minmax(0,1fr); grid-template-areas: "tg" "ed" "mn"; grid-template-rows: auto; } }
 .ind { color: #b6b0a2; } .draft .ind { color: var(--muted); opacity: .55; }
 .fb .msg.near { border-left: 4px solid #e0a100; background: light-dark(#fff6dc, #3a3016); }
 .lab { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
@@ -279,6 +275,76 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
 .foot { color: var(--muted); font-size: 13px; padding: 0 18px 30px; max-width: 1400px; margin: 0 auto; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
+
+/* ---------- job layout ---------- */
+.jobgrid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "info info" "ed papers"; gap: 12px; margin-top: 4px; }
+.infocol { grid-area: info; min-width: 0; } .edcol { grid-area: ed; display: flex; flex-direction: column; min-width: 0; } .papers { grid-area: papers; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.edcol textarea { flex: 1; min-height: 320px; }
+.infocol .lib { margin-top: 10px; }
+@media (max-width: 720px) {
+  .jobgrid { display: flex; flex-direction: column; }
+  .papers { display: contents; }
+  .infocol { order: 0; } .tgcol { order: 1; } .edcol { order: 2; } .mncol { order: 3; }
+}
+.rail, .sidepin { display: none; }
+.sidehead { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.sidehead .tabs { flex: 1; }
+
+/* desk layout: on a laptop or bigger, the whole job fits the window and nothing on the page scrolls */
+@media (min-width: 1000px) and (min-height: 560px) {
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .top { position: relative; padding: 6px 14px; gap: 14px; flex: none; }
+  .brand { font-size: 19px; }
+  .money { font-size: 22px; }
+  .rate, .stars { font-size: 14px; }
+  .foot { display: none; }
+  .wrap { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 10px; gap: 10px; grid-template-columns: minmax(0, 1fr) 360px; }
+  .wrap > section { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+  .banner { padding: 6px 12px; margin-bottom: 8px; flex: none; }
+  .card { padding: 10px 12px; }
+  #ovcard { flex: 1; min-height: 0; overflow: auto; }
+  #jobcard { flex: 1; min-height: 430px; display: flex; flex-direction: column; }
+  .jobhead { flex: none; }
+  .client { font-size: 17px; }
+  .jobgrid { flex: 1; min-height: 0; grid-template-columns: minmax(220px, .78fr) minmax(0, 1.1fr) minmax(0, 1.12fr); grid-template-areas: "info ed papers"; grid-template-rows: minmax(0, 1fr); gap: 10px; }
+  .infocol { display: flex; flex-direction: column; min-height: 0; overflow: auto; padding-right: 2px; }
+  .infocol .modebar { margin-top: 0; }
+  .infocol .brief { margin: 4px 0 10px; font-size: 15px; }
+  .infocol .draft { max-height: none; flex: 1 0 auto; min-height: 60px; }
+  .edcol { min-height: 0; }
+  .edcol textarea { flex: 1 1 auto; min-height: 120px; resize: none; }
+  .edcol .btns { margin-top: 8px; gap: 6px; flex: none; }
+  .edcol .btns .btn { padding: 5px 10px; font-size: 14px; }
+  .fb { flex: 0 1 auto; max-height: 46%; overflow: auto; margin-top: 8px; }
+  .fb:empty { display: none; }
+  .fb:not(:empty) { min-height: min(150px, 34%); }
+  .fb .msg, .fb .tip { font-size: 14px; }
+  .papers { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .tgcol, .mncol { display: flex; flex-direction: column; min-height: 0; }
+  .papers .paper { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; }
+  /* the side panel folds into a strip of buttons on the right; a button opens it over the job */
+  body.rail-mode .wrap { grid-template-columns: minmax(0, 1fr) 62px; }
+  .side { min-height: 0; }
+  body.pin-mode .sidecard { height: 100%; overflow: auto; }
+  .sidepin { display: inline-block; flex: none; }
+  body.rail-mode .rail { display: flex; flex-direction: column; gap: 6px; }
+  body.rail-mode .sidecard { display: none; }
+  body.rail-mode.peek .sidecard { display: block; position: fixed; z-index: 30; right: 82px; top: calc(var(--hb, 50px) + 10px); bottom: 12px; width: min(420px, 46vw); overflow: auto; box-shadow: 0 12px 40px rgba(5, 15, 40, .35); }
+  .rl { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 62px; padding: 7px 2px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 11px; color: var(--muted); }
+  .rl .ri { font-size: 19px; line-height: 1.1; }
+  .rl:hover { border-color: var(--accent); color: var(--ink); }
+  .rl[aria-pressed="true"] { background: var(--accentbg); border-color: var(--accentbg); color: #fff; }
+  .rl .dot { display: none; position: absolute; top: 5px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--panel); }
+  .rl.has .dot { display: block; }
+  /* a bit narrower: the job text sits above the editor, the two pages stay on the right */
+  @media (max-width: 1279px) {
+    .jobgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "info papers" "ed papers"; grid-template-rows: auto minmax(0, 1fr); }
+    .infocol { max-height: 30vh; }
+    .edcol textarea { min-height: 96px; }
+    .infocol .draft { flex: 0 1 auto; }
+  }
+}
 </style>
 </head>
 <body>
@@ -306,49 +372,63 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
         <div><span class="client" id="client"></span> <span class="tierlab" id="tierlab"></span></div>
         <div class="paylab" id="paylab"></div>
       </div>
-      <div class="modebar" id="modebar"></div>
-      <p class="brief" id="brief"></p>
-      <div class="lab" id="draftlab">What the client sent</div>
-      <pre class="draft" id="draft"></pre>
-      <div class="work" style="margin-top:12px">
+      <div class="jobgrid">
+        <div class="infocol" id="infocol">
+          <div class="modebar" id="modebar"></div>
+          <div class="brief" id="brief"></div>
+          <div class="lab" id="draftlab">What the client sent</div>
+          <pre class="draft" id="draft"></pre>
+          <div id="libwrap" class="lib hidden">
+            <div class="lab">Reference library (keys to cite)</div>
+            <div class="paper" id="lib"></div>
+          </div>
+        </div>
         <div class="edcol">
           <div class="lab" id="srclab">Your LaTeX</div>
           <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your LaTeX source"></textarea>
           <div class="muted small" id="indnote"></div>
+          <div class="btns">
+            <button class="btn primary" id="submit">Hand it in <span class="kbd">Ctrl+Enter</span></button>
+            <button class="btn" id="check" title="Free. Looks for broken LaTeX and small typos in ordinary text, not whether your LaTeX matches.">Check</button>
+            <button class="btn" id="hint">Hint</button>
+            <button class="btn" id="reset">Clear</button>
+            <button class="btn" id="answer">Show answer</button>
+            <button class="btn" id="skip">Skip job</button>
+            <button class="btn" id="ovbtn">Skill overview</button>
+          </div>
+          <div class="fb" id="fb"></div>
         </div>
-        <div class="tgcol">
-          <div class="lab">Target: make yours look exactly like this</div>
-          <div class="paper" id="target"></div>
-        </div>
-        <div class="mncol">
-          <div class="lab">Your version, as it would print</div>
-          <div class="paper mine" id="mine"></div>
+        <div class="papers">
+          <div class="tgcol">
+            <div class="lab">Target: make yours look exactly like this</div>
+            <div class="paper" id="target"></div>
+          </div>
+          <div class="mncol">
+            <div class="lab">Your version, as it would print</div>
+            <div class="paper mine" id="mine"></div>
+          </div>
         </div>
       </div>
-      <div id="libwrap" class="lib hidden" style="margin-top:12px">
-        <div class="lab">Reference library (keys to cite)</div>
-        <div class="paper" id="lib"></div>
-      </div>
-      <div class="btns">
-        <button class="btn primary" id="submit">Hand it in <span class="kbd">Ctrl+Enter</span></button>
-        <button class="btn" id="check" title="Free. Looks for broken LaTeX and small typos in ordinary text, not whether your LaTeX matches.">Check</button>
-        <button class="btn" id="hint">Hint</button>
-        <button class="btn" id="reset">Clear</button>
-        <button class="btn" id="answer">Show answer</button>
-        <button class="btn" id="skip">Skip job</button>
-        <button class="btn" id="ovbtn">Skill overview</button>
-      </div>
-      <div class="fb" id="fb"></div>
     </div>
   </section>
-  <aside class="side">
-    <div class="card">
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" data-tab="skills" aria-selected="true">Skills</button>
-        <button class="tab" role="tab" data-tab="manual" aria-selected="false">Manual</button>
-        <button class="tab" role="tab" data-tab="shop" aria-selected="false">Upgrades</button>
-        <button class="tab" role="tab" data-tab="events" aria-selected="false">Events</button>
-        <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+  <aside class="side" id="side">
+    <nav class="rail" aria-label="Side panels">
+      <button class="rl" data-rail="skills" title="Skills: learn new skills and switch between them"><span class="ri">🎓</span>Skills<i class="dot"></i></button>
+      <button class="rl" data-rail="manual" title="Manual: lessons and worked examples"><span class="ri">📖</span>Manual</button>
+      <button class="rl" data-rail="shop" title="Upgrades"><span class="ri">🛠</span>Upgrades<i class="dot"></i></button>
+      <button class="rl" data-rail="events" title="Office events"><span class="ri">📅</span>Events</button>
+      <button class="rl" data-rail="stats" title="Stats"><span class="ri">📊</span>Stats</button>
+    </nav>
+    <div class="card sidecard">
+      <div class="sidehead">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="skills" aria-selected="true">Skills</button>
+          <button class="tab" role="tab" data-tab="manual" aria-selected="false">Manual</button>
+          <button class="tab" role="tab" data-tab="shop" aria-selected="false">Upgrades</button>
+          <button class="tab" role="tab" data-tab="events" aria-selected="false">Events</button>
+          <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+        </div>
+        <button class="btn small sidepin" id="sidepin" title="Keep this panel open beside the job, or fold it into the strip on the right">Keep open</button>
       </div>
       <div id="pane"></div>
     </div>
@@ -3697,6 +3777,7 @@ const fits = (j, parts) => {
 function combine(parts, extra) {
   const refy = p => /\\(ref|eqref|cite\w*)\s*\{/.test(pieceSrc(p)) ? 1 : 0;
   parts = parts.slice().sort((a, b) => refy(b) - refy(a));
+  parts = parts.map(p => VX.vary(p));
   const many = parts.length > 1;
   const j = Object.assign({
     start: parts.map((p, i) => (many ? `── part ${i + 1} ──\n` : '') + p.start).join('\n\n'),
@@ -3709,6 +3790,7 @@ function combine(parts, extra) {
   }, extra || {});
   if (parts.some(p => p.answer)) j.answer = parts.map(p => p.answer || p.target).join('\n\n');
   if (parts.some(p => p.bib)) j.bib = libEntries();
+  j._v = 1;
   return j;
 }
 // a combo job: two or three different things from the same skill in one document
@@ -4568,7 +4650,7 @@ const nat = s => typeof s === 'string' ? s.replace(/(?<!\{\})(?<!\\)([_^])\{([A-
 const natJob = j => { if (j && j.mode !== 'bib') { j.target = nat(j.target); if (j.answer) j.answer = nat(j.answer); j.hint = nat(j.hint); } return j; };
 const T = (id, name, gen, lesson) => {
   const t = { id, name, lesson, base: () => natJob(gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => bossJob(id) } : null };
-  t.gen = () => styledGen(id, t.base, TIERS);
+  t.gen = () => VX.vary(styledGen(id, t.base, TIERS));
   return t;
 };
 const TIERS = [
@@ -4674,7 +4756,176 @@ const EVENT_GAP = [360, 600]; // seconds of play between events
 // the old helpers and upgrades, kept only to refund saves from before they were removed
 const OLD_HELPERS = { coffee: 20, intern: 150, proof: 1300, setter: 12000, templ: 110000, farm: 1000000, journal: 9000000 };
 const OLD_UPGRADES = { kbd: 60, mug: 400, mon: 2500, mentor: 9000, style: 40000, ergo: 150000, rep: 900000, night: 5000000 };
-const API = { _own: k => ownItems(k), TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug };
+
+// ---------- text variety: swap the ordinary words of each job for freshly made ones ----------
+// The LaTeX a job tests never changes. Whole plain sentences, generic lead-ins before maths, plain \item lines,
+// plain headings, people, firms, weekdays and months are swapped the same way everywhere they appear in the job.
+// Every swapped job is checked: its answer still passes and its draft still fails, or the original is kept.
+const VX = (() => {
+  const FIRST = ['Thandi', 'Pieter', 'Devon', 'Lerato', 'Sipho', 'Anika', 'Kabelo', 'Mia', 'Naledi', 'Johan', 'Ayesha', 'Tumi', 'Zanele', 'Ruan', 'Priya', 'Bongani', 'Liam', 'Chloe', 'Nomsa', 'Themba', 'Karabo', 'Megan', 'Aidan', 'Fatima', 'Yusuf', 'Refilwe', 'Lwazi', 'Hannes', 'Elena', 'Marco', 'Amara', 'Kofi', 'Zoe', 'Nikhil', 'Sanele', 'Busi', 'Jaco', 'Riaan', 'Carmen', 'Lindiwe', 'Mpho', 'Keegan', 'Tasneem', 'Imran', 'Aisha', 'Olwethu', 'Siya', 'Andile', 'Grace', 'Daniel', 'Sarah', 'Ethan', 'Leah', 'Noah', 'Rachel', 'Tariq', 'Wei', 'Yuki', 'Hamza', 'Inge', 'Annelie', 'Werner', 'Kayla', 'Musa', 'Palesa', 'Neo', 'Dineo', 'Rethabile', 'Simphiwe', 'Gareth', 'Lebo', 'Vusi', 'Nadia', 'Shaun', 'Michelle', 'Chris', 'Anele', 'Tshepo', 'Kamva', 'Elize', 'Bianca', 'Samir', 'Ravi', 'Josh', 'Emma', 'Luca', 'Ines', 'Omar', 'Hana', 'Kieran', 'Yolanda', 'Xolani', 'Unathi', 'Zinhle', 'Thabo', 'Marius', 'Rhoda', 'Ilse', 'Cebo', 'Ziyaad'];
+  const PRE = ['Umoya', 'Sable', 'Kloof', 'Jacaranda', 'Highveld', 'Protea', 'Karoo', 'Baobab', 'Fynbos', 'Kudu', 'Marula', 'Springbok', 'Aloe', 'Cedar', 'Table Bay', 'Lowveld', 'Amber', 'Indigo', 'Silverleaf', 'Mopane', 'Acacia', 'Blue Crane', 'Drakensberg', 'Eland', 'Garden Route', 'Harbour', 'Ivory Coast', 'Kingfisher', 'Lion Rock', 'Magaliesberg', 'Northstar', 'Olifants', 'Pinnacle', 'Quartz', 'Rooibos', 'Sunbird', 'Tugela', 'Umhlanga', 'Vaal', 'Waterberg', 'Yellowwood', 'Zebra', 'Granite', 'Meridian', 'Coral', 'Thorn Tree', 'Seaview', 'Riverstone'];
+  const SUF = ['Life', 'Re', 'Assurance', 'Mutual', 'Insure', 'Pensions', 'Health', 'General', 'Funeral', 'Capital', 'Benefits', 'Reinsurance', 'Wealth', 'Medical'];
+  const OLDC = ['Umoya Life', 'Sable Re', 'Kloof Assurance', 'Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure'];
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DEPT = ['Pricing', 'Reserving', 'Finance', 'Claims', 'IT', 'Risk', 'Compliance', 'Product', 'Marketing', 'Legal', 'Investments', 'Underwriting', 'Data', 'Audit', 'Operations', 'Sales', 'Valuation', 'Capital', 'Reinsurance', 'Strategy', 'Payroll', 'Client service', 'Tax', 'Research', 'Admin'];
+  const TOPIC = ['lapse study', 'pricing model', 'claims extract', 'reserving memo', 'board pack', 'valuation run', 'exam timetable', 'tutorial sheet', 'project proposal', 'budget', 'audit plan', 'new product', 'mortality table', 'data dictionary', 'client survey', 'training plan', 'market report', 'stress test', 'capital model', 'onboarding guide', 'year-end report', 'funding plan', 'dashboard', 'cash flow forecast', 'assignment', 'lecture slides', 'reading list', 'thesis outline', 'experience study', 'reinsurance treaty', 'policy wording', 'bonus declaration', 'expense review', 'risk register', 'sales forecast', 'newsletter', 'website update', 'migration plan', 'test results', 'interview schedule', 'conference talk', 'workshop', 'quarterly review', 'price list', 'renewal letters', 'investment policy', 'pension scheme review', 'disability study', 'fraud report', 'data clean-up', 'IFRS 17 note', 'solvency report', 'peer review', 'model handbook', 'premium rates', 'commission schedule', 'member statements', 'claims backlog', 'exam paper', 'group project', 'lab report', 'class test', 'seminar notes', 'office move', 'year plan', 'team offsite', 'contract draft', 'service levels', 'leave roster', 'travel claim', 'hiring plan', 'product launch', 'retention report', 'pricing memo', 'cover letter', 'yield curve', 'asset mix', 'funeral book', 'medical scheme rates', 'broker report', 'quote system', 'month-end close', 'scenario set', 'sensitivity tests', 'sample size', 'survey results', 'backup schedule', 'code review', 'release notes', 'user guide', 'client pitch', 'annual report', 'committee minutes', 'mentorship plan', 'study group', 'bursary form', 'internship plan', 'graduate programme'];
+  const PLACE = ['the boardroom', 'the library', 'the Cape Town office', 'the Joburg office', 'the canteen', 'the third floor', 'the lecture hall', 'the Durban office', 'the main campus', 'the small meeting room', 'the coffee shop downstairs', 'the training room', 'the Pretoria office', 'the client\'s offices', 'the Stellenbosch campus'];
+  const NUMW = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'ten', 'twelve', 'fifteen', 'twenty'];
+  const ADJ = ['final', 'latest', 'revised', 'first', 'second', 'short', 'updated', 'new', 'draft', 'full', 'signed', 'corrected'];
+  const VERB = ['Check', 'Send', 'Update', 'Review', 'Print', 'File', 'Email', 'Archive', 'Compare', 'Rerun', 'Rename', 'Share', 'Back up', 'Proofread', 'Clean up', 'Fix', 'Summarise', 'Draft', 'Upload', 'Merge', 'Test', 'Approve', 'Reconcile', 'Chase', 'Finalise', 'Read', 'Present', 'Circulate', 'Sign off', 'Tidy up', 'Restructure', 'Translate', 'Shorten', 'Format', 'Price', 'Schedule time for'];
+  const TAIL = ['by {W}', 'before the {M} meeting', 'with {N}', 'for {C}', 'and copy {N}', 'on the shared drive', 'for the {Y} valuation', 'against last year', 'before sign-off', 'first thing on {W}', 'before {N} goes on leave', 'for the {D} team', 'in {Pl}', 'by the end of {M}', 'with the {D} team', 'before the deadline', 'and tell {N}', 'for the {T} too', 'once {N} has replied', 'after lunch'];
+  const ri = n => Math.floor(Math.random() * n), pk = a => a[ri(a.length)];
+  const lc1 = s => s[0].toLowerCase() + s.slice(1);
+  const cp = s => s[0].toUpperCase() + s.slice(1);
+  function fill(t) {
+    const used = {};
+    const one = (k, f) => { let v; for (let i = 0; i < 8; i++) { v = f(); if (!Object.values(used).includes(v)) break; } used[k] = v; return v; };
+    return t.replace(/\{(N2|N|C|D|T2|T|W|M|Y|n|k|Pl|A|obj)\}/g, (m, k) => {
+      switch (k) {
+        case 'N': case 'N2': return used[k] || one(k, () => pk(FIRST));
+        case 'C': return used.C || one('C', () => pk(PRE) + ' ' + pk(SUF));
+        case 'D': return used.D || one('D', () => pk(DEPT));
+        case 'T': case 'T2': return used[k] || one(k, () => pk(TOPIC));
+        case 'W': return pk(DAYS);
+        case 'M': return pk(MONTHS);
+        case 'Y': return String(2018 + ri(9));
+        case 'n': return String(2 + ri(38));
+        case 'k': return pk(NUMW);
+        case 'Pl': return pk(PLACE);
+        case 'A': return pk(ADJ);
+        default: return '';
+      }
+    });
+  }
+  // sentence cores; tails make them longer when the original was long
+  const CORE = ['{N} sent the {A} {T} on {W}', 'The {D} team signed off the {T} last week', '{N} and {N2} will present the {T} in {Pl}', '{C} asked for the {T} by the end of {M}', 'The {T} is still waiting for comments from {N}', 'Most of the {T} was written by {N}', 'We moved the {T} review to {W} afternoon', 'The {A} {T} is on the shared drive', '{N} found {k} mistakes in the {T}', 'The {T} took {k} weeks longer than planned', 'Nobody has opened the {T} since {M}', '{N} thinks the {T} needs a shorter summary', 'The client liked the {T} but wants more detail', '{C} renewed its contract for another {k} years', 'The {D} budget for {Y} was approved on {W}', 'Coffee in {Pl} is free until {M}', '{N} is leading the {T} this quarter', 'The {T} now runs in {k} minutes instead of an hour', 'Please book {Pl} for the {T} on {W}', 'The {T} goes to the board in {M}', '{N} will be out of office until {W}', 'The {Y} figures are higher than the {T} assumed', 'We still need {k} signatures on the {T}', '{N} has a few questions about the {T}', 'The auditors want to see the {T} again', 'The {T} and the {T2} disagree by a small amount', '{N} rebuilt the {T} from scratch', 'Version {n} of the {T} fixes the totals', 'The interns started on the {T} this morning', 'The {D} team is short of {k} people this month', '{C} moved its head office to {Pl}', 'Tea and cake are in {Pl} at three', '{N} wants every chart in the {T} to use the same colours', 'Lectures move to {Pl} from {W}', 'The tutor marked the {T} over the weekend', 'The {T} counts for {n} marks out of a hundred', '{N} and {N2} disagree about the {T}', 'The {T} uses data up to {M} {Y}', 'We dropped {k} old products from the {T}', 'The fire drill is on {W} at ten', 'The printer on the third floor is broken again', '{N} won the prize for the best {T}', 'Everyone should read the {T} before {W}', 'The {T} was sent to {C} by mistake', 'Parking at {Pl} is closed for repairs', 'The {T} has a new owner from {M}', '{N} added a page of notes to the {T}', 'Half of the {T} is still in draft', 'The {D} team rewrote the {T} in plain language', 'There is a short quiz on the {T} on {W}', 'The new laptops arrive in {M}', 'We lost {k} hours to the network outage', '{N} explained the {T} to the new graduates', 'The regulator asked {k} questions about the {T}', '{C} reported a profit for the {n}th year in a row', 'The {T} meeting was cancelled because of load shedding', 'The deadline for the {T} is {W} at noon', 'The {T} looks much cleaner after {N} edited it', '{N} is taking the {T} to the conference in {M}', 'Our {T} beat last year\'s by a wide margin', 'Only {k} people came to the {T} session', 'The {T} needs one more round of checks', 'The {D} manager approved the {T} without changes', 'The library extends its hours during exams', 'The study group meets in {Pl} on {W}', '{N} passed the exam on the first try', 'Results for the {T} come out in {M}', 'The office closes early on {W}', '{N} compared the {T} with the one from {Y}', 'The numbers in the {T} add up now', 'We agreed to keep the {T} under {k} pages', 'The client call moved to {W} morning', '{N} asked everyone to use the {A} template', 'The {T} uses the {Y} basis throughout', 'Two of the charts in the {T} were the wrong way round', 'The new hires shadow {N} for {k} weeks', '{C} sent a thank you note after the {T}', 'The team lunch is at {Pl} on {W}', 'Every section of the {T} now has a summary', '{N} will check the {T} once more before it goes out', 'The {T} was rejected because a page was missing', 'The {T} reached {C} a day late', 'Someone left the {T} on the printer', 'The {T} now matches the ledger exactly', 'Questions about the {T} go to {N}', 'The {T} has been translated into {k} languages'];
+  const QCORE = ['Can {N} send the {T} before {W}', 'Has anyone seen the {A} {T}', 'Who is presenting the {T} in {Pl}', 'Did {C} reply about the {T}', 'Should we move the {T} to {M}', 'Is the {T} ready for the board', 'Could someone check the totals in the {T}', 'When does the {T} close', 'Why did the {T} take so long', 'Will {N} be at the {T} meeting'];
+  const XCORE = ['The {T} is finally done', 'Well done on the {T}, {N}', '{C} loved the {T}', 'We beat the deadline for the {T}', 'Welcome to the team, {N}', 'Happy birthday, {N}', 'Thanks for the help with the {T}, {N}'];
+  const STAIL = [', so {N} will follow up on {W}', ' and {N} is happy with it', ', which {C} was glad to hear', ' before the {M} deadline', ' after a long discussion with {N}', ' while {N} was on leave', ', according to {N}', ' and the {D} team agrees', ' for the second time this year', ', but the {T} still needs work', ' in {Pl}', ' because the {T} changed', ' as {N} suggested', ' after the {D} team asked twice', ', so the {T} can go ahead'];
+  function sentence(words, end) {
+    const pool = end === '?' ? QCORE : end === '!' ? XCORE : CORE;
+    let best = null, bd = 1e9;
+    for (let i = 0; i < 24; i++) {
+      let s = fill(pk(pool));
+      if (end === '.' && s.split(' ').length < words - 3) s += fill(pk(STAIL));
+      const d = Math.abs(s.split(' ').length - words);
+      if (d < bd) { best = s; bd = d; if (d <= 1) break; }
+    }
+    return cp(best) + end;
+  }
+  function item(words, dot) {
+    let best = null, bd = 1e9;
+    for (let i = 0; i < 16; i++) {
+      const s = pk(VERB) + ' the ' + fill(pk(['{T}', '{A} {T}', '{T} for {C}', '{D} {T}'])) + (Math.random() < 0.75 ? ' ' + fill(pk(TAIL)) : '');
+      const d = Math.abs(s.split(' ').length - words);
+      if (d < bd) { best = s; bd = d; if (d <= 1) break; }
+    }
+    return best + (dot ? '.' : '');
+  }
+  const HEADF = ['{T}', '{A} {T}', '{T} for {C}', '{D} update', 'Notes on the {T}', '{M} {Y} review', '{T} by region', '{T} by product', 'Next steps for the {T}', 'Feedback from {C}', '{D} matters', 'Open questions', 'Results for {Y}', 'The {T} in brief', '{D} and {T}', 'Lessons from the {T}', 'Background to the {T}', 'Plans for {M}', 'Risks to the {T}', 'Actions from {W}'];
+  const head = () => { const s = fill(pk(HEADF)); return cp(s); };
+  const LEADV = ['Recall that', 'We have', 'This gives', 'Note that', 'Remember that', 'It follows that', 'We get', 'So we get', 'From the lecture, recall that', '{N} points out that', '{N}\'s notes say that', 'The {M} memo states that', 'As {N} showed on {W},', 'In tutorial {n} we saw that', 'The textbook says that', 'Under the {Y} basis, we have', 'For the {C} portfolio, we have', 'The client writes', '{N} writes', 'The exam memo says', 'In class, {N} wrote', 'The {D} team uses', '{C} quotes', 'The formula is', 'The {T} uses', 'As a reminder,', 'For the {Y} exam, recall that', '{N} asked why'];
+  const LEADC = ['From the notes:', 'In the report:', 'From {N}\'s email:', 'In the {M} report:', 'From the {C} file:', 'On the whiteboard:', 'In the board pack:', 'From the exam memo:', 'On slide {n}:', 'From last {W}\'s meeting:', 'In the appendix:', 'From the {D} team:', 'In {N}\'s notes:', 'From the {T}:', 'In tutorial {n}:', 'Question {n}:'];
+  const CAPQ = [' for {C}', ' ({Y})', ', {M} {Y}', ' at {C}', ' ({D} team)', ', {Y} study', ' from the {T}', ', as at {M} {Y}', ' for the {Y} valuation', ' ({C})'];
+  LEADC.push('From the {M} {Y} pack:', 'In {C}\'s submission:', 'From {N}\'s handout:', 'In the {D} memo:', 'From the {Y} study:', 'In the {T} for {C}:', 'On page {n} of the {T}:', 'From the {W} briefing:', 'In {N}\'s answer to question {n}:', 'Exam {Y}, question {n}:', 'From the textbook, chapter {n}:', 'In the {A} {T}:', 'From the {D} team\'s {T}:', 'In the email from {N}:', 'For {C}:', 'From the {Y} exam memo:', 'In {N}\'s working:', 'From the shared drive:', 'In the {M} minutes:', 'Worked example {n}:', 'From the {C} {T}:', 'In the lecture on {W}:', 'From {N} and {N2}\'s notes:', 'Tutorial {n}, part b:');
+  const GENV = new Set(['Recall that', 'We have', 'This gives', 'Note that', 'Remember that', 'It follows that', 'We get', 'The client writes', 'The formula is']);
+  const GENC = new Set(['From the notes:', 'In the report:']);
+  const OLDN = new Set(FIRST.slice(0, 16));
+  const FRAMEW = new Set(['The', 'A', 'An', 'Let', 'We', 'Our', 'This', 'These', 'Each', 'Every', 'If', 'When', 'Here', 'Now', 'So', 'It', 'Its', 'Both', 'All', 'Most', 'Some', 'One', 'Two', 'Three', 'Claims', 'Premiums', 'Profit', 'Expenses', 'Interest', 'Growth', 'Lapses', 'Deaths', 'Sales', 'Costs', 'Reserves', 'Assets', 'Returns', 'Policy', 'Save', 'Upload', 'Run', 'Sort', 'Join', 'Group', 'Order', 'Ticket', 'Tutorial', 'Lecture', 'Move', 'Post', 'Use', 'Type', 'Write', 'Assume', 'Suppose', 'Since', 'Then', 'Thus', 'Hence', 'Note', 'Recall', 'Remember', 'Under', 'With', 'For', 'In', 'At', 'On', 'By', 'From', 'After', 'Before', 'Given', 'Using', 'Over', 'Every']);
+  const FRAMES = ['In {N}\'s notes,', 'For the {C} file,', 'On {W},', 'In tutorial {n},', 'From the {M} lecture,', 'In the {T},', 'For the {Y} exam,', 'As {N} put it on {W},', 'According to {N},', 'In {C}\'s model,', 'For question {n},', 'In the {D} team\'s notes,', 'Back in {M},', 'In {N}\'s email,', 'For the {D} review,', 'In the {M} board pack,', 'On slide {n},', 'In {N}\'s summary,', 'For the {T},', 'In the {Y} report,', 'At the {W} meeting,', 'In {N}\'s draft,', 'For {C},', 'In the appendix,', 'In last {W}\'s memo,', 'For the {Y} basis,', 'In {N}\'s spreadsheet,', 'In the {D} handbook,', 'For tutorial {n},', 'In {N} and {N2}\'s write-up,', 'In the {T} for {C},', 'From {N}\'s whiteboard,', 'In the {M} {Y} update,', 'In the study guide,', 'In the client\'s note,', 'For the {A} {T},'];
+  // pieces of plain text that can be swapped, found in the target
+  const PLAINS = /^[A-Za-z0-9 ,'\-]+$/;
+  const skipZones = (s, cap) => s.replace(cap ? /\\caption\{[^}]*\}/g : /(?!)/g, m => '\u0000'.repeat(m.length)).replace(/\\begin\{(verbatim|lstlisting|minted)\}[\s\S]*?\\end\{\1\}|\\verb(.)[\s\S]*?\2|\\(?:title|author|label|ref|eqref|cite\w*|texttt|url|href|includegraphics|input|item\s*\[)[^{]*\{[^}]*\}/g, m => '\u0000'.repeat(m.length));
+  function candidates(t) {
+    const z = skipZones(t, true), out = [];
+    const add = (s, kind, extra) => { if (s && s.split(' ').length >= 2 && s.length <= 160) out.push(Object.assign({ s, kind }, extra)); };
+    for (const m of z.matchAll(/(?<=^|\n|\\item |[.?!] )([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])([.?!])(?=$|\n| |\})/g)) if (m[1].split(' ').length >= 5 && (m[1].match(/\b[a-z]+\b/g) || []).length >= 3) add(m[1] + m[2], 'sent', { end: m[2] });
+    for (const m of z.matchAll(/^[ \t]*\\item ([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])(\.?)[ \t]*$/gm)) add(m[1] + m[2], 'item', { dot: !!m[2] });
+    for (const m of t.matchAll(/\\caption\{([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])\}/g)) add(m[1], 'cap');
+    for (const m of z.matchAll(/\\(?:sub){0,2}section\*?\{([A-Z][A-Za-z0-9 ,'\-]*[a-z0-9])\}/g)) add(m[1], 'head');
+    for (const m of z.matchAll(/(?<=^|\n)([A-Z][A-Za-z ,']*?(?: that| have| gives| writes| is|:))(?= ?(?:\$|\\\[|\n\\\[|\n\\begin\{(?:align|equation)))/g)) {
+      if (GENV.has(m[1])) add(m[1], 'leadv'); else if (GENC.has(m[1])) add(m[1], 'leadc');
+    }
+    return out;
+  }
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const count = (hay, s) => hay.split(s).length - 1;
+  const TEXTK = ['start', 'target', 'answer', 'brief', 'hint', 'notes', 'drafthead'];
+  function mapJob(j, f) {
+    const o = Object.assign({}, j);
+    for (const k of TEXTK) {
+      if (typeof o[k] === 'string') o[k] = f(o[k]);
+      else if (Array.isArray(o[k])) o[k] = o[k].map(x => typeof x === 'string' ? f(x) : x);
+    }
+    return o;
+  }
+  function build(j) {
+    const T = [].concat(j.target).filter(x => typeof x === 'string'); if (!T.length) return null;
+    const start = j.start || '', map = new Map();
+    // whole pieces of text
+    const cand = candidates(T[0]).sort((a, b) => b.s.length - a.s.length);
+    const zs = skipZones(start), zt = T.map(skipZones);
+    for (const c of cand) {
+      if (map.has(c.s) || [...map.keys()].some(k => k.includes(c.s) || c.s.includes(k))) continue;
+      const n = count(zt[0], c.s);
+      if (!n || zt.some(x => count(x, c.s) !== n) || count(zs, c.s) !== n) continue; // must sit in the draft and every target the same number of times
+      if (T.some(x => count(x, c.s) !== count(skipZones(x), c.s))) continue;           // and never inside code or a label
+      const w = c.s.split(' ').length;
+      const r = c.kind === 'sent' ? sentence(w, c.end) : c.kind === 'item' ? item(w, c.dot) : c.kind === 'head' ? head() : c.kind === 'cap' ? c.s + fill(pk(CAPQ)) : c.kind === 'leadv' ? cp(fill(pk(LEADV))) : cp(fill(pk(LEADC)));
+      if (r !== c.s) map.set(c.s, r);
+    }
+    // people, firms, days and months
+    const all = TEXTK.map(k => j[k]).flat().filter(x => typeof x === 'string').join('\n');
+    const usedN = new Set();
+    for (const nm of OLDN) if (new RegExp(`\\b${nm}\\b`).test(all)) { let v; do v = pk(FIRST); while (usedN.has(v) || all.includes(v)); usedN.add(v); map.set(nm, v); if (new RegExp(`\\b${nm.toLowerCase()}\\b`).test(all)) map.set(nm.toLowerCase(), v.toLowerCase()); }
+    for (const c of OLDC) if (all.includes(c)) map.set(c, pk(PRE) + ' ' + pk(SUF));
+    const dd = DAYS.filter(d => new RegExp(`\\b${d}\\b`).test(all)), dm = MONTHS.filter(d => new RegExp(`\\b${d}\\b`).test(all));
+    const perm = (src, pool) => { const free = pool.slice().sort(() => Math.random() - 0.5); src.forEach((d, i) => map.set(d, free[i])); };
+    if (dd.length) perm(dd, DAYS); if (dm.length) perm(dm, MONTHS);
+    // a short opening that puts the job in a fresh setting ("In Zinhle's notes, the claims ...")
+    let frame = null;
+    const fw = start.match(/^([A-Z][a-z]*) /);
+    if (fw && FRAMEW.has(fw[1]) && Math.random() < 0.8 && T.every(x => x.startsWith(fw[0])) && (!j.answer || j.answer.startsWith(fw[0])) && ![...map.keys()].some(k => start.startsWith(k))) frame = { w: fw[0], to: fill(pk(FRAMES)) + ' ' + (fw[1] === 'I' ? 'I ' : lc1(fw[0])) };
+    // a formula or table on its own gets a short line in front of it ("From Zinhle's notes:"), in the draft and the target alike
+    const DISP = /^(\\\[|\\begin\{(align|equation|gather|multline|table|tabular|figure)\b)/m;
+    const defsOnly = x => !x.trim() || x.split('\n').every(l => !l.trim() || /^\\(newcommand|renewcommand|DeclareMathOperator|newtheorem)/.test(l.trim()));
+    if (!frame && Math.random() < 0.75 && T.every(x => DISP.test(x) && defsOnly(x.slice(0, x.search(DISP)))) && (!j.answer || (DISP.test(j.answer) && defsOnly(j.answer.slice(0, j.answer.search(DISP))))) && start && !/^(Write|Type|Make|Put|Use)\b/.test(start)) frame = { disp: true, to: cp(fill(pk(LEADC))) + '\n' };
+    if (!map.size && !frame) return null;
+    const keys = [...map.keys()].sort((a, b) => b.length - a.length);
+    const re = !keys.length ? /(?!)/g : new RegExp(keys.map(k => /^[A-Za-z]+$/.test(k) ? `\\b${esc(k)}\\b` : esc(k)).join('|'), 'g');
+    const swapped = mapJob(j, s => {
+      // leave code blocks and labels alone
+      const z = skipZones(s); let out = '', last = 0;
+      for (const m of s.matchAll(re)) { if (z.slice(m.index, m.index + m[0].length).includes('\u0000')) continue; out += s.slice(last, m.index) + map.get(m[0]); last = m.index + m[0].length; }
+      return out + s.slice(last);
+    });
+    if (frame) for (const k of ['start', 'target', 'answer']) {
+      const f = frame.disp ? (x => { if (typeof x !== 'string') return x; const at = k === 'start' && !defsOnly(x.slice(0, Math.max(0, x.search(DISP)))) ? 0 : Math.max(0, x.search(DISP)); return x.slice(0, at) + frame.to + x.slice(at); })
+        : (x => typeof x === 'string' && x.startsWith(frame.w) ? frame.to + x.slice(frame.w.length) : x);
+      swapped[k] = Array.isArray(swapped[k]) ? swapped[k].map(f) : f(swapped[k]);
+    }
+    return swapped;
+  }
+  function vary(j) {
+    if (!j || j._v || j.mode === 'bib') return j;
+    let n = null;
+    try { n = build(j); } catch (e) { n = null; }
+    if (!n) { j._v = 1; return j; }
+    const E = ENG();
+    try {
+      const pass = (src, job) => E.check(src, job).pass;
+      const ans = x => [].concat(x.answer || x.target).filter(y => typeof y === 'string');
+      const okBefore = ans(j).map(a => pass(a, j)), stBefore = pass(j.start || '', j);
+      const okAfter = ans(n).map(a => pass(a, n)), stAfter = pass(n.start || '', n);
+      if (okAfter.every((v, i) => v === okBefore[i]) && stAfter === stBefore) { n._v = 1; return n; }
+    } catch (e) { /* keep the original */ }
+    j._v = 1; return j;
+  }
+  return { vary, sentence, item, head, fill };
+})();
+
+const API = { _own: k => ownItems(k), TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug, VX };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4912,15 +5163,22 @@ const BOOKOV = {
       [r`\paragraph{Data.} We used the admin extract.`, 'A small bold heading that runs into its paragraph.'],
       [r`\begin{abstract}` + '\n' + 'A short summary.' + '\n' + r`\end{abstract}`, 'The abstract, with its own heading.'],
       [r`\begin{flushright}` + '\n' + r`Thandi Nkosi\\` + '\n' + 'Head of Pricing' + '\n' + r`\end{flushright}`, 'Lines against the right margin. flushleft does the left, ragged right.'],
-      [r`\begin{quotation}` + '\n' + 'A long quote.' + '\n\n' + 'Its second paragraph.' + '\n' + r`\end{quotation}`, 'quotation for long quotes with paragraphs. verse is for poems, with \\\\ at the end of each line.']],
+      [r`\begin{quotation}` + '\n' + 'A long quote.' + '\n\n' + 'Its second paragraph.' + '\n' + r`\end{quotation}`, 'quotation for long quotes that have more than one paragraph.'],
+      [r`\begin{quote}` + '\n' + 'A short quote.' + '\n' + r`\end{quote}`, 'quote for a short quote of one paragraph, indented on both sides.'],
+      [r`\begin{verse}` + '\n' + r`The model ran, the model failed,\\` + '\n' + 'the brace was never closed.' + '\n\n' + r`We searched the log, we searched the code,\\` + '\n' + 'and then the actuary dozed.' + '\n' + r`\end{verse}`, 'verse is for poems. \\\\ ends each line except the last of a verse, and a blank line starts the next verse.'],
+      [r`\begin{flushleft}` + '\n' + r`Umoya Life\\` + '\n' + 'Cape Town' + '\n' + r`\end{flushleft}`, 'Lines against the left margin, ragged on the right, with \\\\ between them.'],
+      [r`\begin{center}` + '\n' + 'Strictly confidential' + '\n' + r`\end{center}`, 'Centred lines.']],
   2: [[r`\textsf{Sans serif} and \textsl{slanted}`, 'Two more font families.'],
-      [r`{\Large Draft} and {\small small print}`, 'Sizes: \\tiny \\scriptsize \\footnotesize \\small \\normalsize \\large \\Large \\LARGE \\huge \\Huge. Keep them in braces.'],
+      [r`{\Large Draft} and {\small small print}`, 'A size switch works until its group ends, so keep it in braces.'],
+      [r`{\tiny a} {\scriptsize b} {\footnotesize c} {\small d} {\normalsize e}`, 'The small sizes, smallest first. \\normalsize is the usual size.'],
+      [r`{\large f} {\Large g} {\LARGE h} {\huge i} {\Huge j}`, 'The big sizes, smallest first. Watch the capitals: \\large, \\Large and \\LARGE are three different sizes.'],
       [r`\textcolor{red}{112\%} and {\color{blue} a blue sentence.}`, '\\textcolor colours a few words. \\color is a switch until the group ends.'],
       [r`\colorbox{green!20}{Approved} and \fbox{Confidential}`, 'A coloured background (green!20 is a light tint), and a frame.'],
       [r`Note that \hl{the basis changed}.`, 'Highlight like a marker pen, from the soul package.'],
       [r`Name \hfill Date` + '\\\\\n' + r`Coffee \dotfill R40`, '\\hfill pushes to the right edge. \\dotfill fills the gap with dots.']],
   3: [[r`\begin{description}` + '\n' + r`\item[Premium] the price of cover` + '\n' + r`\end{description}`, 'A glossary: the term in \\item[...] prints bold.']],
   6: [[r`$\mathcal{F}_s \subseteq \mathcal{F}_t$`, 'Calligraphic letters. \\subseteq is subset or equal.'],
+      [r`$v \, p_{x}$ and $\int f(x) \, dx$`, '\\, is a thin space, for a small gap between two factors or before dx.'],
       [r`$\mathbf{y} = X\boldsymbol{\beta}$`, '\\mathbf for bold Latin letters, \\boldsymbol for bold Greek ones.'],
       [r`$\mathsf{P}(A)$ and $\mathfrak{g}$`, 'Sans-serif and Fraktur letters.']],
   7: [[r`\[ \underbrace{X_1 + \cdots + X_N}_{N} \quad \overbrace{v + \cdots + v^n}^{n} \]`, 'Braces under or over part of a formula, with a label.'],
@@ -4934,11 +5192,13 @@ const BOOKOV = {
   11: [[r`\newcommand{\ann}[1][n]{a_{\overline{#1}|}}`, '[1][n]: one input that defaults to n. \\ann gives n, \\ann[10] gives 10.'],
        [r`\newenvironment{note}{\textbf{Note:} }{}`, 'Your own environment: what goes at \\begin, then what goes at \\end.'],
        [r`\newtheorem{thm}{Theorem}[section]` + '\n' + r`\newtheorem{lem}[thm]{Lemma}`, 'Numbered theorems: [section] numbers within sections, [thm] shares a counter.'],
+       [r`\newtheorem{thm}{Theorem}` + '\n' + r`\begin{thm}[Bayes]` + '\n' + r`$P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}$.` + '\n' + r`\end{thm}`, 'A theorem with its name in brackets: Theorem 1 (Bayes).'],
        [r`\theoremstyle{definition}` + '\n' + r`\newtheorem{defn}{Definition}` + '\n' + r`\begin{defn}A lapse stops early.\end{defn}` + '\n' + r`\begin{proof}By definition.\end{proof}`, 'definition style keeps the body upright. proof ends with a small square.']],
   12: [[r`\begin{tabularx}{\textwidth}{lX}` + '\n' + r`Risk & A long comment that wraps \\` + '\n' + r`\end{tabularx}`, 'tabularx: the X column takes the space left and wraps.'],
        [r`\begin{tabular}{lr}` + '\n' + r`\multirow{2}{*}{Male} & 1 \\` + '\n' + r` & 2 \\` + '\n' + r`\end{tabular}`, 'A cell spanning two rows. Leave the cell below empty.'],
        [r`\begin{tabular}{>{\bfseries}l r}` + '\n' + r`\rowcolor{gray!20}` + '\n' + r`Age & \cellcolor{red!20}40 \\` + '\n' + r`\end{tabular}`, '>{\\bfseries} makes a column bold. \\rowcolor shades a row, \\cellcolor one cell.']],
   13: [[r`\begin{figure}[h]` + '\n' + r`\begin{subfigure}{0.45\textwidth}` + '\n' + r`\includegraphics[width=\textwidth]{a.png}` + '\n' + r`\caption{Males}` + '\n' + r`\end{subfigure}` + '\n' + r`\end{figure}`, 'Pictures side by side in one figure, labelled (a), (b). A minipage does the same for separate figures.'],
+       [r`\begin{figure}[h]` + '\n' + r`\begin{minipage}{0.5\textwidth}` + '\n' + r`\centering` + '\n' + r`\includegraphics[width=0.9\textwidth]{a.png}` + '\n' + r`\caption{Lapses}` + '\n' + r`\end{minipage}` + '\n' + r`\begin{minipage}{0.5\textwidth}` + '\n' + r`\centering` + '\n' + r`\includegraphics[width=0.9\textwidth]{b.png}` + '\n' + r`\caption{Claims}` + '\n' + r`\end{minipage}` + '\n' + r`\end{figure}`, 'Two separate figures side by side: a minipage each. Each caption gets its own figure number.'],
        [r`\autoref{fig:ae}`, 'With hyperref, writes "Figure 1" for you.'],
        [r`\tableofcontents` + '\n' + r`\listoffigures`, 'Contents and figure lists, built from your headings and captions. \\listoftables too.'],
        [r`\href{https://www.actuaries.org.uk}{CMI website} and \url{www.actuaries.org.uk}`, 'A link on words, and an address printed as is.']],
@@ -5141,7 +5401,7 @@ function modebar() {
   el.classList.remove('hidden');
   if (boss) {
     const left = C.BOSS_TRIES - attempts;
-    el.innerHTML = `<span class="chip boss">Boss: ${E.esc(t.boss.title)}</span><span class="muted small">Optional. No hints and no answer. ${passed ? '' : `${plural(Math.max(0, left), 'hand-in')} left for this version. `}${S.boss[k] ? `You have the trophy, so a win pays ${fmt(C.BOSS_AGAIN * basePay(k))}.` : `First win pays ${fmt(bossReward(k))} and a trophy.`}</span>${passed ? `<button class="btn small bossbtn" data-mode="boss">⚔ Try a new version</button>` : ''}<button class="btn small" data-mode="practice">Back to normal jobs</button>`;
+    el.innerHTML = `<span class="chip boss">Boss: ${E.esc(t.boss.title)}</span><span class="muted small">Optional. No hints and no answer. ${passed ? '' : left > 0 ? `${plural(left, 'hand-in')} left for this version. ` : 'Practice only now: this version can still pass but pays nothing. '}${left <= 0 && !passed ? '' : S.boss[k] ? `You have the trophy, so a win pays ${fmt(C.BOSS_AGAIN * basePay(k))}.` : `First win pays ${fmt(bossReward(k))} and a trophy.`}</span>${passed || left <= 0 ? `<button class="btn small bossbtn" data-mode="boss">⚔ Try a new version</button>` : ''}<button class="btn small" data-mode="practice">Back to normal jobs</button>`;
     return;
   }
   el.innerHTML = bossOpen(k)
@@ -5186,10 +5446,14 @@ function targetHTML() {
 function answerHTML() {
   return `<div class="tip"><b>One way to write it:</b><pre style="font:13px/1.45 var(--mono);white-space:pre-wrap;margin:6px 0 0">${E.esc([].concat(job.answer || job.target)[0])}</pre>Type it in yourself to see it work. This job pays nothing now, but the next one is fresh.</div>`;
 }
+// bring the first red or yellow mark into view inside each page
+function scrollMarks() {
+  setTimeout(() => { for (const id of ['mine', 'target']) { const p = $(id), m = p.querySelector('.dx-bad, .dx-miss, .dx-need, .dx-diff, .dx-tdiff, .dx-blk, .dx-tblk, .dx-gap, .dx-cell, .dx-tcell, .dx-xli, .dx-tli'); if (m && p.scrollHeight > p.clientHeight) p.scrollTop += m.getBoundingClientRect().top - p.getBoundingClientRect().top - 40; } }, 30);
+}
 function submit() {
   if (passed) { newJob(S.cur); $('src').focus(); return; }
   const src = $('src').value;
-  if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type the document in first. The client\'s draft above shows what it should say.</div>'; return; }
+  if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type the document in first. The client\'s draft shows what it should say.</div>'; return; }
   let res;
   try { res = E.check(src, job); } catch (e) { res = { pass: false, msgs: ['The checker hit a problem with this job. Try Skip.'], tips: [] }; }
   if (!res.pass && res.near && !S.job.nearUsed && !revealed) {
@@ -5197,8 +5461,8 @@ function submit() {
     const fb = [`<div class="msg near"><b>Near miss: just a small typo in ordinary text.</b> This hand-in doesn't count against you. Fix it and hand in again. You get one free fix like this per job, and a job fixed this way doesn't count as perfect. Check finds slips like this for free before you hand in.</div>`];
     fb.push(...res.msgs.slice(0, 2).map(m => `<div class="msg">${E.esc(m)}</div>`));
     let marked = null; try { marked = E.markDiff(src, job); } catch (e) { }
-    if (marked) { clearTimeout(previewTimer); $('mine').innerHTML = marked.mine; $('target').innerHTML = marked.target; $('target').classList.add('marked'); }
-    $('fb').innerHTML = fb.join(''); save(); return;
+    if (marked) { clearTimeout(previewTimer); $('mine').innerHTML = marked.mine; $('target').innerHTML = marked.target; $('target').classList.add('marked'); scrollMarks(); }
+    $('fb').innerHTML = fb.join(''); $('fb').scrollTop = 0; save(); return;
   }
   attempts++; S.job.attempts = attempts; S.tries[job.tier]++;
   if (job.spec && !S.job.seen) { S.job.seen = true; try { $('target').innerHTML = targetHTML(); } catch (e) { } }
@@ -5213,9 +5477,9 @@ function submit() {
       if (attempts === 1) S.streak++; else S.streak = 0;
       S.best = Math.max(S.best, S.streak);
       const before = stars(job.tier);
-      const k = job.tier, isBoss = job.kind === 'boss', firstBoss = isBoss && !S.boss[k], first = attempts === 1;
+      const k = job.tier, isBoss = job.kind === 'boss', spent = isBoss && attempts > C.BOSS_TRIES, firstBoss = isBoss && !spent && !S.boss[k], first = attempts === 1;
       const perfect = first && !hintUsed && !S.job.nearUsed, sf = speedFactor(el, par(job));
-      let pay = firstBoss ? bossReward(k) : isBoss ? C.BOSS_AGAIN * basePay(k) : currentPay() * (fast ? 1.5 : 1), evNote = '', evWeight = 1;
+      let pay = spent ? 0 : firstBoss ? bossReward(k) : isBoss ? C.BOSS_AGAIN * basePay(k) : currentPay() * (fast ? 1.5 : 1), evNote = '', evWeight = 1;
       if (job.ev && S.ev.active && S.ev.active.id === job.ev) {
         const id = job.ev, p0 = pay; let ok = false, note = '';
         if (id === 'rush') { ok = first; if (ok) pay *= 2; note = ok ? 'Rush order: double pay.' : 'Rush order: no bonus, it took more than one hand-in.'; }
@@ -5226,7 +5490,7 @@ function submit() {
         const extra = id === 'old' ? pay * (1 - basePay(k) / basePay(job.payTier)) : id === 'bundle' ? pay * 0.75 : pay - p0;
         evNote = evJobDone(ok, extra, note);
       }
-      S.m += pay; S.earned += pay; S.done[k]++; S.jobsDone++;
+      S.m += pay; S.earned += pay; if (!spent) S.done[k]++, S.jobsDone++;
       if (firstBoss) S.boss[k] = 1;
       const add = sf * (isBoss ? 3 : evWeight);
       if (perfect) S.pj[k]++, S.pw[k] += add;
@@ -5235,7 +5499,8 @@ function submit() {
       if (fast) bits.push('speed bonus');
       if (attempts === 1) bits.push('first try, streak ' + S.streak);
       if (hintUsed) bits.push('hint used');
-      fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
+      fb.push(spent ? `<div class="msg good"><b>That's the boss done right, in ${plural(attempts, 'hand-in')}.</b> It was past its ${C.BOSS_TRIES} paid hand-ins, so it pays nothing, but now you know every part of it. Try a new version for the pay${S.boss[k] ? '' : ' and the trophy'}.</div>`
+        : `<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
       if (firstBoss) fb.push(`<div class="tip trophy"><b>🏆 Boss beaten: ${E.esc(C.TIERS[k].boss.title)}.</b> That's ${trophies()} of ${C.TIERS.filter(t => t.boss).length} trophies. They're listed under Stats.</div>`);
       if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && S.done[k] === C.BOSS_AFTER) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
       if (evNote) fb.push(`<div class="tip trophy">${E.esc(evNote)}</div>`);
@@ -5261,12 +5526,14 @@ function submit() {
     for (const t of (res.tips || []).slice(0, ptrs.length ? 1 : 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
     if (revealed) fb.push(answerHTML());
     if (job.kind === 'boss') {
-      if (attempts >= C.BOSS_TRIES) { passed = true; S.job.passed = true; fb.unshift(`<div class="msg"><b>That was hand-in ${attempts} of ${C.BOSS_TRIES}, so this version of the boss is over.</b> The marks below show what was still off. Your next try will be a new version.</div>`); }
+      if (attempts === C.BOSS_TRIES) { S.job.spent = true; fb.unshift(`<div class="msg"><b>That was hand-in ${attempts} of ${C.BOSS_TRIES}, so this version can't pay or win the trophy any more.</b> Keep fixing it and handing it in as often as you like until it passes, for practice. Or try a new version, which can still pay.</div>`); }
+      else if (attempts > C.BOSS_TRIES) fb.push(`<div class="tip">Practice hand-in. Keep going until it passes, or try a new version for the pay and the trophy.</div>`);
       else fb.push(`<div class="tip">${plural(C.BOSS_TRIES - attempts, 'hand-in')} left for this version of the boss.</div>`);
       modebar();
     }
   }
-  $('fb').innerHTML = fb.join('');
+  $('fb').innerHTML = fb.join(''); $('fb').scrollTop = 0;
+  if ($('target').classList.contains('marked')) scrollMarks();
   if (job.kind === 'boss' && passed) modebar();
   setButtons(); render(); save();
 }
@@ -5382,6 +5649,7 @@ function render() {
   $('rate').textContent = 'Retainers ' + perMin(rate());
   $('stars').textContent = totalStars() + ' stars';
   if (tab !== 'manual') renderPane();
+  railDots();
   const nx = S.tier + 1;
   if (nx < N && canLearn(nx) && S.m >= C.UNLOCK[nx]) {
     $('newtier').classList.remove('hidden');
@@ -5443,7 +5711,7 @@ function closeOverview() {
 let tourI = -1, tourTab = null;
 const tourSteps = () => {
   const firstNeed = C.NEED[1], firstCost = fmt(C.UNLOCK[1]), last = C.TIERS[N - 1].name, lastCost = fmt(C.UNLOCK[N - 1]);
-  const showTab = t => () => { tab = t; renderPane(); };
+  const showTab = t => () => { tab = t; renderPane(); peek(true); };
   return [
     { title: 'Welcome to Typeset & Co.', text: `You've just opened a small typesetting firm. Clients send you messy documents, you rebuild them in LaTeX, and they pay you. Better LaTeX means better-paying clients. This tour takes about a minute, and you can skip it any time.` },
     { el: '.jobhead', also: '#brief', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done. Some jobs carry a tag: combo (two or three things from this skill in one document), fix the bug, spot the difference, spec only (no picture until you hand in), mixed, edge case or one-off.' },
@@ -5477,7 +5745,7 @@ function tourEnd() {
   if (tourI < 0) return;
   tourI = -1; S.tour = 1;
   ['tourveil', 'tourhole', 'tourhole2', 'tourbox'].forEach(id => $(id).classList.add('hidden'));
-  tab = tourTab || 'skills'; renderPane(); render();
+  tab = tourTab || 'skills'; peek(false); renderPane(); render();
   restartClock(); save();
 }
 function tourPlace() {
@@ -5512,7 +5780,7 @@ function tourPlace() {
 }
 function tourShow() {
   const steps = tourSteps(), st = steps[tourI];
-  if (st.prep) st.prep();
+  if (st.prep) st.prep(); else peek(false);
   const el = st.el && document.querySelector(st.el);
   const endBtns = st.end
     ? (S.ov[job.tier] ? `<button class="btn primary" data-tour="done">Start playing</button>`
@@ -5558,9 +5826,11 @@ function tourClick(a) {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tour) { tourClick(b.dataset.tour); return; }
-  if (b.dataset.tab) { tab = b.dataset.tab; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); return; }
-  if (b.dataset.work) { S.cur = +b.dataset.work; manK = S.cur; newJob(S.cur); render(); save(); return; }
-  if (b.dataset.unlock) { unlock(+b.dataset.unlock); return; }
+  if (b.dataset.tab) { tab = b.dataset.tab; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); railMark(); return; }
+  if (b.dataset.rail) { const t = b.dataset.rail; if (peeking() && tab === t) { peek(false); return; } tab = t; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); peek(true); return; }
+  if (b.id === 'sidepin') { S.side = document.body.classList.contains('pin-mode') ? 'rail' : 'pin'; sideMode(); save(); return; }
+  if (b.dataset.work) { S.cur = +b.dataset.work; manK = S.cur; peek(false); newJob(S.cur); render(); save(); $('src').focus(); return; }
+  if (b.dataset.unlock) { peek(false); unlock(+b.dataset.unlock); return; }
   if (b.dataset.mode) { setMode(b.dataset.mode); return; }
   if (b.dataset.ov) { const a = b.dataset.ov; if (a === 'open') openOverview(job.tier); else if (a === 'close') closeOverview(); else { S.ov[job.tier] = 1; $('ovoffer').classList.add('hidden'); restartClock(); save(); $('src').focus(); } return; }
   if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
@@ -5570,6 +5840,35 @@ document.addEventListener('click', e => {
   if (b.id === 'wipe') { askRestart(); return; }
   if (b.id === 'awayok') { $('away').classList.add('hidden'); return; }
 });
+// ---------- side panel: docked beside the job, or folded into a strip of buttons that opens it over the job ----------
+const peeking = () => document.body.classList.contains('peek');
+function railMark() {
+  const open = peeking() || !document.body.classList.contains('rail-mode');
+  document.querySelectorAll('.rl').forEach(b => b.setAttribute('aria-pressed', String(peeking() && b.dataset.rail === tab)));
+  return open;
+}
+function peek(on) {
+  document.body.classList.toggle('peek', !!on && document.body.classList.contains('rail-mode'));
+  railMark();
+}
+function sideMode() {
+  const pin = S.side ? S.side === 'pin' : innerWidth >= 1600;
+  document.body.classList.toggle('pin-mode', pin); document.body.classList.toggle('rail-mode', !pin);
+  if (pin) document.body.classList.remove('peek');
+  $('sidepin').textContent = pin ? 'Fold away' : 'Keep open';
+  $('sidepin').title = pin ? 'Fold this panel into the strip of buttons on the right, to give the job more room' : 'Keep this panel open beside the job';
+  document.documentElement.style.setProperty('--hb', document.querySelector('.top').offsetHeight + 'px');
+  railMark();
+}
+function railDots() {
+  const nx = S.tier + 1, skills = nx < N && canLearn(nx) && S.m >= C.UNLOCK[nx];
+  const shop = C.SHOP.some(l => { const i = lvl(l.id); return l.lv[i] && l.lv[i][0] <= S.tier && S.m >= C.lvCost(l, i); });
+  const set = (t, on) => { const b = document.querySelector(`.rl[data-rail="${t}"]`); if (b) b.classList.toggle('has', !!on); };
+  set('skills', skills); set('shop', shop);
+}
+document.addEventListener('pointerdown', e => { if (peeking() && !e.target.closest('.side') && !e.target.closest('#tourbox') && tourI < 0) peek(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && peeking() && tourI < 0) { peek(false); } });
+addEventListener('resize', () => { if (S) sideMode(); });
 document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK = +e.target.value; renderPane(); } });
 $('submit').onclick = submit;
 $('hint').onclick = hint;
@@ -5758,7 +6057,7 @@ let tickT = 0, renderT = 0;
 function enter(hot) {
   load(hot);
   tab = S.tab || 'skills'; manK = S.cur;
-  applyTheme();
+  applyTheme(); sideMode();
   const away = Math.max(0, (Date.now() - S.last) / 1000), H = up('half');
   // retainers fade while you're gone, so what they earn away has a ceiling
   const earned = rate() * up('away') * H / Math.LN2 * (1 - Math.pow(0.5, away / H));
