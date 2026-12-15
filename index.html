@@ -212,6 +212,8 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
 .pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
 .pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold); }
 .pip.on { background: var(--gold); }
+.pip.boss { border-radius: 1px; transform: rotate(45deg) scale(.9); margin-left: 3px; }
+.tip.perf { border-left-color: var(--gold); }
 .bar { height: 5px; background: var(--panel2); border-radius: 3px; overflow: hidden; grid-column: 1 / -1; }
 .bar > i { display: block; height: 100%; background: var(--blue); }
 .lesson p { margin: .3em 0 .7em; }
@@ -4160,26 +4162,28 @@ const STARS = [5, 15, 30, 60]; // correct jobs for each mastery star
 // Skills are held back by practice counts more than money, so this can't skip practice.
 const BOSS_PAY = UNLOCK.map((u, k) => { const v = (k < UNLOCK.length - 1 ? UNLOCK[k + 1] : UNLOCK[k] * 2) * 0.5; const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; });
 const HELPERS = [
-  { id: 'coffee', name: 'Coffee machine', rate: 0.3, cost: 20, tier: 0, note: 'Keeps everyone typing.' },
-  { id: 'intern', name: 'Intern', rate: 1.5, cost: 150, tier: 1, note: 'Fixes stray % signs all day.' },
-  { id: 'proof', name: 'Proofreader', rate: 7, cost: 1300, tier: 3, note: 'Catches typos in lists and headings.' },
-  { id: 'setter', name: 'Typesetter', rate: 35, cost: 12000, tier: 5, note: 'Turns ASCII maths into real maths.' },
-  { id: 'templ', name: 'Template library', rate: 170, cost: 110000, tier: 8, note: 'Reusable preambles for every client.' },
-  { id: 'farm', name: 'Compile server', rate: 850, cost: 1000000, tier: 11, note: 'Builds PDFs around the clock.' },
-  { id: 'journal', name: 'Journal contract', rate: 4200, cost: 9000000, tier: 14, note: 'A standing deal with an actuarial journal.' }
+  { id: 'coffee', name: 'Coffee machine', rate: 0.15, cost: 20, tier: 0, note: 'Keeps everyone typing.' },
+  { id: 'intern', name: 'Intern', rate: 0.75, cost: 150, tier: 1, note: 'Fixes stray % signs all day.' },
+  { id: 'proof', name: 'Proofreader', rate: 3.5, cost: 1300, tier: 3, note: 'Catches typos in lists and headings.' },
+  { id: 'setter', name: 'Typesetter', rate: 17.5, cost: 12000, tier: 5, note: 'Turns ASCII maths into real maths.' },
+  { id: 'templ', name: 'Template library', rate: 85, cost: 110000, tier: 8, note: 'Reusable preambles for every client.' },
+  { id: 'farm', name: 'Compile server', rate: 425, cost: 1000000, tier: 11, note: 'Builds PDFs around the clock.' },
+  { id: 'journal', name: 'Journal contract', rate: 2100, cost: 9000000, tier: 14, note: 'A standing deal with an actuarial journal.' }
 ];
 const UPGRADES = [
   { id: 'kbd', name: 'Mechanical keyboard', cost: 60, tier: 0, desc: 'Jobs pay 25% more.', pay: 1.25 },
-  { id: 'mug', name: 'Bigger coffee mug', cost: 400, tier: 1, desc: 'Helpers earn twice as much.', help: 2 },
+  { id: 'mug', name: 'Bigger coffee mug', cost: 400, tier: 1, desc: 'Helpers and perfect jobs earn twice as much.', help: 2 },
   { id: 'mon', name: 'Second monitor', cost: 2500, tier: 3, desc: 'Par times 20% longer, so speed bonuses are easier.', par: 1.2 },
   { id: 'mentor', name: 'Senior mentor', cost: 9000, tier: 5, desc: 'Hints only cut pay by 25% instead of 50%.', hint: 0.75 },
   { id: 'style', name: 'House style guide', cost: 40000, tier: 7, desc: 'Jobs pay 50% more.', pay: 1.5 },
-  { id: 'ergo', name: 'Standing desk', cost: 150000, tier: 9, desc: 'Helpers earn three times as much.', help: 3 },
+  { id: 'ergo', name: 'Standing desk', cost: 150000, tier: 9, desc: 'Helpers and perfect jobs earn three times as much.', help: 3 },
   { id: 'rep', name: 'Industry reputation', cost: 900000, tier: 12, desc: 'Jobs pay double.', pay: 2 },
   { id: 'night', name: 'Night shift', cost: 5000000, tier: 14, desc: 'Away earnings capped at 6 hours instead of 2.', away: 6 }
 ];
 
-const API = { TIERS, PAY, UNLOCK, NEED, STARS, BOSS_PAY, BOSS_AFTER: 5, HELPERS, UPGRADES, LIB: libEntries(), int, pick, MORE, STYLE, plantBug };
+// a job passed on the first hand-in, with no hint, keeps earning this share of its skill's pay every second
+const JOB_PASSIVE = 0.06;
+const API = { TIERS, PAY, UNLOCK, NEED, STARS, BOSS_PAY, BOSS_AFTER: 5, JOB_PASSIVE, HELPERS, UPGRADES, LIB: libEntries(), int, pick, MORE, STYLE, plantBug };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4477,7 +4481,7 @@ const N = C.TIERS.length;
 const AWAY_RATE = 0.5;
 
 // ---------- state ----------
-const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {} });
+const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0) });
 let S;
 
 let isNew = false;
@@ -4492,15 +4496,20 @@ function load(hot) {
   S.v = 2;
   while (S.done.length < N) S.done.push(0);
   while (S.tries.length < N) S.tries.push(0);
+  if (!Array.isArray(S.pj)) S.pj = []; while (S.pj.length < N) S.pj.push(0);
 }
 function save() { if (!S) return; S.last = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
 
 // ---------- economy ----------
 const up = (k) => C.UPGRADES.filter(u => S.u[u.id]).reduce((a, u) => u[k] ? (k === 'away' || k === 'hint' ? u[k] : a * u[k]) : a, k === 'away' ? 2 : k === 'hint' ? 0.5 : 1);
-const stars = k => C.STARS.filter(s => S.done[k] >= s).length;
+const MAXSTARS = C.STARS.length + 1; // four for job counts, one for beating the skill's boss
+const stars = k => C.STARS.filter(s => S.done[k] >= s).length + (S.boss[k] ? 1 : 0);
 const totalStars = () => S.done.reduce((a, _, k) => a + stars(k), 0);
 const repMult = () => 1 + 0.02 * totalStars();
-const rate = () => C.HELPERS.reduce((a, h) => a + (S.h[h.id] || 0) * h.rate, 0) * up('help') * repMult();
+const perfEach = k => C.PAY[k] * C.JOB_PASSIVE * (1 + 0.2 * stars(k)) * up('help') * repMult(); // per perfect job, per second
+const helperRate = () => C.HELPERS.reduce((a, h) => a + (S.h[h.id] || 0) * h.rate, 0) * up('help') * repMult();
+const perfRate = () => S.pj.reduce((a, n, k) => a + n * perfEach(k), 0);
+const rate = () => helperRate() + perfRate();
 const hcost = h => Math.ceil(h.cost * Math.pow(1.15, S.h[h.id] || 0));
 const streakMult = () => 1 + Math.min(0.5, 0.05 * S.streak);
 const trophies = () => Object.keys(S.boss).filter(k => S.boss[k]).length;
@@ -4629,6 +4638,8 @@ function submit() {
       const pay = firstBoss ? bossReward(k) : currentPay() * (fast ? 1.5 : 1);
       S.m += pay; S.earned += pay; S.done[k]++; S.jobsDone++;
       if (firstBoss) S.boss[k] = 1;
+      const perfect = attempts === 1 && !hintUsed;
+      if (perfect) S.pj[k]++;
       if (hintUsed) S.hintsUsed++;
       const bits = [];
       if (fast) bits.push('speed bonus');
@@ -4637,7 +4648,8 @@ function submit() {
       fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
       if (firstBoss) fb.push(`<div class="tip trophy"><b>🏆 Boss beaten: ${E.esc(C.TIERS[k].boss.title)}.</b> That's ${trophies()} of ${C.TIERS.filter(t => t.boss).length} trophies. They're listed under Stats.</div>`);
       if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && S.done[k] === C.BOSS_AFTER) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
-      if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your helpers.</div>`);
+      fb.push(perfect ? `<div class="tip perf"><b>✦ Perfect first try.</b> This job now earns ${fmt(perfEach(k))} per second for good.</div>` : `<div class="tip">${hintUsed ? 'A hint was used' : `It took ${attempts} hand-ins`}, so this one doesn't earn passive income. Only perfect first tries with no hint do.</div>`);
+      if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}${firstBoss ? ' for beating its boss' : ''}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your helpers and perfect jobs.</div>`);
       const nx = S.tier + 1;
       if (nx < N && job.tier === S.tier && canLearn(nx) && S.toldLearn !== nx) S.toldLearn = nx, fb.push(`<div class="tip">You've done enough ${C.TIERS[S.tier].name.toLowerCase()} jobs to learn ${C.TIERS[nx].name.toLowerCase()}. It costs ${fmt(C.UNLOCK[nx])} under Skills.</div>`);
     }
@@ -4675,7 +4687,7 @@ function reveal() {
 
 // ---------- side panels ----------
 let tab = 'skills', lastPane = '';
-function pips(k) { return '<span class="pips">' + C.STARS.map(s => `<span class="pip${S.done[k] >= s ? ' on' : ''}" title="${s} jobs"></span>`).join('') + '</span>'; }
+function pips(k) { return '<span class="pips">' + C.STARS.map(s => `<span class="pip${S.done[k] >= s ? ' on' : ''}" title="${s} jobs"></span>`).join('') + (C.TIERS[k].boss ? `<span class="pip boss${S.boss[k] ? ' on' : ''}" title="Beat the boss"></span>` : '') + '</span>'; }
 function skillsHTML() {
   let h = '';
   for (let k = 0; k < N; k++) {
@@ -4684,7 +4696,7 @@ function skillsHTML() {
       const nextStar = C.STARS.find(s => S.done[k] < s);
       h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
         <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
-        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ' · mastered'}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : '') : ''}</div></div>`;
+        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : ' · boss star open') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pj[k] ? ` · ${S.pj[k]} perfect, ${fmt(S.pj[k] * perfEach(k))} per second` : ''}</div></div>`;
     } else if (k === S.tier + 1) {
       const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
       const ok = canLearn(k) && S.m >= cost;
@@ -4696,7 +4708,7 @@ function skillsHTML() {
       h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div><div class="muted small">${fmt(C.UNLOCK[k])}</div></div>`;
     }
   }
-  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill.</p>`;
+  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill, and a fifth for beating its boss. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill. A job passed on the first hand-in with no hint keeps earning a little every second.</p>`;
 }
 function manualHTML() {
   const opts = C.TIERS.slice(0, S.tier + 1).map((x, i) => `<option value="${i}" ${i === manK ? 'selected' : ''}>${i + 1}. ${x.name}</option>`).join('');
@@ -4714,7 +4726,7 @@ function manualHTML() {
 }
 let manK = 0;
 function hireHTML() {
-  let h = `<p class="muted small" style="margin-top:0">Helpers earn while you work, and while you're away (at half rate, for up to ${up('away')} hours).</p>`;
+  let h = `<p class="muted small" style="margin-top:0">Helpers and perfect jobs earn while you work, and while you're away (at half rate, for up to ${up('away')} hours). Right now perfect jobs bring in ${fmt(perfRate())} per second.</p>`;
   for (const x of C.HELPERS) {
     const open = x.tier <= S.tier, c = hcost(x), n = S.h[x.id] || 0;
     if (!open) { h += `<div class="row locked"><div class="nm">${x.name}</div><div class="muted small">learn ${C.TIERS[x.tier].name.toLowerCase()} first</div></div>`; continue; }
@@ -4742,7 +4754,9 @@ function statsHTML() {
     <div class="row"><div class="nm">Hand-ins that passed</div><div>${acc ? Math.round(100 * S.jobsDone / acc) : 0}%</div></div>
     <div class="row"><div class="nm">Best streak</div><div>${S.best}</div></div>
     <div class="row"><div class="nm">Time played</div><div>${Math.floor(S.played / 3600)}h ${Math.floor(S.played / 60) % 60}m</div></div>
-    <div class="row"><div class="nm">Mastery stars</div><div>${totalStars()} of ${N * C.STARS.length}</div></div>
+    <div class="row"><div class="nm">Mastery stars</div><div>${totalStars()} of ${N * MAXSTARS}</div></div>
+    <div class="row"><div class="nm">Perfect jobs</div><div>${S.pj.reduce((a, b) => a + b, 0)} · ${fmt(perfRate())} per second</div></div>
+    <div class="row"><div class="nm">Helpers</div><div>${fmt(helperRate())} per second</div></div>
     <div class="row"><div class="nm">Boss trophies</div><div>${trophies()} of ${C.TIERS.filter(t => t.boss).length}${trophies() ? ' · ' + C.TIERS.filter((t, k) => S.boss[k]).map(t => '🏆 ' + E.esc(t.boss.title)).join(', ') : ''}</div></div>
     <p style="margin-top:14px"><button class="btn small" id="wipe">Restart from scratch</button></p>`;
 }
@@ -4830,9 +4844,9 @@ const tourSteps = () => {
     { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
     { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long, tricky document with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill. The first win pays a big one-off reward and a trophy. You never need a boss to move on.` },
     { el: '#ovbtn', title: 'Skill overview', text: 'Every skill has an overview of all the commands its jobs use, each with what you type and how it prints. It\'s offered when you start a skill, and this button opens it again.' },
-    { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your helpers earn per second, and your mastery stars. Money is how you buy new skills, helpers and upgrades.' },
+    { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your helpers and perfect jobs earn per second, and your mastery stars. Money is how you buy new skills, helpers and upgrades.' },
     { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Learning new skills', text: `There are ${N} skills, from special characters to full thesis chapters. To learn the next one you need money and practice: skill 2 costs ${firstCost}, and needs ${firstNeed} passed jobs in skill 1. Later skills ask for more of both.` },
-    { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Mastery stars', text: `Pass ${C.STARS.join(', ')} jobs in a skill to earn its stars. Each star makes that skill pay 20% more and adds 2% to everything your helpers earn. You can go back to any skill you've learned and work there.` },
+    { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Mastery stars', text: `Pass ${C.STARS.join(', ')} jobs in a skill to earn four of its stars, and beat its boss for the fifth. Each star makes that skill pay 20% more and adds 2% to everything your helpers and perfect jobs earn. A job you pass on the first hand-in with no hint is a perfect job: it keeps earning a little every second, forever. You can go back to any skill you've learned and work there.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('hire'), title: 'Hiring helpers', text: `Helpers earn money every second, even when you close the game: you get half their rate for up to ${up('away')} hours while you're away. Each one you hire costs 15% more than the last.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('shop'), title: 'Upgrades', text: 'One-off buys that make everything better: higher pay, stronger helpers, more time for the speed bonus, cheaper hints and longer away earnings.' },
     { el: '#pane', also: '.side .tabs', prep: showTab('manual'), title: 'The Manual', text: 'A short lesson for every skill you\'ve learned, with worked examples you can come back to while you work.' },
@@ -5100,7 +5114,7 @@ function enter(hot) {
   if (!(hot && hot.S) && earned >= 1 && away > 60) {
     S.m += earned; S.earned += earned;
     $('away').classList.remove('hidden');
-    $('away').innerHTML = `<span>While you were away, your helpers earned <b>${fmt(earned)}</b>.</span><button class="btn small" id="awayok">Nice</button>`;
+    $('away').innerHTML = `<span>While you were away, your helpers and perfect jobs earned <b>${fmt(earned)}</b>.</span><button class="btn small" id="awayok">Nice</button>`;
   }
   if (S.job && S.job.j && S.job.src === S.job.j.start) S.job.src = ''; // older saves started with the draft filled in
   if (S.job && S.job.j && S.job.j.tier === S.cur && !S.job.passed) {
