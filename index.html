@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Typeset &amp; Co. — a LaTeX idle game</title>
+<meta name="claude:search" content="LaTeX learning idle game: fix client documents by writing LaTeX, earn rand, hire helpers and unlock harder skills from escaping % signs up to actuarial notation, booktabs tables, cross-references and BibTeX.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --desk: light-dark(#e8e4dc, #15171c);
+  --panel: light-dark(#f6f3ee, #1d2027);
+  --panel2: light-dark(#efebe3, #252932);
+  --line: light-dark(#d4cec2, #343944);
+  --ink: light-dark(#15171c, #e7e6e3);
+  --muted: light-dark(#5d5a55, #a2a3a8);
+  --red: light-dark(#c8231b, #ff6b5f);
+  --blue: light-dark(#2b59c3, #84a5ff);
+  --green: light-dark(#23794a, #5fd08f);
+  --gold: light-dark(#9a6a00, #e6b54a);
+  --paper: #fffdf8;
+  --paperink: #15171c;
+  --ui: 'Source Sans 3', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.45 var(--ui); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { font-family: KaTeX_Main, Georgia, serif; font-size: 22px; letter-spacing: .2px; }
+.brand i { color: var(--red); font-style: normal; }
+.money { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rate, .stars { color: var(--muted); font-variant-numeric: tabular-nums; }
+.top .sp { flex: 1; }
+.iconbtn { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 4px 10px; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 18px; max-width: 1400px; margin: 0 auto; }
+@media (max-width: 980px) { .wrap { grid-template-columns: 1fr; padding: 10px; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.jobhead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.client { font-weight: 700; font-size: 18px; }
+.tierlab { color: var(--muted); }
+.brief { margin: 6px 0 12px; }
+.paylab { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.paylab b { color: var(--ink); }
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 720px) { .panes { grid-template-columns: 1fr; } }
+.lab { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+.lab .red { color: var(--red); }
+textarea { width: 100%; min-height: 240px; resize: vertical; font: 14px/1.5 var(--mono); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: light-dark(#fff, #12141a); color: var(--ink); tab-size: 2; }
+textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.paper { background: var(--paper); color: var(--paperink); border-radius: 6px; padding: 18px 22px; min-height: 120px; font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 17px; line-height: 1.5; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.08); overflow-x: auto; color-scheme: light; }
+.paper.mine { outline: 2px dashed transparent; }
+.paper.ok { outline: 2px solid #23794a; }
+.paper p { margin: 0 0 .7em; text-align: justify; hyphens: auto; }
+.paper h3, .paper h4, .paper h5 { font-weight: 700; margin: .6em 0 .4em; }
+.paper h3 { font-size: 1.3em; } .paper h4 { font-size: 1.12em; } .paper h5 { font-size: 1em; }
+.paper .num { margin-right: .8em; }
+.paper ul, .paper ol { margin: .2em 0 .7em; padding-left: 1.6em; }
+.paper li p { margin: 0 0 .2em; }
+.paper code { font-family: KaTeX_Typewriter, monospace; font-size: .95em; }
+.paper .sc { font-variant: small-caps; }
+.paper .eq { display: flex; align-items: center; margin: .5em 0; }
+.paper .eqb { flex: 1; overflow-x: auto; }
+.paper .eqb .katex-display { margin: .2em 0; }
+.paper .eqn { display: flex; flex-direction: column; justify-content: space-around; align-self: stretch; padding-left: 1em; }
+.paper .center { text-align: center; }
+.paper .center p { text-align: center; }
+.paper figure { margin: .8em 0; }
+.paper figure.center { text-align: center; }
+.paper figure.center table, .paper figure.center .img, .paper figure.center .tw { margin-left: auto; margin-right: auto; }
+.paper figcaption { margin: .4em 0; font-size: .95em; }
+.paper .img { display: inline-flex; flex-direction: column; align-items: center; border: 1px solid #b8b3a8; padding: 6px; color: #6b6a66; font: 12px var(--mono); }
+.paper .img svg { width: 100%; height: auto; max-height: 120px; }
+.paper .tw { display: block; overflow-x: auto; }
+.paper table.tex { border-collapse: collapse; margin: .4em auto; font-variant-numeric: tabular-nums; }
+.paper table.tex td { padding: .15em .6em; }
+.paper .empty { color: #8a877f; font-style: italic; font-family: var(--ui); }
+.paper .texerr { background: #fff0ee; border-left: 3px solid #c8231b; padding: 8px 10px; font: 14px/1.4 var(--ui); color: #6b1712; }
+.paper .texerr pre { font: 12px/1.4 var(--mono); white-space: pre-wrap; margin: 6px 0 0; color: #333; }
+.paper .bibl h4 { font-size: 1.12em; }
+.paper .bibl p { text-align: left; }
+.paper .ref { text-align: left; }
+.paper .bk { font: 12px var(--mono); color: #2b59c3; margin-right: .4em; }
+.paper .err { color: #c8231b; }
+.draft { margin: 0; font: 13px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--panel2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; color: var(--muted); user-select: none; -webkit-user-select: none; max-height: 220px; overflow: auto; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 7px 14px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.btn.small { padding: 3px 10px; font-size: 14px; }
+.kbd { font: 12px var(--mono); opacity: .8; }
+.fb { margin-top: 12px; }
+.fb .msg { padding: 8px 12px; border-radius: 8px; margin: 6px 0; border-left: 4px solid var(--red); background: light-dark(#fbe9e6, #3a2220); }
+.fb .msg.good { border-color: var(--green); background: light-dark(#e3f3e9, #1c3326); }
+.fb .tip { padding: 6px 12px; border-radius: 8px; margin: 6px 0; border-left: 4px solid var(--blue); background: light-dark(#e8eefb, #1f2740); font-size: 15px; }
+.fb code, .lesson code, .msg code { font: 13px var(--mono); }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+.tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 9px 0; border-top: 1px solid var(--line); align-items: center; }
+.row:first-child { border-top: 0; }
+.row .nm { font-weight: 600; }
+.row .sub { color: var(--muted); font-size: 14px; grid-column: 1 / -1; }
+.row.cur .nm { color: var(--red); }
+.row.locked .nm { color: var(--muted); }
+.pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
+.pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold); }
+.pip.on { background: var(--gold); }
+.bar { height: 5px; background: var(--panel2); border-radius: 3px; overflow: hidden; grid-column: 1 / -1; }
+.bar > i { display: block; height: 100%; background: var(--blue); }
+.lesson p { margin: .3em 0 .7em; }
+.ex { border-top: 1px solid var(--line); padding: 10px 0; }
+.ex pre { font: 13px/1.45 var(--mono); background: light-dark(#fff, #12141a); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
+.ex .paper { padding: 10px 14px; min-height: 0; font-size: 15px; }
+.ex .note { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.lib .paper { padding: 10px 14px; min-height: 0; font-size: 14px; }
+.lib .paper p { margin: 0 0 .5em; text-align: left; }
+.banner { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; max-width: 90vw; }
+.toast.on { opacity: 1; }
+.hidden { display: none !important; }
+.foot { color: var(--muted); font-size: 13px; padding: 0 18px 30px; max-width: 1400px; margin: 0 auto; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Typeset <i>&amp;</i> Co.</div>
+  <div class="money" id="money">R 0</div>
+  <div class="rate" id="rate">R 0 per second</div>
+  <div class="stars" id="stars"></div>
+  <div class="sp"></div>
+  <button class="iconbtn" id="theme" title="Switch light or dark">Dark</button>
+</header>
+<main class="wrap">
+  <section>
+    <div id="away" class="banner hidden"></div>
+    <div id="newtier" class="banner hidden"></div>
+    <div class="card" id="jobcard">
+      <div class="jobhead">
+        <div><span class="client" id="client"></span> <span class="tierlab" id="tierlab"></span></div>
+        <div class="paylab" id="paylab"></div>
+      </div>
+      <p class="brief" id="brief"></p>
+      <div class="lab">Target: make yours look exactly like this</div>
+      <div class="paper" id="target"></div>
+      <div class="lab" id="draftlab" style="margin-top:12px">What the client sent</div>
+      <pre class="draft" id="draft"></pre>
+      <div class="panes" style="margin-top:12px">
+        <div>
+          <div class="lab" id="srclab">Your LaTeX</div>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your LaTeX source"></textarea>
+        </div>
+        <div>
+          <div class="lab">Your version, as it would print</div>
+          <div class="paper mine" id="mine"></div>
+        </div>
+      </div>
+      <div id="libwrap" class="lib hidden" style="margin-top:12px">
+        <div class="lab">Reference library (keys to cite)</div>
+        <div class="paper" id="lib"></div>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="submit">Hand it in <span class="kbd">Ctrl+Enter</span></button>
+        <button class="btn" id="hint">Hint</button>
+        <button class="btn" id="reset">Clear</button>
+        <button class="btn" id="answer">Show answer</button>
+        <button class="btn" id="skip">Skip job</button>
+      </div>
+      <div class="fb" id="fb"></div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="skills" aria-selected="true">Skills</button>
+        <button class="tab" role="tab" data-tab="manual" aria-selected="false">Manual</button>
+        <button class="tab" role="tab" data-tab="hire" aria-selected="false">Hire</button>
+        <button class="tab" role="tab" data-tab="shop" aria-selected="false">Upgrades</button>
+        <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+      </div>
+      <div id="pane"></div>
+    </div>
+  </aside>
+</main>
+<footer class="foot">The clients, policies and numbers are made up for the game. Your progress stays in this browser.</footer>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script>
+// LaTeX subset engine: parses a document body, renders a preview, and checks a
+// player's answer against a target by comparing what the output looks like.
+(function (G) {
+'use strict';
+
+function getKatex() {
+  if (typeof window !== 'undefined' && window.katex) return window.katex;
+  if (typeof require === 'function') return require('katex');
+  throw new Error('KaTeX not loaded');
+}
+
+class TexError extends Error {
+  constructor(msg, at, tip) { super(msg); this.at = at; this.tip = tip || ''; }
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- small helpers ----------
+function readGroupAt(s, i) { // s[i] === '{'
+  let d = 0;
+  for (let j = i; j < s.length; j++) {
+    const c = s[j];
+    if (c === '\\') { j++; continue; }
+    if (c === '{') d++;
+    else if (c === '}') { d--; if (d === 0) return [s.slice(i + 1, j), j + 1]; }
+  }
+  return null;
+}
+const skipWsAt = (s, i) => { while (i < s.length && /\s/.test(s[i])) i++; return i; };
+
+function lev(a, b) {
+  const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+
+const TEXT_CMDS = ['textbf', 'textit', 'emph', 'underline', 'texttt', 'textsc', 'textrm', 'textup', 'textnormal', 'textsf', 'textmd',
+  'bfseries', 'itshape', 'ttfamily', 'normalfont', 'ldots', 'dots', 'LaTeX', 'TeX', 'textbackslash', 'textasciitilde', 'textasciicircum',
+  'textbar', 'textless', 'textgreater', 'textendash', 'textemdash', 'S', 'P', 'copyright', 'pounds', 'textdegree', 'quad', 'qquad',
+  'hspace', 'vspace', 'noindent', 'smallskip', 'medskip', 'bigskip', 'newpage', 'clearpage', 'newline', 'linebreak', 'label', 'ref',
+  'eqref', 'pageref', 'cite', 'citep', 'citet', 'section', 'subsection', 'subsubsection', 'begin', 'end', 'item', 'caption',
+  'includegraphics', 'centering', 'par', 'toprule', 'midrule', 'bottomrule', 'hline', 'cline', 'cmidrule', 'multicolumn',
+  'newcommand', 'renewcommand', 'DeclareMathOperator', 'hfill', 'raggedright', 'enspace', 'i', 'ss', 'o', 'ae', 'aa'];
+const ENVS = ['itemize', 'enumerate', 'center', 'table', 'figure', 'tabular', 'equation', 'equation*', 'align', 'align*', 'gather', 'gather*', 'displaymath', 'quote', 'flushleft', 'flushright'];
+const MATH_ONLY_ENVS = ['pmatrix', 'bmatrix', 'vmatrix', 'Bmatrix', 'Vmatrix', 'matrix', 'cases', 'aligned', 'gathered', 'array', 'split'];
+const BUILTIN = new Set([...TEXT_CMDS, 'frac', 'sqrt', 'sum', 'int', 'alpha', 'beta', 'mathbb', 'mathrm', 'text', 'left', 'right', 'operatorname']);
+const ACCENTS = { "'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', '=': '\u0304', '.': '\u0307', c: '\u0327', v: '\u030C', u: '\u0306', H: '\u030B' };
+const SYMBOLS = {
+  ldots: '…', dots: '…', textellipsis: '…', LaTeX: 'LaTeX', TeX: 'TeX', textbackslash: '\\', textasciitilde: '~', textasciicircum: '^',
+  textbar: '|', textless: '<', textgreater: '>', textendash: '–', textemdash: '—', textquotedblleft: '“', textquotedblright: '”',
+  S: '§', P: '¶', copyright: '©', pounds: '£', textdegree: '°', i: 'ı', ss: 'ß', o: 'ø', ae: 'æ', aa: 'å', AA: 'Å',
+  quad: ' ', qquad: ' ', enspace: ' ', textvisiblespace: '␣'
+};
+const IGNORE = new Set(['noindent', 'indent', 'smallskip', 'medskip', 'bigskip', 'newpage', 'clearpage', 'raggedright', 'hfill', 'vfill', 'null', 'relax', 'protect', 'small', 'normalsize', 'large', 'Large', 'footnotesize']);
+const STYLE_CMDS = { textbf: 'b+', textit: 'i+', emph: 'i^', underline: 'u+', texttt: 't+', textsc: 'c+', textrm: 't-', textup: 'i-', textnormal: '0', textsf: '', textmd: 'b-' };
+const DECLS = { bfseries: 'b+', itshape: 'i+', ttfamily: 't+', normalfont: '0', em: 'i^', bf: 'b+', it: 'i+', tt: 't+', scshape: 'c+', upshape: 'i-' };
+const RULES = ['toprule', 'midrule', 'bottomrule', 'hline', 'cline', 'cmidrule'];
+
+function applyStyle(st, op) {
+  if (!op) return st;
+  if (op === '0') return '';
+  const [ch, how] = [op[0], op[1]];
+  let set = new Set(st.split('').filter(Boolean));
+  if (how === '+') set.add(ch); else if (how === '-') set.delete(ch); else if (how === '^') { if (set.has(ch)) set.delete(ch); else set.add(ch); }
+  return [...set].sort().join('');
+}
+
+function suggest(name, list) {
+  let best = null, bd = 3;
+  for (const k of list) { const d = lev(name, k); if (d < bd) { bd = d; best = k; } }
+  return best && bd <= (name.length > 4 ? 2 : 1) ? best : null;
+}
+
+// ---------- preprocessing ----------
+function stripComments(s) {
+  let o = '', i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '\\') { o += s.slice(i, i + 2); i += 2; continue; }
+    if (c === '%') { while (i < s.length && s[i] !== '\n') i++; i++; while (i < s.length && (s[i] === ' ' || s[i] === '\t')) i++; continue; }
+    o += c; i++;
+  }
+  return o;
+}
+function stripPreamble(s) {
+  return s.replace(/\\documentclass\s*(\[[^\]]*\])?\s*\{[^}]*\}/g, '')
+    .replace(/\\usepackage\s*(\[[^\]]*\])?\s*\{[^}]*\}/g, '')
+    .replace(/\\(begin|end)\s*\{document\}/g, '')
+    .replace(/\\maketitle(?![A-Za-z])/g, '')
+    .replace(/\\bibliographystyle\s*\{[^}]*\}/g, '')
+    .replace(/\\bibliography\s*\{[^}]*\}/g, '');
+}
+function extractMacros(s) {
+  const macros = {}; let out = '', i = 0;
+  const re = /\\(newcommand|renewcommand|providecommand|DeclareMathOperator)\*?/y;
+  while (i < s.length) {
+    if (s[i] === '\\') {
+      re.lastIndex = i; const m = re.exec(s);
+      if (m && !/[A-Za-z]/.test(s[i + m[0].length] || '')) {
+        const kind = m[1]; let j = skipWsAt(s, i + m[0].length), name;
+        if (s[j] === '{') {
+          const g = readGroupAt(s, j); if (!g) throw new TexError(`\\${kind} is missing a closing }`, i);
+          name = g[0].trim(); j = g[1];
+        } else {
+          const mm = /^\\[A-Za-z]+/.exec(s.slice(j)); if (!mm) throw new TexError(`\\${kind} needs a command name, like \\${kind}{\\E}{...}`, i);
+          name = mm[0]; j += name.length;
+        }
+        if (!/^\\[A-Za-z]+$/.test(name)) throw new TexError(`"${name}" isn't a valid command name`, i, 'A command name is a backslash followed by letters only, like \\E or \\ann.');
+        let n = 0; j = skipWsAt(s, j);
+        if (kind !== 'DeclareMathOperator' && s[j] === '[') {
+          const k = s.indexOf(']', j); n = parseInt(s.slice(j + 1, k), 10);
+          if (!(n >= 0 && n <= 9)) throw new TexError(`The number of arguments for ${name} must be 0 to 9`, i);
+          j = skipWsAt(s, k + 1);
+          if (s[j] === '[') { const k2 = s.indexOf(']', j); j = skipWsAt(s, k2 + 1); }
+        }
+        if (s[j] !== '{') throw new TexError(`${name} needs its definition in braces after it`, i, `For example: \\${kind}{${name}}{\\mathbb{E}}`);
+        const g = readGroupAt(s, j); if (!g) throw new TexError(`The definition of ${name} is missing a closing }`, i);
+        let body = g[0];
+        if (kind === 'DeclareMathOperator') body = '\\operatorname{' + body + '}';
+        const used = Math.max(0, ...[...body.matchAll(/#([1-9])/g)].map(x => +x[1]));
+        if (used > n) throw new TexError(`${name} uses #${used} but was declared with [${n}] arguments`, i, `Write \\newcommand{${name}}[${used}]{...}`);
+        const bare = name.slice(1);
+        if (kind === 'newcommand' && (macros[name] || BUILTIN.has(bare))) throw new TexError(`Command ${name} already defined`, i, `Pick another name, or use \\renewcommand to change an existing one.`);
+        macros[name] = { n, body }; i = g[1]; continue;
+      }
+      out += s.slice(i, i + 2); i += 2; continue;
+    }
+    out += s[i]; i++;
+  }
+  return { src: out, macros };
+}
+function expandMacros(s, macros) {
+  if (!Object.keys(macros).length) return s;
+  let count = 0;
+  for (let pass = 0; pass < 30; pass++) {
+    let changed = false, out = '', i = 0;
+    while (i < s.length) {
+      if (s[i] === '\\') {
+        const mm = /^\\([A-Za-z]+)/.exec(s.slice(i, i + 64));
+        if (mm && macros[mm[0]]) {
+          const def = macros[mm[0]]; let j = i + mm[0].length; const args = [];
+          for (let k = 0; k < def.n; k++) {
+            j = skipWsAt(s, j);
+            if (s[j] === '{') { const g = readGroupAt(s, j); if (!g) throw new TexError(`An argument of ${mm[0]} is missing its closing }`, i); args.push(g[0]); j = g[1]; }
+            else if (s[j] === '\\') { const t = /^\\([A-Za-z]+|.)/.exec(s.slice(j)); args.push(t[0]); j += t[0].length; }
+            else if (j < s.length && s[j] !== '}') { args.push(s[j]); j++; }
+            else throw new TexError(`${mm[0]} needs ${def.n} argument${def.n > 1 ? 's' : ''} in braces`, i);
+          }
+          if (def.n === 0) while (s[j] === ' ' || s[j] === '\t') j++;
+          let body = def.body.replace(/#([1-9])/g, (_, d) => args[d - 1] ?? '');
+          if (/\\[A-Za-z]+$/.test(body) && /[A-Za-z]/.test(s[j] || '')) body += ' ';
+          out += body; i = j; changed = true;
+          if (++count > 400) throw new TexError('Your commands keep expanding forever (does a command use itself?)', i);
+          continue;
+        }
+        const len = mm ? mm[0].length : 2; out += s.slice(i, i + len); i += len; continue;
+      }
+      out += s[i]; i++;
+    }
+    s = out; if (!changed) break;
+  }
+  return s;
+}
+
+// ---------- maths ----------
+function cleanKatex(msg) {
+  return msg.replace(/^KaTeX parse error:\s*/, '').replace(/\u0332/g, '').replace(/\s+at position \d+:.*$/s, '').replace(/\s+at end of input:.*$/s, '').trim();
+}
+function normMML(h) {
+  let s = h.replace(/<annotation[\s\S]*?<\/annotation>/g, '');
+  s = s.replace(/<\/?(span|math|semantics|mrow|mstyle|mpadded|mphantom)\b[^>]*>/g, '');
+  s = s.replace(/<mspace[^>]*\/?>(<\/mspace>)?/g, '');
+  s = s.replace(/<mtext>([^<]*)<\/mtext>/g, (m, t) => { t = t.replace(/[\s\u00a0]+/g, ' ').trim(); return t ? '<mi N>' + t + '</mi>' : ''; });
+  s = s.replace(/<(\w+)((?:\s+[\w-]+="[^"]*")*)\s*(\/?)>/g, (m, tag, attrs, sl) => {
+    const mv = /mathvariant="([^"]*)"/.exec(attrs);
+    let a = '';
+    if (mv) a = mv[1] === 'normal' ? ' N' : ' v="' + mv[1] + '"';
+    return '<' + tag + a + sl + '>';
+  });
+  s = s.replace(/<mi N>/g, '<mi N>');
+  s = s.replace(/<mi>([^<]{2,})<\/mi>/g, '<mi N>$1</mi>');
+  s = s.replace(/<mo>[\u2061\u2062\u2063]<\/mo>/g, '');
+  // merge runs of upright letters (\mathrm{Var}, \text{Var}, \operatorname{Var} look alike)
+  s = s.replace(/(?:<mi N>[^<]*<\/mi>){2,}/g, m => '<mi N>' + [...m.matchAll(/<mi N>([^<]*)<\/mi>/g)].map(x => x[1]).join('') + '</mi>');
+  return s.replace(/\s+/g, '');
+}
+function mathML(tex, display) {
+  const K = getKatex();
+  return normMML(K.renderToString(tex, { output: 'mathml', displayMode: display, throwOnError: true, strict: 'ignore', trust: false }));
+}
+function mathHTML(tex, display) {
+  try { return getKatex().renderToString(tex, { displayMode: display, throwOnError: false, strict: 'ignore', trust: false }); }
+  catch (e) { return '<span class="err">' + esc(tex) + '</span>'; }
+}
+function mathTip(msg) {
+  if (/Undefined control sequence/.test(msg)) return 'Check the spelling of the command. Every command starts with a backslash.';
+  if (/Expected '}'|Missing close brace|Expected group/.test(msg)) return 'Count your braces: every { needs a matching }.';
+  if (/Double subscript|Double superscript/.test(msg)) return 'Group the script in braces, like x_{ij} or x^{2k}.';
+  if (/Expected '\\right'/.test(msg)) return 'Every \\left( needs a matching \\right).';
+  if (/Misplaced &|alignment/.test(msg)) return '& only works inside aligned environments like align*, pmatrix or cases.';
+  return '';
+}
+function splitTop(body) { // split on \\ outside braces and nested environments
+  const rows = []; let d = 0, envd = 0, start = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === '\\') {
+      if (body.startsWith('\\begin', i)) envd++;
+      else if (body.startsWith('\\end', i)) envd--;
+      else if (body[i + 1] === '\\' && d === 0 && envd === 0) {
+        rows.push(body.slice(start, i)); i++;
+        let j = i + 1; const m = /^\s*\[[^\]]*\]/.exec(body.slice(j)); if (m) j += m[0].length;
+        start = j; i = j - 1; continue;
+      }
+      i++; continue;
+    }
+    if (c === '{') d++; else if (c === '}') d--;
+  }
+  rows.push(body.slice(start));
+  return rows;
+}
+
+// ---------- parser ----------
+class Parser {
+  constructor(src, opts) {
+    this.s = src; this.i = 0; this.opts = opts || {};
+    this.labels = {}; this.cur = ''; this.c = { sec: 0, sub: 0, ssub: 0, eq: 0, fig: 0, tab: 0 }; this.warn = [];
+  }
+  err(msg, tip, at) { throw new TexError(msg, at ?? this.i, tip); }
+  eof() { return this.i >= this.s.length; }
+  peek(n = 0) { return this.s[this.i + n]; }
+  skipWs() { while (!this.eof() && /\s/.test(this.peek())) this.i++; }
+  skipAfterWord() {
+    while (this.peek() === ' ' || this.peek() === '\t') this.i++;
+    if (this.peek() === '\n') { let j = this.i + 1; while (this.s[j] === ' ' || this.s[j] === '\t' || this.s[j] === '\r') j++; if (this.s[j] !== '\n') this.i = j; }
+  }
+  readCmdName() {
+    const s = this.s; let j = this.i + 1;
+    if (j >= s.length) this.err('A lone backslash at the very end', 'Delete it, or write \\textbackslash{} if you want a backslash in the text.');
+    if (/[A-Za-z]/.test(s[j])) {
+      while (j < s.length && /[A-Za-z]/.test(s[j])) j++;
+      let name = s.slice(this.i + 1, j);
+      if (s[j] === '*' && /^(sub)*section$/.test(name)) { name += '*'; j++; }
+      this.i = j; return { name, word: true };
+    }
+    this.i = j + 1; return { name: s[j], word: false };
+  }
+  readRawGroup(what) {
+    this.skipWs();
+    if (this.peek() !== '{') this.err(`Expected { here${what ? ' for ' + what : ''}`, 'Arguments go in braces, like \\label{fig:claims}.');
+    const g = readGroupAt(this.s, this.i); if (!g) this.err('A { never closes: add the matching }');
+    this.i = g[1]; return g[0];
+  }
+  readOpt() {
+    const save = this.i; this.skipWs();
+    if (this.peek() !== '[') { this.i = save; return null; }
+    let d = 0;
+    for (let j = this.i; j < this.s.length; j++) {
+      if (this.s[j] === '{') d++; else if (this.s[j] === '}') d--;
+      else if (this.s[j] === ']' && d === 0) { const v = this.s.slice(this.i + 1, j); this.i = j + 1; return v; }
+    }
+    this.err('A [ never closes: add the matching ]');
+  }
+  setLabel(key) {
+    key = key.trim(); if (!key) this.err('\\label needs a name, like \\label{eq:pv}');
+    if (key in this.labels) this.warn.push(`The label "${key}" is used twice, so references to it are ambiguous.`);
+    this.labels[key] = this.cur;
+  }
+
+  parseDoc() {
+    const r = this.parseFlow({});
+    return r.blocks;
+  }
+
+  parseFlow(ctx) {
+    const blocks = []; let runs = [];
+    const flush = () => {
+      if (runs.some(r => r.k !== 'txt' || r.s.trim())) {
+        const f = runs[0], l = runs[runs.length - 1];
+        if (f.k === 'txt') f.s = f.s.replace(/^\s+/, '');
+        if (l.k === 'txt') l.s = l.s.replace(/\s+$/, '');
+        blocks.push({ t: 'p', runs: runs.filter(r => r.k !== 'txt' || r.s) });
+      }
+      runs = [];
+    };
+    const ictx = { st: '' };
+    while (!this.eof()) {
+      const c = this.peek();
+      if (/\s/.test(c)) {
+        let nl = 0; while (!this.eof() && /\s/.test(this.peek())) { if (this.peek() === '\n') nl++; this.i++; }
+        if (nl >= 2) flush(); else pushTxt(runs, ' ', ictx.st);
+        continue;
+      }
+      if (c === '\\') {
+        const save = this.i; const { name, word } = this.readCmdName();
+        if (word) {
+          if (name === 'end') {
+            const env = this.readRawGroup('the environment name').trim();
+            if (ctx.env && env === ctx.env) { flush(); return { blocks, stop: 'end' }; }
+            this.i = save;
+            this.err(ctx.env ? `\\begin{${ctx.env}} was ended by \\end{${env}}` : `\\end{${env}} has no matching \\begin{${env}}`, ctx.env ? `Close environments in the reverse order you opened them.` : '');
+          }
+          if (name === 'item') {
+            if (ctx.list) { this.i = save; flush(); return { blocks, stop: 'item' }; }
+            this.i = save; this.err('\\item can only go inside an itemize or enumerate list');
+          }
+          if (name === 'begin') { flush(); const env = this.readRawGroup('the environment name').trim(); blocks.push(...this.parseEnv(env, ctx, save)); continue; }
+          if (/^(sub)*section\*?$/.test(name)) {
+            if (ctx.list || ctx.float) { this.i = save; this.err(`\\${name} can't go inside a ${ctx.list ? 'list' : ctx.float}`); }
+            flush(); blocks.push(this.parseSection(name)); continue;
+          }
+          if (name === 'par') { this.skipAfterWord(); flush(); continue; }
+          if (name === 'caption') {
+            if (!ctx.float) { this.i = save; this.err('\\caption only works inside a figure or table environment', 'Wrap it in \\begin{figure} ... \\end{figure} or \\begin{table} ... \\end{table}.'); }
+            flush(); blocks.push(this.parseCaption(ctx)); continue;
+          }
+          if (name === 'includegraphics') { flush(); blocks.push(this.parseGraphic()); continue; }
+          if (name === 'centering') { this.skipAfterWord(); if (ctx.flags) ctx.flags.centered = true; continue; }
+          if (RULES.includes(name)) { this.i = save; this.err(`\\${name} only works inside a tabular`); }
+          this.i = save;
+        } else {
+          if (name === '[') { flush(); blocks.push(this.parseDisplay('\\]', save)); continue; }
+          this.i = save;
+        }
+      }
+      if (c === '$' && this.peek(1) === '$') { flush(); const at = this.i; this.i += 2; blocks.push(this.parseDisplay('$$', at)); continue; }
+      if (c === '}') this.err("Too many }'s: this closing brace has no opening one");
+      this.readInline(ictx, runs);
+    }
+    if (ctx.env) this.err(`\\begin{${ctx.env}} never ended`, `Add \\end{${ctx.env}}.`);
+    flush();
+    return { blocks, stop: 'eof' };
+  }
+
+  readInline(ctx, runs) {
+    const s = this.s, c = s[this.i];
+    if (/\s/.test(c)) {
+      while (!this.eof() && /\s/.test(this.peek())) this.i++;
+      pushTxt(runs, ' ', ctx.st); return;
+    }
+    if (c === '\\') return this.inlineCmd(ctx, runs);
+    if (c === '{') { this.i++; this.parseGroupInto({ ...ctx }, runs); return; }
+    if (c === '}') this.err("Too many }'s: this closing brace has no opening one");
+    if (c === '$') {
+      if (s[this.i + 1] === '$') this.err('Display maths ($$) has to stand on its own, not inside a command or table cell');
+      runs.push(this.parseInlineMath('$', ctx.st)); return;
+    }
+    if (c === '&') this.err('Misplaced alignment tab character &', 'In normal text, write \\& to get an ampersand. A bare & only works in tables and aligned maths.');
+    if (c === '#') this.err("You can't use the macro parameter character # in normal text", 'Write \\# to get a hash sign.');
+    if (c === '_' || c === '^') this.err(`Missing $ inserted: a bare ${c} only works in maths`, c === '_' ? 'Write \\_ for an underscore in text, or put the formula in $...$.' : 'Write \\textasciicircum{} for a ^ in text, or put the formula in $...$.');
+    if (c === '~') { this.i++; pushTxt(runs, ' ', ctx.st); return; }
+    if (c === '-') {
+      if (s.startsWith('---', this.i)) { this.i += 3; pushTxt(runs, '—', ctx.st); return; }
+      if (s.startsWith('--', this.i)) { this.i += 2; pushTxt(runs, '–', ctx.st); return; }
+    }
+    if (c === '`') { if (s[this.i + 1] === '`') { this.i += 2; pushTxt(runs, '“', ctx.st); return; } this.i++; pushTxt(runs, '‘', ctx.st); return; }
+    if (c === "'") { if (s[this.i + 1] === "'") { this.i += 2; pushTxt(runs, '”', ctx.st); return; } this.i++; pushTxt(runs, '’', ctx.st); return; }
+    if (c === '"') { this.i++; pushTxt(runs, '”', ctx.st); return; }
+    this.i++; pushTxt(runs, c, ctx.st);
+  }
+
+  parseGroupInto(ctx, runs) {
+    const start = this.i - 1;
+    while (true) {
+      if (this.eof()) this.err('A { never closes: add the matching }', '', start);
+      const c = this.peek();
+      if (c === '}') { this.i++; return; }
+      if (this.s.startsWith('\\\\', this.i) && ctx.cell) this.err('A { in this table cell never closes before the end of the row');
+      if (c === '&' && ctx.cell) this.err('A { in this table cell never closes before the next &');
+      this.readInline(ctx, runs);
+    }
+  }
+
+  inlineCmd(ctx, runs) {
+    const at = this.i; const { name, word } = this.readCmdName();
+    const txt = t => pushTxt(runs, t, ctx.st);
+    if (!word) {
+      if ('%$&#_{}'.includes(name)) return txt(name);
+      if (name === '\\') { this.readOpt(); runs.push({ k: 'br' }); return; }
+      if (name === ' ' || name === '\n' || name === ',' || name === ';' || name === ':') return txt(' ');
+      if (name === '!' || name === '-' || name === '/' || name === '@') return;
+      if (name === '(') { runs.push(this.parseInlineMath('\\)', ctx.st)); return; }
+      if (name === '[') { this.i = at; this.err('Display maths \\[ ... \\] has to stand on its own, not inside a command or table cell'); }
+      if (ACCENTS[name]) return txt(this.readAccent(name));
+      if (name === ')' || name === ']') { this.i = at; this.err(`\\${name} has no matching \\${name === ')' ? '(' : '['}`); }
+      this.i = at; this.err(`Undefined control sequence \\${name}`);
+    }
+    if (ACCENTS[name]) { return txt(this.readAccent(name)); }
+    if (name === 'verb' || name === 'path' || name === 'url') {
+      const s = this.s; let raw;
+      if (name === 'verb') {
+        const d = s[this.i];
+        if (!d || /[\sA-Za-z*{]/.test(d)) { this.i = at; this.err('\\verb needs a delimiter character around its text', 'Write it like \\verb|C:\\Users\\me| using the same character at both ends.'); }
+        const e = s.indexOf(d, this.i + 1);
+        if (e < 0 || s.slice(this.i + 1, e).includes('\n')) { this.i = at; this.err('\\verb text has no closing delimiter on the same line', 'End it with the same character you started with, like \\verb|text|.'); }
+        raw = s.slice(this.i + 1, e); this.i = e + 1;
+      } else {
+        this.skipWs();
+        if (s[this.i] !== '{') { this.i = at; this.err(`\\${name} needs its text in braces, like \\${name}{C:\\Users\\me}`); }
+        const e = s.indexOf('}', this.i + 1);
+        if (e < 0) { this.i = at; this.err('Missing } after \\' + name); }
+        raw = s.slice(this.i + 1, e); this.i = e + 1;
+      }
+      pushTxt(runs, raw, applyStyle(ctx.st, 't+')); return;
+    }
+    if (name in STYLE_CMDS) {
+      const st = applyStyle(ctx.st, STYLE_CMDS[name]);
+      this.skipWs();
+      if (this.peek() === '{') { this.i++; this.parseGroupInto({ ...ctx, st }, runs); }
+      else if (!this.eof()) this.readInline({ ...ctx, st }, runs);
+      return;
+    }
+    if (name in DECLS) { this.skipAfterWord(); ctx.st = applyStyle(ctx.st, DECLS[name]); return; }
+    this.skipAfterWord();
+    if (name in SYMBOLS) return txt(SYMBOLS[name]);
+    if (IGNORE.has(name)) return;
+    if (name === 'hspace' || name === 'vspace') { if (this.peek() === '*') this.i++; this.readRawGroup(); return; }
+    if (name === 'newline' || name === 'linebreak') { runs.push({ k: 'br' }); return; }
+    if (name === 'label') { this.setLabel(this.readRawGroup('the label name')); return; }
+    if (name === 'ref' || name === 'eqref' || name === 'pageref' || name === 'autoref') {
+      const key = this.readRawGroup('the label name').trim(); runs.push({ k: 'ref', key, eq: name === 'eqref', st: ctx.st }); return;
+    }
+    if (name === 'cite' || name === 'citep' || name === 'citet' || name === 'parencite' || name === 'textcite') {
+      const note = this.readOpt(); const keys = this.readRawGroup('the citation key').split(',').map(k => k.trim()).filter(Boolean);
+      if (!keys.length) this.err('\\cite needs a key, like \\cite{gerber1997}');
+      runs.push({ k: 'cite', keys, note, st: ctx.st }); return;
+    }
+    if (RULES.includes(name)) { this.i = at; this.err(`\\${name} has to come at the start of a table row, right after \\\\`, 'Did you forget the \\\\ at the end of the row before it?'); }
+    if (name === 'multicolumn') { this.i = at; this.err('\\multicolumn has to be the very first thing in its table cell'); }
+    if (/^(sub)*section$/.test(name) || ['begin', 'end', 'item', 'caption', 'includegraphics', 'par', 'centering'].includes(name)) {
+      this.i = at; this.err(`\\${name} can't go here (inside braces, a command or a table cell)`, 'Check for a missing } before it.');
+    }
+    if (name === 'footnote' || name === 'title' || name === 'author') { this.i = at; this.err(`\\${name} isn't part of this game yet`); }
+    this.i = at;
+    const sug = suggest(name, TEXT_CMDS);
+    this.err(`Undefined control sequence \\${name}`, sug ? `Did you mean \\${sug}?` : (/^(frac|sqrt|alpha|beta|sum|int|mathbb|le|ge|infty|times|cdot|lambda|mu|sigma|delta)/.test(name) ? `\\${name} is a maths command: put it inside $...$.` : 'Check the spelling. LaTeX is case-sensitive.'));
+  }
+
+  readAccent(name) {
+    this.skipWs(); let ch;
+    if (this.peek() === '{') { ch = this.readRawGroup().trim(); if (ch === '\\i') ch = 'i'; }
+    else if (this.peek() === '\\') { const m = /^\\([A-Za-z]+)/.exec(this.s.slice(this.i)); ch = m && m[1] === 'i' ? 'i' : ''; this.i += m ? m[0].length : 1; }
+    else { ch = this.peek(); this.i++; }
+    return (ch + ACCENTS[name]).normalize('NFC');
+  }
+
+  parseInlineMath(close, st) {
+    const start = this.i; this.i += close === '$' ? 1 : 2;
+    let j = this.i, end = -1;
+    for (; j < this.s.length; j++) {
+      const c = this.s[j];
+      if (close === '$') {
+        if (c === '\\') { j++; continue; }
+        if (c === '$') { end = j; break; }
+      } else if (this.s.startsWith('\\)', j)) { end = j; break; } else if (c === '\\') j++;
+      if (c === '\n' && /^\n\s*\n/.test(this.s.slice(j))) break;
+    }
+    if (end < 0) { this.i = start; this.err(close === '$' ? 'Missing $: this bit of maths never closes' : 'Missing \\): this bit of maths never closes', close === '$' ? 'Inline maths needs a $ at both ends, like $x^2$. If you wanted a dollar sign, write \\$.' : ''); }
+    const tex = this.s.slice(this.i, end);
+    this.i = end + (close === '$' ? 1 : 2);
+    if (!tex.trim()) { this.i = start; this.err('Empty maths ($$ with nothing in it)', 'If you wanted a dollar sign in the text, write \\$.'); }
+    return { k: 'math', tex, mml: this.mml(tex, false, start), st };
+  }
+  mml(tex, display, at) {
+    try { return mathML(tex.replace(/\\(label|tag)\{[^}]*\}|\\nonumber|\\notag/g, ''), display); }
+    catch (e) { this.i = at; this.err('Maths error: ' + cleanKatex(e.message || String(e)) + `  (in ${tex.trim().slice(0, 40)})`, mathTip(e.message || '')); }
+  }
+
+  parseDisplay(close, at) {
+    const end = this.s.indexOf(close, this.i);
+    if (end < 0) { this.i = at; this.err(close === '$$' ? 'Missing $$: this display maths never closes' : 'Missing \\]: this display maths never closes'); }
+    const tex = this.s.slice(this.i, end); this.i = end + close.length;
+    if (!tex.trim()) { this.i = at; this.err('Empty display maths'); }
+    if (/\\label\{/.test(tex)) this.warn.push('A \\label inside \\[ ... \\] gets no number. Use \\begin{equation} if you want to refer to it.');
+    return { t: 'math', kind: close === '$$' ? 'dollars' : 'display', src: tex.trim(), rows: 1, nums: [null], mml: this.mml(tex, true, at) };
+  }
+
+  parseEnv(env, ctx, at) {
+    if (env === 'itemize' || env === 'enumerate') return [this.parseList(env)];
+    if (env === 'center') { const flags = ctx.flags; const r = this.parseFlow({ env, float: ctx.float, flags }); return [{ t: 'center', blocks: r.blocks }]; }
+    if (env === 'flushleft' || env === 'flushright') { return this.parseFlow({ env, float: ctx.float, flags: ctx.flags }).blocks; }
+    if (env === 'quote') { const r = this.parseFlow({ env }); return [{ t: 'quote', blocks: r.blocks }]; }
+    if (/^(table|figure)\*?$/.test(env)) {
+      if (ctx.float) { this.i = at; this.err(`A ${env} can't go inside another ${ctx.float}`); }
+      this.readOpt(); const flags = { centered: false }; const kind = env.replace('*', '');
+      const r = this.parseFlow({ env, float: kind, flags });
+      return [{ t: 'float', kind, centered: flags.centered, items: r.blocks }];
+    }
+    if (env === 'tabular') return [this.parseTabular()];
+    if (/^(equation|align|gather)\*?$|^displaymath$/.test(env)) return [this.parseMathEnv(env, at)];
+    this.i = at;
+    if (MATH_ONLY_ENVS.includes(env)) this.err(`${env} only works inside maths`, `Put it inside display maths: \\[ \\begin{${env}} ... \\end{${env}} \\]`);
+    const sug = suggest(env, ENVS);
+    this.err(`Unknown environment "${env}"`, sug ? `Did you mean ${sug}?` : '');
+  }
+
+  parseMathEnv(env, at) {
+    const open = `\\begin{${env}}`, close = `\\end{${env}}`;
+    let depth = 1, j = this.i, end = -1;
+    while (j < this.s.length) {
+      const o = this.s.indexOf(open, j), c = this.s.indexOf(close, j);
+      if (c < 0) break;
+      if (o >= 0 && o < c) { depth++; j = o + open.length; continue; }
+      depth--; if (depth === 0) { end = c; break; } j = c + close.length;
+    }
+    if (end < 0) { this.i = at; this.err(`\\begin{${env}} never ended`, `Add ${close}.`); }
+    const body = this.s.slice(this.i, end); this.i = end + close.length;
+    const numbered = !env.endsWith('*') && env !== 'displaymath';
+    const multi = /^(align|gather)/.test(env);
+    let rows = multi ? splitTop(body) : [body];
+    if (multi && rows.length > 1 && !rows[rows.length - 1].trim()) rows.pop();
+    if (!multi && splitTop(body).length > 1) { this.i = at; this.err(`\\\\ (a line break) isn't allowed inside ${env}`, `For several lines, use \\begin{align${numbered ? '' : '*'}} ... \\end{align${numbered ? '' : '*'}}.`); }
+    const nums = [];
+    const clean = rows.map(r => {
+      const labels = [...r.matchAll(/\\label\s*\{([^}]*)\}/g)].map(m => m[1]);
+      const tag = /\\tag\s*\{([^}]*)\}/.exec(r);
+      const nonum = /\\(nonumber|notag)(?![A-Za-z])/.test(r);
+      let num = null;
+      if (numbered && !nonum) { if (tag) num = tag[1]; else { this.c.eq++; num = String(this.c.eq); } }
+      else if (tag) num = tag[1];
+      if (num != null) this.cur = num;
+      for (const l of labels) { if (num == null) this.warn.push(`The label "${l}" is on a line with no number, so \\ref to it shows the wrong thing.`); this.setLabel(l); }
+      nums.push(num);
+      return r.replace(/\\label\s*\{[^}]*\}|\\tag\s*\{[^}]*\}|\\nonumber|\\notag/g, '');
+    });
+    if (!clean.join('').trim()) { this.i = at; this.err(`The ${env} environment is empty`); }
+    const src = multi ? `\\begin{${env.startsWith('gather') ? 'gathered' : 'aligned'}}${clean.join('\\\\')}\\end{${env.startsWith('gather') ? 'gathered' : 'aligned'}}` : clean[0].trim();
+    if (!multi && /(^|[^\\])&/.test(src.replace(/\\begin\{(\w+\*?)\}[\s\S]*?\\end\{\1\}/g, ''))) { this.i = at; this.err(`& only works in align, not ${env}`, 'Use \\begin{align*} if you want to line things up.'); }
+    return { t: 'math', kind: env, src, rows: clean.length, nums, mml: this.mml(src, true, at) };
+  }
+
+  parseList(env) {
+    const ord = env === 'enumerate'; this.readOpt();
+    const items = [];
+    while (true) {
+      this.skipWs();
+      if (this.eof()) this.err(`\\begin{${env}} never ended`, `Add \\end{${env}}.`);
+      if (/^\\end(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 5))) {
+        const save = this.i; this.i += 4; const e = this.readRawGroup().trim();
+        if (e !== env) { this.i = save; this.err(`\\begin{${env}} was ended by \\end{${e}}`); }
+        break;
+      }
+      if (!/^\\item(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 6))) this.err("Something's wrong: perhaps a missing \\item", 'Every entry in a list starts with \\item.');
+      this.i += 5; const lab = this.readOpt();
+      const r = this.parseFlow({ env, list: true });
+      items.push({ label: lab, blocks: r.blocks });
+      if (r.stop === 'end') break;
+    }
+    if (!items.length) this.err(`The ${env} list is empty`, 'Add at least one \\item.');
+    return { t: 'list', ord, items };
+  }
+
+  parseSection(name) {
+    const star = name.endsWith('*'); const base = name.replace('*', '');
+    const lvl = { section: 1, subsection: 2, subsubsection: 3 }[base];
+    this.readOpt(); this.skipWs();
+    if (this.peek() !== '{') this.err(`\\${name} needs a title in braces, like \\${name}{Results}`);
+    let num = null;
+    if (!star) {
+      const c = this.c;
+      if (lvl === 1) { c.sec++; c.sub = 0; c.ssub = 0; num = '' + c.sec; }
+      else if (lvl === 2) { c.sub++; c.ssub = 0; num = c.sec + '.' + c.sub; }
+      else { c.ssub++; num = c.sec + '.' + c.sub + '.' + c.ssub; }
+      this.cur = num;
+    }
+    this.i++; const runs = []; this.parseGroupInto({ st: '' }, runs);
+    return { t: 'h', lvl, star, num, runs };
+  }
+
+  parseCaption(ctx) {
+    this.readOpt(); this.skipWs();
+    if (this.peek() !== '{') this.err('\\caption needs its text in braces');
+    const n = ctx.float === 'figure' ? ++this.c.fig : ++this.c.tab;
+    this.cur = String(n);
+    this.i++; const runs = []; this.parseGroupInto({ st: '' }, runs);
+    return { t: 'caption', kind: ctx.float, num: String(n), runs };
+  }
+
+  parseGraphic() {
+    const opt = this.readOpt(); const file = this.readRawGroup('the file name').trim();
+    if (!file) this.err('\\includegraphics needs a file name, like {claims.png}');
+    let width = null;
+    if (opt) {
+      const m = /width\s*=\s*([0-9]*\.?[0-9]*)\s*\\(textwidth|linewidth|columnwidth)/.exec(opt);
+      if (m) width = Math.round(parseFloat(m[1] || '1') * 100) / 100;
+      else if (/width/.test(opt)) width = opt.replace(/\s+/g, '');
+      else if (/scale/.test(opt)) width = opt.replace(/\s+/g, '');
+    }
+    return { t: 'img', file, width };
+  }
+
+  parseTabular() {
+    this.readOpt(); this.skipWs();
+    if (this.peek() !== '{') this.err('\\begin{tabular} needs a column spec, like {lcr}', 'Each letter is one column: l = left, c = centre, r = right.');
+    const specRaw = this.readRawGroup();
+    const spec = this.parseSpec(specRaw);
+    const rows = []; let pending = [];
+    while (true) {
+      this.skipWs();
+      if (this.eof()) this.err('\\begin{tabular} never ended', 'Add \\end{tabular}.');
+      if (/^\\end(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 5))) {
+        const save = this.i; this.i += 4; const e = this.readRawGroup().trim();
+        if (e !== 'tabular') { this.i = save; this.err(`\\begin{tabular} was ended by \\end{${e}}`); }
+        break;
+      }
+      const rm = /^\\(toprule|midrule|bottomrule|hline|cline|cmidrule)(?![A-Za-z])/.exec(this.s.slice(this.i, this.i + 12));
+      if (rm) {
+        this.i += rm[0].length; let arg = '';
+        if (rm[1] === 'cmidrule') { const o = /^\s*\(([lr]*)\)/.exec(this.s.slice(this.i)); if (o) this.i += o[0].length; }
+        if (rm[1] === 'cline' || rm[1] === 'cmidrule') arg = this.readRawGroup('the columns, like {2-3}').replace(/\s/g, '');
+        else this.readOpt();
+        pending.push(rm[1] === 'cline' || rm[1] === 'cmidrule' ? rm[1] + ':' + arg : rm[1]);
+        continue;
+      }
+      const cells = []; let ended = false;
+      while (true) {
+        cells.push(this.parseCell());
+        if (this.peek() === '&') { this.i++; continue; }
+        if (this.s.startsWith('\\\\', this.i)) { this.i += 2; this.readOpt(); ended = true; }
+        break;
+      }
+      const empty = cells.length === 1 && !cells[0].runs.some(r => r.k !== 'txt' || r.s.trim()) && !cells[0].span;
+      if (!empty) {
+        const ncol = cells.reduce((a, c) => a + (c.span || 1), 0);
+        if (ncol > spec.cols.length) this.err(`Extra alignment tab: a row has ${ncol} cells but your column spec {${specRaw}} only has ${spec.cols.length} column${spec.cols.length > 1 ? 's' : ''}`, 'Add a letter to the spec for each column, or remove a &.');
+        rows.push({ rules: pending, cells }); pending = [];
+      } else if (!ended && pending.length === 0) { /* trailing whitespace before \end */ }
+    }
+    return { t: 'tabular', spec, rows, after: pending };
+  }
+  parseSpec(raw) {
+    const cols = []; let str = ''; const s = raw.replace(/\s+/g, '');
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if ('lcr'.includes(c)) { cols.push(c); str += c; }
+      else if (c === '|') str += '|';
+      else if ('pmb'.includes(c) && s[i + 1] === '{') { const g = readGroupAt(s, i + 1); cols.push('p'); str += 'p'; i = g ? g[1] - 1 : s.length; }
+      else if (c === '@' && s[i + 1] === '{') { const g = readGroupAt(s, i + 1); i = g ? g[1] - 1 : s.length; }
+      else if (c === '*' && s[i + 1] === '{') {
+        const g1 = readGroupAt(s, i + 1); const g2 = g1 && readGroupAt(s, g1[1]);
+        if (!g2) this.err('Bad *{n}{...} in the column spec');
+        const inner = this.parseSpec(g2[0]); for (let k = 0; k < +g1[0]; k++) { cols.push(...inner.cols); str += inner.str; }
+        i = g2[1] - 1;
+      }
+      else this.err(`Unknown column type "${c}" in the tabular spec {${raw}}`, 'Use l (left), c (centre) or r (right) for each column.');
+    }
+    if (!cols.length) this.err('The tabular column spec has no columns', 'Write one letter per column, like {lrr}.');
+    return { cols, str };
+  }
+  parseCell() {
+    this.skipWs(); let span = null, align = null; const runs = [];
+    const ctx = { st: '', cell: true };
+    if (/^\\multicolumn(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 13))) {
+      this.i += 12; span = parseInt(this.readRawGroup('the number of columns'), 10);
+      if (!(span >= 1)) this.err('\\multicolumn needs a number of columns first, like \\multicolumn{2}{c}{Text}');
+      align = this.readRawGroup('the alignment').replace(/[|\s]/g, '');
+      if (!/^[lcr]$/.test(align)) this.err('\\multicolumn alignment should be l, c or r');
+      this.skipWs(); if (this.peek() !== '{') this.err('\\multicolumn needs its text in braces');
+      this.i++; this.parseGroupInto({ st: '' }, runs);
+    }
+    while (!this.eof()) {
+      const c = this.peek();
+      if (c === '&' || this.s.startsWith('\\\\', this.i) || /^\\end(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 5))) break;
+      this.readInline(ctx, runs);
+    }
+    return { runs, span, align };
+  }
+}
+
+function pushTxt(runs, t, st) {
+  const last = runs[runs.length - 1];
+  if (last && last.k === 'txt' && last.st === st) last.s += t; else runs.push({ k: 'txt', s: t, st });
+}
+
+// ---------- BibTeX ----------
+function parseBib(src) {
+  const s = src; let i = 0; const entries = [];
+  const err = (m, tip) => { throw new TexError(m, i, tip); };
+  const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  while (true) {
+    ws(); if (i >= s.length) break;
+    if (s[i] === '%') { while (i < s.length && s[i] !== '\n') i++; continue; }
+    if (s[i] !== '@') err('A BibTeX entry has to start with @, like @book{key, ...}');
+    i++; const tm = /^[A-Za-z]+/.exec(s.slice(i)); if (!tm) err('Put the entry type after @, like @article or @book');
+    const type = tm[0].toLowerCase(); i += tm[0].length; ws();
+    if (s[i] !== '{') err(`After @${type}, open a brace: @${type}{key, ...}`);
+    i++; ws();
+    const km = /^[^,\s{}=]+/.exec(s.slice(i)); if (!km) err('The entry needs a key right after the {, like @book{gerber1997,');
+    const key = km[0]; i += key.length; ws();
+    if (s[i] !== ',') err(`Put a comma after the key: @${type}{${key},`);
+    i++;
+    const fields = {}; const order = [];
+    while (true) {
+      ws();
+      if (s[i] === '}') { i++; break; }
+      if (i >= s.length) err('The entry never closes: add } at the end');
+      const fm = /^[A-Za-z][A-Za-z0-9_-]*/.exec(s.slice(i)); if (!fm) err(`Expected a field name (like title) at "${s.slice(i, i + 12)}"`);
+      const name = fm[0].toLowerCase(); i += fm[0].length; ws();
+      if (s[i] !== '=') err(`The field "${name}" needs an = sign, like ${name} = {...}`);
+      i++; ws();
+      let val;
+      if (s[i] === '{') { const g = readGroupAt(s, i); if (!g) err(`The value of "${name}" never closes: add the matching }`); val = g[0]; i = g[1]; }
+      else if (s[i] === '"') { const j = s.indexOf('"', i + 1); if (j < 0) err(`The value of "${name}" never closes: add the closing "`); val = s.slice(i + 1, j); i = j + 1; }
+      else { const nm = /^[0-9]+/.exec(s.slice(i)); if (!nm) err(`Wrap the value of "${name}" in braces, like ${name} = {...}`); val = nm[0]; i += nm[0].length; }
+      if (name in fields) err(`The field "${name}" appears twice`);
+      fields[name] = val; order.push(name); ws();
+      if (s[i] === ',') { i++; continue; }
+      if (s[i] === '}') { i++; break; }
+      err(`Missing comma after the "${name}" field`, 'Every field except the last ends with a comma.');
+    }
+    entries.push({ type, key, fields, order });
+  }
+  if (!entries.length) err('No BibTeX entry yet. Start with @book{key, or @article{key,');
+  return entries;
+}
+function deTeX(v) {
+  let s = String(v || '');
+  s = s.replace(/\\([`'^"~=.]|[cvuH](?![A-Za-z]))\s*\{?\s*(\\i|[A-Za-z])\s*\}?/g, (m, a, ch) => ((ch === '\\i' ? 'i' : ch) + ACCENTS[a]).normalize('NFC'));
+  s = s.replace(/\\&/g, '&').replace(/---/g, '—').replace(/--/g, '–').replace(/[{}]/g, '').replace(/~/g, ' ');
+  return s.replace(/\s+/g, ' ').trim();
+}
+function authors(v) {
+  return String(v || '').split(/\s+and\s+/i).map(a => deTeX(a)).filter(Boolean).map(a => {
+    if (a.includes(',')) { const [last, first] = a.split(',').map(x => x.trim()); return { last, first: first || '' }; }
+    const parts = a.split(' '); return { last: parts.pop(), first: parts.join(' ') };
+  });
+}
+const initials = f => f.split(/[\s.]+/).filter(Boolean).map(w => w.includes('-') ? w.split('-').map(x => x[0] + '.').join('-') : w[0] + '.').join(' ');
+function formatEntryHTML(e) {
+  const f = e.fields; const au = authors(f.author).map(a => esc(a.last) + (a.first ? ', ' + esc(initials(a.first)) : ''));
+  const auS = au.length > 1 ? au.slice(0, -1).join(', ') + ' and ' + au[au.length - 1] : (au[0] || 'Anon.');
+  let s = `${auS} (${esc(deTeX(f.year) || 'n.d.')}). `;
+  if (e.type === 'article') s += `${esc(deTeX(f.title))}. <i>${esc(deTeX(f.journal))}</i>${f.volume ? ' ' + esc(deTeX(f.volume)) : ''}${f.number ? '(' + esc(deTeX(f.number)) + ')' : ''}${f.pages ? ', ' + esc(deTeX(f.pages)) : ''}.`;
+  else s += `<i>${esc(deTeX(f.title))}</i>.${f.edition ? ' ' + esc(deTeX(f.edition)) + ' edn.' : ''}${f.publisher ? ' ' + esc(deTeX(f.publisher)) + '.' : ''}${f.address ? ' ' + esc(deTeX(f.address)) + '.' : ''}`;
+  return s;
+}
+const formatEntryText = e => formatEntryHTML(e).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+// ---------- compile ----------
+function preprocess(src) {
+  let s = String(src || '').replace(/\r\n?/g, '\n');
+  s = stripComments(s);
+  s = stripPreamble(s);
+  const m = extractMacros(s);
+  return { src: expandMacros(m.src, m.macros), macros: m.macros };
+}
+
+function compile(src, opts) {
+  opts = opts || {};
+  let pre;
+  try { pre = preprocess(src); } catch (e) { if (e instanceof TexError) return { ok: false, error: e, ctx: context(String(src), e.at) }; throw e; }
+  const p = new Parser(pre.src, opts);
+  let blocks;
+  try { blocks = p.parseDoc(); } catch (e) { if (e instanceof TexError) return { ok: false, error: e, ctx: context(pre.src, e.at) }; throw e; }
+  // resolve refs and citations in document order
+  const citeOrder = []; const bib = {}; for (const e of opts.bib || []) bib[e.key] = e;
+  const warn = p.warn;
+  const fixRuns = runs => runs.forEach((r, k) => {
+    if (r.k === 'ref') {
+      const v = p.labels[r.key];
+      if (v === undefined) warn.push(`\\ref{${r.key}} points at a label that doesn't exist, so it shows ??.`);
+      const t = v === undefined ? '??' : (r.eq ? '(' + v + ')' : v);
+      runs[k] = { k: 'txt', s: t, st: r.st };
+    } else if (r.k === 'cite') {
+      const nums = r.keys.map(key => {
+        if (!bib[key]) { warn.push(`\\cite{${key}}: there's no reference with that key.`); return '?'; }
+        let n = citeOrder.indexOf(key); if (n < 0) { citeOrder.push(key); n = citeOrder.length - 1; }
+        return String(n + 1);
+      });
+      runs[k] = { k: 'txt', s: '[' + nums.join(', ') + (r.note ? ', ' + r.note : '') + ']', st: r.st };
+    }
+  });
+  const walk = bs => bs.forEach(b => {
+    if (b.runs) fixRuns(b.runs);
+    if (b.blocks) walk(b.blocks);
+    if (b.items) b.t === 'list' ? b.items.forEach(it => walk(it.blocks)) : walk(b.items);
+    if (b.rows && b.t === 'tabular') b.rows.forEach(r => r.cells.forEach(c => fixRuns(c.runs)));
+  });
+  walk(blocks);
+  // merge adjacent txt runs created by resolution
+  const merge = runs => { for (let k = runs.length - 1; k > 0; k--) { const a = runs[k - 1], b = runs[k]; if (a.k === 'txt' && b.k === 'txt' && a.st === b.st) { a.s += b.s; runs.splice(k, 1); } } };
+  const walk2 = bs => bs.forEach(b => { if (b.runs) merge(b.runs); if (b.blocks) walk2(b.blocks); if (b.items) b.t === 'list' ? b.items.forEach(it => walk2(it.blocks)) : walk2(b.items); if (b.t === 'tabular') b.rows.forEach(r => r.cells.forEach(c => merge(c.runs))); });
+  walk2(blocks);
+  if (citeOrder.length) blocks.push({ t: 'bibl', items: citeOrder.map((k, n) => ({ n: n + 1, html: formatEntryHTML(bib[k]), text: formatEntryText(bib[k]) })) });
+  return { ok: true, blocks, warnings: [...new Set(warn)], labels: p.labels, macros: pre.macros };
+}
+
+function context(s, at) {
+  if (at == null || at < 0) return '';
+  const a = Math.max(0, at - 30), b = Math.min(s.length, at + 30);
+  return (a > 0 ? '…' : '') + s.slice(a, at) + '⟪here⟫' + s.slice(at, b) + (b < s.length ? '…' : '');
+}
+
+// ---------- render ----------
+function runsHTML(runs) {
+  return runs.map(r => {
+    if (r.k === 'br') return '<br>';
+    if (r.k === 'math') return mathHTML(r.tex, false);
+    let h = esc(r.s);
+    const st = r.st || '';
+    if (st.includes('t')) h = '<code>' + h + '</code>';
+    if (st.includes('c')) h = '<span class="sc">' + h + '</span>';
+    if (st.includes('u')) h = '<u>' + h + '</u>';
+    if (st.includes('i')) h = '<i>' + h + '</i>';
+    if (st.includes('b')) h = '<b>' + h + '</b>';
+    return h;
+  }).join('');
+}
+function blocksHTML(blocks, inFloat) {
+  return blocks.map(b => {
+    switch (b.t) {
+      case 'h': return `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${runsHTML(b.runs)}</h${b.lvl + 2}>`;
+      case 'p': return `<p>${runsHTML(b.runs)}</p>`;
+      case 'list': return `<${b.ord ? 'ol' : 'ul'}>${b.items.map(it => `<li${it.label != null ? ' class="lab" data-lab="' + esc(it.label) + '"' : ''}>${blocksHTML(it.blocks)}</li>`).join('')}</${b.ord ? 'ol' : 'ul'}>`;
+      case 'math': return `<div class="eq"><div class="eqb">${mathHTML(b.src, true)}</div>${b.nums.some(n => n != null) ? '<div class="eqn">' + b.nums.map(n => '<span>' + (n != null ? '(' + esc(n) + ')' : '') + '</span>').join('') + '</div>' : ''}</div>`;
+      case 'center': return `<div class="center">${blocksHTML(b.blocks, inFloat)}</div>`;
+      case 'quote': return `<blockquote>${blocksHTML(b.blocks)}</blockquote>`;
+      case 'float': return `<figure class="float ${b.centered ? 'center' : ''}">${blocksHTML(b.items, true)}</figure>`;
+      case 'caption': return `<figcaption><b>${b.kind === 'figure' ? 'Figure' : 'Table'} ${b.num}:</b> ${runsHTML(b.runs)}</figcaption>`;
+      case 'img': {
+        const w = typeof b.width === 'number' ? Math.min(100, Math.max(15, b.width * 100)) : 50;
+        return `<div class="img" style="width:${w}%"><svg viewBox="0 0 100 50" aria-hidden="true"><path d="M8 42 L30 22 L48 34 L66 14 L92 30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="66" cy="14" r="3" fill="currentColor"/></svg><span>${esc(b.file)}${b.width != null ? ' · ' + esc(typeof b.width === 'number' ? b.width + '\\textwidth' : b.width) : ''}</span></div>`;
+      }
+      case 'tabular': return tableHTML(b);
+      case 'bibl': return `<div class="bibl"><h4>References</h4>${b.items.map(i => `<p><span class="bn">[${i.n}]</span> ${i.html}</p>`).join('')}</div>`;
+    }
+    return '';
+  }).join('');
+}
+function tableHTML(b) {
+  const ruleCls = rs => rs.map(r => 'r-' + r.split(':')[0]).join(' ');
+  const ncol = b.spec.cols.length;
+  const align = { l: 'left', c: 'center', r: 'right', p: 'left' };
+  const bars = []; { let k = 0; const s = b.spec.str; let left = false; for (let i = 0; i < s.length; i++) { if (s[i] === '|') { if (k === 0) left = true; else bars[k - 1] = true; } else k++; } bars.left = left; }
+  let h = '<div class="tw"><table class="tex"><tbody>';
+  b.rows.forEach((r, ri) => {
+    const after = ri === b.rows.length - 1 ? b.after : (b.rows[ri + 1].rules);
+    h += `<tr class="${ruleCls(r.rules).replace(/r-/g, 'a-')} ${ruleCls(after).replace(/r-/g, 'b-')}">`;
+    let col = 0;
+    r.cells.forEach(c => {
+      const span = c.span || 1; const al = c.align || b.spec.cols[col] || 'l';
+      const bl = col === 0 && bars.left ? ' bl' : '', br = bars[col + span - 1] ? ' br' : '';
+      h += `<td${span > 1 ? ' colspan="' + span + '"' : ''} class="${bl}${br}" style="text-align:${align[al]}">${runsHTML(c.runs)}</td>`;
+      col += span;
+    });
+    while (col < ncol) { h += `<td class="${bars[col] ? 'br' : ''}"></td>`; col++; }
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function toHTML(res) {
+  if (!res.ok) return `<div class="texerr"><b>LaTeX error:</b> ${esc(res.error.message)}${res.ctx ? '<pre>' + esc(res.ctx) + '</pre>' : ''}</div>`;
+  return blocksHTML(res.blocks) || '<p class="empty">Nothing to show yet.</p>';
+}
+
+// ---------- canonical form ----------
+function canonRuns(runs) {
+  const segs = [];
+  for (const r of runs) {
+    if (r.k === 'txt') for (const part of r.s.split(/(\s+)/)) {
+      if (!part) continue;
+      const ws = /^\s+$/.test(part);
+      segs.push(ws ? { k: 's', u: (r.st || '').includes('u') } : { k: 't', s: part, st: r.st || '' });
+    }
+    else if (r.k === 'math') segs.push({ k: 'm', m: r.mml, tex: r.tex });
+    else if (r.k === 'br') segs.push({ k: 'br' });
+  }
+  const out = [];
+  for (const g of segs) {
+    const prev = out[out.length - 1];
+    if (g.k === 's') { if (!prev || prev.k === 's' || prev.k === 'br') continue; out.push({ k: 's' }); continue; }
+    if (g.k === 'br' && prev && prev.k === 's') out.pop();
+    if (g.k === 't' && prev && prev.k === 't' && prev.st === g.st) { prev.s += g.s; continue; }
+    out.push({ ...g });
+  }
+  while (out.length && (out[out.length - 1].k === 's')) out.pop();
+  return out;
+}
+function canon(blocks) {
+  return blocks.map(b => {
+    switch (b.t) {
+      case 'h': return { t: 'h', lvl: b.lvl, star: b.star, runs: canonRuns(b.runs) };
+      case 'p': return { t: 'p', runs: canonRuns(b.runs) };
+      case 'list': return { t: 'list', ord: b.ord, items: b.items.map(it => ({ label: it.label, blocks: canon(it.blocks) })) };
+      case 'math': return { t: 'math', m: b.mml, rows: b.rows, nums: b.nums, kind: b.kind, src: b.src };
+      case 'center': return { t: 'center', blocks: canon(b.blocks) };
+      case 'quote': return { t: 'quote', blocks: canon(b.blocks) };
+      case 'float': return { t: 'float', kind: b.kind, centered: b.centered, items: canon(b.items) };
+      case 'caption': return { t: 'caption', kind: b.kind, runs: canonRuns(b.runs) };
+      case 'img': return { t: 'img', file: b.file, width: b.width };
+      case 'tabular': {
+        const n = b.spec.cols.length;
+        return { t: 'tabular', spec: b.spec.str, after: b.after, rows: b.rows.map(r => {
+          const cells = r.cells.map(c => ({ span: c.span || 1, align: c.align || null, runs: canonRuns(c.runs) }));
+          let cnt = cells.reduce((a, c) => a + c.span, 0); while (cnt < n) { cells.push({ span: 1, align: null, runs: [] }); cnt++; }
+          return { rules: r.rules, cells };
+        }) };
+      }
+      case 'bibl': return { t: 'bibl', items: b.items.map(i => i.text) };
+    }
+    return { t: b.t };
+  }).filter(b => !(b.t === 'p' && !b.runs.length));
+}
+const HIDE = new Set(['tex', 'kind', 'src']);
+const key = x => JSON.stringify(x, (k, v) => HIDE.has(k) ? undefined : v);
+
+// ---------- feedback ----------
+const STYLE_NAMES = { b: 'bold', i: 'italic', u: 'underlined', t: 'typewriter (\\texttt)', c: 'small caps' };
+const styleName = st => st ? st.split('').map(c => STYLE_NAMES[c]).join(' and ') : 'plain';
+function describe(b) {
+  if (!b) return 'nothing';
+  return {
+    h: b.star ? 'unnumbered heading' : ['', 'section heading', 'subsection heading', 'subsubsection heading'][b.lvl],
+    p: 'paragraph', list: b.ord ? 'numbered list' : 'bullet list', math: 'display equation', center: 'centred block', quote: 'quote',
+    float: b.kind, caption: 'caption', img: 'image', tabular: 'table (tabular)', bibl: 'reference list'
+  }[b.t] || b.t;
+}
+function runsText(runs) { return runs.map(r => r.k === 't' ? r.s : r.k === 's' ? ' ' : r.k === 'm' ? '⟨maths⟩' : '⏎').join(''); }
+function snippet(s, i) { const a = Math.max(0, i - 22), b = Math.min(s.length, i + 22); return (a > 0 ? '…' : '') + s.slice(a, b) + (b < s.length ? '…' : ''); }
+function diffRuns(t, p, where) {
+  const ts = runsText(t), ps = runsText(p);
+  const tm = t.filter(r => r.k === 'm'), pm = p.filter(r => r.k === 'm');
+  if (tm.length !== pm.length) return `${where}: the target has ${tm.length} bit${tm.length === 1 ? '' : 's'} of inline maths, yours has ${pm.length}.${pm.length < tm.length ? ' Wrap formulas in $...$.' : ''}`;
+  if (ts !== ps) {
+    let i = 0; while (i < ts.length && ts[i] === ps[i]) i++;
+    if (i >= ps.length) return `${where}: your text stops early. The target carries on: “${snippet(ts, i)}”`;
+    if (i >= ts.length) return `${where}: you have extra text at the end: “${snippet(ps, i)}”`;
+    return `${where}: the text differs. Target: “${snippet(ts, i)}”. Yours: “${snippet(ps, i)}”.`;
+  }
+  const words = rs => { const w = []; rs.forEach(r => { if (r.k === 't') for (const ch of r.s) w.push([ch, r.st]); else if (r.k === 's') w.push([' ', '']); else w.push(['', 'm']); }); return w; };
+  const tw = words(t), pw = words(p);
+  for (let i = 0; i < tw.length; i++) {
+    if (tw[i][1] !== pw[i][1] && tw[i][0] !== ' ') {
+      let a = i, b = i; while (a > 0 && tw[a - 1][0] !== ' ' && tw[a - 1][0]) a--; while (b < tw.length - 1 && tw[b + 1][0] !== ' ' && tw[b + 1][0]) b++;
+      const word = tw.slice(a, b + 1).map(x => x[0]).join('');
+      return `${where}: “${word}” should be ${styleName(tw[i][1])}, yours is ${styleName(pw[i][1])}.`;
+    }
+  }
+  for (let k = 0; k < tm.length; k++) if (tm[k].m !== pm[k].m) return `${where}: maths bit ${k + 1} ($${(pm[k].tex || '').trim().slice(0, 40)}$) doesn't match the target yet.`;
+  for (let k = 0; k < t.length; k++) if (key(t[k]) !== key(p[k])) return `${where}: the line breaks don't match. Check your \\\\ line breaks.`;
+  return null;
+}
+function diffBlocks(T, P, where) {
+  const msgs = [];
+  const pre = where ? where + ', ' : '';
+  if (T.length !== P.length) {
+    const tl = T.map(describe).join(', '), pl = P.map(describe).join(', ') || 'nothing';
+    msgs.push(`${where ? where[0].toUpperCase() + where.slice(1) + ': t' : 'T'}he target has ${T.length} block${T.length === 1 ? '' : 's'} (${tl}). Yours has ${P.length} (${pl}).`);
+    if (T.length > P.length && T.filter(b => b.t === 'p').length > P.filter(b => b.t === 'p').length) msgs.push('Paragraphs are separated by a blank line.');
+    // still compare the overlapping prefix
+  }
+  const n = Math.min(T.length, P.length);
+  for (let i = 0; i < n && msgs.length < 3; i++) {
+    const t = T[i], p = P[i]; if (key(t) === key(p)) continue;
+    const w = `${pre}${describe(t)} ${countOf(T, i)}`;
+    if (t.t !== p.t || (t.t === 'list' && t.ord !== p.ord) || (t.t === 'h' && (t.lvl !== p.lvl || t.star !== p.star))) {
+      let m = `${cap(w)}: the target is a ${describe(t)}, yours is a ${describe(p)}.`;
+      if (t.t === 'list' && p.t === 'list') m += t.ord ? ' Use enumerate for a numbered list.' : ' Use itemize for bullet points.';
+      if (t.t === 'h' && p.t === 'h') m += t.star ? ` Add a * to drop the number: \\${['', 'section', 'subsection', 'subsubsection'][t.lvl]}*{...}.` : ` Use \\${['', 'section', 'subsection', 'subsubsection'][t.lvl]}{...}.`;
+      if (t.t === 'math' && p.t === 'p') m += ' Display maths goes in \\[ ... \\] on its own.';
+      msgs.push(m); continue;
+    }
+    let m = null;
+    switch (t.t) {
+      case 'h': case 'p': case 'caption': m = diffRuns(t.runs, p.runs, cap(w)); break;
+      case 'list':
+        if (t.items.length !== p.items.length) m = `${cap(w)}: the target has ${t.items.length} items, yours has ${p.items.length}.`;
+        else for (let k = 0; k < t.items.length && !m; k++) {
+          if (t.items[k].label !== p.items[k].label) m = `${cap(w)}, item ${k + 1}: the item label differs.`;
+          else { const sub = diffBlocks(t.items[k].blocks, p.items[k].blocks, `${w}, item ${k + 1}`); if (sub.length) m = sub[0]; }
+        }
+        break;
+      case 'math': {
+        const tn = t.nums.some(x => x != null), pn = p.nums.some(x => x != null);
+        if (t.rows !== p.rows) m = `${cap(w)}: the target has ${t.rows} line${t.rows > 1 ? 's' : ''}, yours has ${p.rows}.${t.rows > 1 ? ' Use align* and end each line with \\\\.' : ''}`;
+        else if (tn && !pn) m = `${cap(w)}: the target is numbered. Use \\begin{equation} (or align without the *).`;
+        else if (!tn && pn) m = `${cap(w)}: the target has no number. Use \\[ ... \\] or the starred version (equation*, align*).`;
+        else if (key(t.nums) !== key(p.nums)) m = `${cap(w)}: the equation numbers don't match (${t.nums.map(x => x ?? '–').join(', ')} vs ${p.nums.map(x => x ?? '–').join(', ')}). Use \\nonumber on lines that shouldn't get one.`;
+        else m = `${cap(w)}: the maths doesn't match yet. Compare your preview with the target closely.`;
+        break;
+      }
+      case 'center': case 'quote': { const sub = diffBlocks(t.blocks, p.blocks, w); m = sub[0] || null; break; }
+      case 'float':
+        if (t.kind !== p.kind) m = `${cap(w)}: the target is a ${t.kind}, yours is a ${p.kind}.`;
+        else if (t.centered !== p.centered) m = t.centered ? `${cap(w)}: the target is centred. Add \\centering inside the ${t.kind}.` : `${cap(w)}: the target isn't centred. Remove \\centering.`;
+        else {
+          const ti = t.items.map(x => x.t), pi = p.items.map(x => x.t);
+          if (key(ti) !== key(pi)) {
+            const tc = ti.indexOf('caption'), pc = pi.indexOf('caption');
+            if (tc >= 0 && pc >= 0 && ti.length === pi.length) m = `${cap(w)}: the caption is in the wrong place. In the target it comes ${tc === 0 ? 'above' : 'below'} the ${t.kind === 'table' ? 'table' : 'image'}.`;
+            else m = `${cap(w)}: the target contains ${ti.map(x => describe({ t: x, kind: t.kind })).join(', ')}; yours contains ${pi.map(x => describe({ t: x, kind: p.kind })).join(', ') || 'nothing'}.`;
+          } else { const sub = diffBlocks(t.items, p.items, w); m = sub[0] || null; }
+        }
+        break;
+      case 'img':
+        if (t.file !== p.file) m = `${cap(w)}: the file should be ${t.file}, yours is ${p.file}.`;
+        else if (key(t.width) !== key(p.width)) m = `${cap(w)}: the width should be ${t.width == null ? 'left at its natural size' : (typeof t.width === 'number' ? t.width + '\\textwidth' : t.width)}${t.width != null ? `, like [width=${typeof t.width === 'number' ? t.width + '\\textwidth' : ''}]` : ''}.`;
+        break;
+      case 'tabular': m = diffTable(t, p, cap(w)); break;
+      case 'bibl': m = `${cap(w)}: the reference list differs. Check which keys you cite, and in what order.`; break;
+    }
+    if (m) msgs.push(m);
+  }
+  return msgs;
+}
+function diffTable(t, p, w) {
+  if (t.spec.replace(/\|/g, '') !== p.spec.replace(/\|/g, '')) return `${w}: the column spec should give ${t.spec.replace(/\|/g, '').length} columns aligned {${t.spec.replace(/\|/g, '')}}; yours is {${p.spec.replace(/\|/g, '')}}.`;
+  if (t.spec !== p.spec) return `${w}: the vertical lines differ. The target's spec is {${t.spec}}, yours is {${p.spec}}.`;
+  if (t.rows.length !== p.rows.length) return `${w}: the target has ${t.rows.length} rows, yours has ${p.rows.length}. End each row with \\\\.`;
+  const rn = (rs) => rs.length ? rs.map(r => '\\' + r.replace(':', '{') + (r.includes(':') ? '}' : '')).join(' ') : 'no line';
+  for (let r = 0; r < t.rows.length; r++) {
+    const tr = t.rows[r], pr = p.rows[r];
+    if (key(tr.rules) !== key(pr.rules)) {
+      const hl = pr.rules.includes('hline') && tr.rules.some(x => /rule/.test(x));
+      return `${w}: above row ${r + 1} the target has ${rn(tr.rules)}, yours has ${rn(pr.rules)}.${hl ? ' booktabs tables use \\toprule, \\midrule and \\bottomrule instead of \\hline.' : ''}`;
+    }
+    for (let c = 0; c < tr.cells.length; c++) {
+      const tc = tr.cells[c], pc = pr.cells[c];
+      if (!pc) return `${w}: row ${r + 1} needs ${tr.cells.length} cells.`;
+      if (tc.span !== pc.span || tc.align !== pc.align) return `${w}, row ${r + 1}: the target uses \\multicolumn{${tc.span}}{${tc.align || 'c'}}{...} here.`;
+      const d = diffRuns(tc.runs, pc.runs, `${w}, row ${r + 1}, column ${c + 1}`);
+      if (d) return d;
+    }
+  }
+  if (key(t.after) !== key(p.after)) return `${w}: after the last row the target has ${rn(t.after)}, yours has ${rn(p.after)}.`;
+  return null;
+}
+function countOf(arr, i) { const t = arr[i]; let n = 0; for (let k = 0; k <= i; k++) if (describe(arr[k]) === describe(t)) n++; return n; }
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+function lint(src) {
+  const tips = [];
+  const s = String(src);
+  if (/(^|[^\\])%/.test(s)) tips.push('An unescaped % starts a comment: LaTeX ignores everything after it on that line. Write \\% for a percent sign.');
+  if (/(^|[^\\])\$\$/.test(s)) tips.push('$$ ... $$ works, but \\[ ... \\] is the proper LaTeX way to write display maths.');
+  if (/(^|[^\\])"/.test(s)) tips.push('Straight " quotes come out wrong in LaTeX. Use ``like this\'\' for double quotes.');
+  return tips;
+}
+
+// ---------- checking ----------
+const targetCache = new Map();
+function compileTarget(src, opts) {
+  const k = src + '\u0000' + JSON.stringify(opts && opts.bib ? opts.bib.map(b => b.key) : []);
+  if (!targetCache.has(k)) { const r = compile(src, opts); if (!r.ok) throw new Error('Target failed: ' + r.error.message + ' :: ' + src); targetCache.set(k, r); if (targetCache.size > 200) targetCache.delete(targetCache.keys().next().value); }
+  return targetCache.get(k);
+}
+
+function checkBib(src, job) {
+  const tgt = parseBib(job.target)[0];
+  let mine;
+  try { mine = parseBib(src); } catch (e) { return { pass: false, msgs: [e.message], tips: e.tip ? [e.tip] : [], mineHTML: `<div class="texerr"><b>BibTeX error:</b> ${esc(e.message)}</div>`, targetHTML: `<p class="ref">${formatEntryHTML(tgt)}</p>` }; }
+  if (!mine.length) return { pass: false, msgs: ['Write a BibTeX entry, starting with @article{ or @book{.'], tips: [], mineHTML: '<p class="empty">Nothing to show yet.</p>', targetHTML: `<p class="ref">${formatEntryHTML(tgt)}</p>` };
+  const e = mine[0]; const msgs = [], tips = [];
+  if (mine.length > 1) msgs.push('Write just one entry for this job.');
+  if (e.type !== tgt.type) msgs.push(`This is ${tgt.type === 'article' ? 'a journal paper, so use @article' : tgt.type === 'book' ? 'a book, so use @book' : 'a @' + tgt.type}, not @${e.type}.`);
+  if (e.key !== tgt.key) msgs.push(`The key should be ${tgt.key} (yours is ${e.key}). The key is what you type in \\cite{...}.`);
+  for (const f of tgt.order) {
+    if (msgs.length >= 3) break;
+    if (!(f in e.fields)) { msgs.push(`Missing the ${f} field.`); continue; }
+    if (f === 'author') {
+      const ta = authors(tgt.fields.author), pa = authors(e.fields.author);
+      if (pa.length === 1 && (e.fields.author.match(/,/g) || []).length > 1) { msgs.push('Separate authors with the word "and", not commas: author = {Dickson, David and Hardy, Mary}.'); continue; }
+      if (ta.length !== pa.length) { msgs.push(`The target has ${ta.length} author${ta.length > 1 ? 's' : ''}, yours has ${pa.length}. Separate them with " and ".`); continue; }
+      for (let k = 0; k < ta.length; k++) {
+        const n = x => x.replace(/\./g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (n(ta[k].last) !== n(pa[k].last)) { msgs.push(`Author ${k + 1}'s surname should be ${ta[k].last} (yours reads as ${pa[k].last}). Write "Surname, First names" or "First names Surname".`); break; }
+        if (n(ta[k].first) !== n(pa[k].first)) { msgs.push(`Author ${k + 1}'s first names should be ${ta[k].first}.`); break; }
+      }
+      continue;
+    }
+    const tv = deTeX(tgt.fields[f]), pv = deTeX(e.fields[f]);
+    if (tv !== pv) {
+      if (f === 'pages' && tv.replace('–', '-') === pv) msgs.push('Use a double dash for page ranges, like 199--207.');
+      else if (tv.toLowerCase() === pv.toLowerCase()) msgs.push(`The ${f} has the right words but different capitals: ${tv}`);
+      else msgs.push(`The ${f} should be “${tv}”, yours is “${pv}”.`);
+    }
+  }
+  for (const f of e.order) if (!(f in tgt.fields)) tips.push(`The ${f} field isn't needed here (it's fine to keep extra fields in your own .bib file).`);
+  return { pass: msgs.length === 0, msgs, tips, mineHTML: mine.map(x => `<p class="ref"><span class="bk">${esc(x.key)}</span> ${formatEntryHTML(x)}</p>`).join(''), targetHTML: `<p class="ref"><span class="bk">${esc(tgt.key)}</span> ${formatEntryHTML(tgt)}</p>` };
+}
+
+function check(src, job) {
+  if (job.mode === 'bib') return checkBib(src, job);
+  const opts = { bib: job.bib || [] };
+  const targets = [].concat(job.target);
+  const T = targets.map(t => compileTarget(t, opts));
+  const mine = compile(src, opts);
+  const out = { pass: false, msgs: [], tips: [], targetHTML: toHTML(T[0]), mineHTML: toHTML(mine) };
+  if (!mine.ok) {
+    out.msgs.push(mine.error.message);
+    if (mine.error.tip) out.tips.push(mine.error.tip);
+    out.tips.push(...lint(src).filter(t => /%/.test(t) && /comment/.test(t) && /%/.test(src)));
+    return out;
+  }
+  const P = canon(mine.blocks);
+  const Tc = T.map(t => canon(t.blocks));
+  const same = Tc.some(t => key(t) === key(P));
+  if (!same) out.msgs.push(...diffBlocks(Tc[0], P, ''));
+  if (!same && !out.msgs.length) out.msgs.push("It doesn't quite match yet. Compare your preview with the target.");
+  const stripped = stripComments(String(src));
+  for (const r of job.requires || []) {
+    const n = (stripped.match(new RegExp(r.pat, 'g')) || []).length;
+    if (n < (r.min || 1)) out.msgs.push(r.msg);
+  }
+  for (const r of job.forbids || []) if (new RegExp(r.pat).test(stripped)) out.msgs.push(r.msg);
+  out.tips.push(...mine.warnings);
+  out.tips.push(...lint(src).filter(t => !same || /\$\$/.test(t)));
+  out.pass = out.msgs.length === 0;
+  return out;
+}
+
+function preview(src, job) {
+  if (job && job.mode === 'bib') {
+    try { return parseBib(src).map(x => `<p class="ref"><span class="bk">${esc(x.key)}</span> ${formatEntryHTML(x)}</p>`).join(''); }
+    catch (e) { return `<div class="texerr"><b>BibTeX error:</b> ${esc(e.message)}</div>`; }
+  }
+  return toHTML(compile(src, { bib: (job && job.bib) || [] }));
+}
+function targetPreview(job) {
+  if (job.mode === 'bib') { const t = parseBib(job.target)[0]; return `<p class="ref"><span class="bk">${esc(t.key)}</span> ${formatEntryHTML(t)}</p>`; }
+  return toHTML(compileTarget([].concat(job.target)[0], { bib: job.bib || [] }));
+}
+
+const API = { compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexEngine = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// Skill tiers, lessons and randomised job generators.
+(function (G) {
+'use strict';
+const r = String.raw;
+const int = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n);
+const dec = (x, d) => x.toFixed(d);
+
+const CLIENTS = ['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure'];
+const NAMES = ['thandi', 'pieter', 'devon', 'lerato', 'sipho', 'anika', 'kabelo', 'mia'];
+const FILES = ['claims', 'lapses', 'mortality', 'reserves', 'premiums', 'exposure', 'valuation', 'pricing'];
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+const req = (pat, msg, min) => ({ pat, msg, min: min || 1 });
+
+// ---------- Tier 1: special characters ----------
+function genEscapes() {
+  const frag = {
+    pct: () => { const n = int(2, 45); return [`${n}%`, `${n}\\%`]; },
+    pct2: () => { const n = int(1, 9) + '.' + int(1, 9); return [`${n}%`, `${n}\\%`]; },
+    amp: () => ['&', '\\&'],
+    usd: () => { const n = int(2, 90); return [`$${n}`, `\\$${n}`]; },
+    file: () => { const f = pick(FILES), y = pick(YEARS); return [`${f}_${y}.csv`, `\\texttt{${f}\\_${y}.csv}`]; },
+    hash: () => { const n = int(1000, 99999); return [`#${n}`, `\\#${n}`]; },
+    braces: () => { const s = pick(['active, lapsed, dead', 'healthy, sick, dead', 'open, settled', 'low, medium, high']); return [`{${s}}`, `\\{${s}\\}`]; }
+  };
+  const T = [
+    ['{c} raised premiums by ', 'pct', ' in {y}.'],
+    ['Claims ', 'amp', ' expenses came to ', 'usd', ' million.'],
+    ['Save the output as ', 'file', ' before Friday.'],
+    ['Policy ', 'hash', ' lapsed in month ', 'n', '.'],
+    ['The model has three states: ', 'braces', '.'],
+    ['Profit share is ', 'pct', ' to {c} ', 'amp', ' the rest to the broker.'],
+    ['Run ', 'file', ' with a ', 'pct2', ' shock to ', 'usd', ' of assets.'],
+    ['Expenses ', 'amp', ' commission rose ', 'pct', ', see ', 'file', '.'],
+    ['Ticket ', 'hash', ' says ', 'usd', ' was refunded ', 'amp', ' closed.'],
+    ['Interest of ', 'pct2', ' applies to policy ', 'hash', '.'],
+    ['Upload ', 'file', ' by the end of month ', 'n', '.']
+  ];
+  const t = pick(T); let plain = '', tex = '';
+  const c = pick(CLIENTS), y = pick(YEARS);
+  for (const part of t) {
+    if (frag[part]) { const [p, x] = frag[part](); plain += p; tex += x; }
+    else if (part === 'n') { const n = int(2, 60); plain += n; tex += n; }
+    else { const s = part.replace('{c}', c).replace('{y}', y); plain += s; tex += s; }
+  }
+  const used = t.filter(p => frag[p]);
+  const hints = { pct: '\\%', pct2: '\\%', amp: '\\&', usd: '\\$', file: 'file names in typewriter font, \\texttt{claims\\_2021.csv} (or \\verb|claims_2021.csv|)', hash: '\\#', braces: '\\{ and \\}' };
+  return {
+    brief: 'The client pasted this straight into LaTeX. Fix it so it prints exactly like the target.',
+    start: plain, target: tex,
+    hint: 'You need: ' + [...new Set(used.map(u => hints[u]))].join(', ') + '. A backslash in front turns a special character into a normal one.'
+  };
+}
+
+// ---------- Tier 2: sections and paragraphs ----------
+const SENT = {
+  Introduction: ['This report reviews the experience of the book over the last three years.', 'We were asked to check whether the current assumptions still hold.', 'The board needs a recommendation before the next pricing round.', 'The scope covers individual life business only.'],
+  Data: ['Policy data came from the administration system at the valuation date.', 'We removed duplicate records and policies with missing dates of birth.', 'Exposure was calculated in policy years.', 'Claims data was reconciled to the general ledger.'],
+  Method: ['We compared actual claims with the expected claims under the current basis.', 'Results were grouped by age band and duration.', 'Credibility was assessed using the number of claims in each cell.', 'A generalised linear model was fitted to the lapse data.'],
+  Assumptions: ['Interest is assumed at a flat rate for all durations.', 'Expenses are assumed to grow with inflation.', 'No allowance is made for future improvements.', 'Lapses are assumed to occur halfway through the year.'],
+  Results: ['Actual claims were lower than expected at most ages.', 'The ratio of actual to expected claims was highest in the youngest band.', 'Lapses were well above expectation in the first policy year.', 'The overall result is close to the current basis.'],
+  Limitations: ['Some age bands have very few claims.', 'The period includes an unusual year that may distort results.', 'We have not tested the effect of the data cleaning steps.'],
+  Conclusion: ['We recommend keeping the current basis for now.', 'The lapse basis should be strengthened for early durations.', 'The study should be repeated next year with more data.']
+};
+const SUBS = { Data: ['Sources', 'Cleaning'], Method: ['Expected claims', 'Credibility'], Results: ['Mortality', 'Lapses'], Assumptions: ['Economic', 'Demographic'] };
+function genSections() {
+  const pool = ['Introduction', 'Data', 'Method', 'Assumptions', 'Results', 'Limitations', 'Conclusion'];
+  const n = int(2, 3);
+  const titles = sample(pool, n).sort((a, b) => pool.indexOf(a) - pool.indexOf(b));
+  const star = Math.random() < 0.3; const useSub = Math.random() < 0.5;
+  let start = '', target = ''; const usedS = [];
+  if (star) {
+    const s = pick(SENT.Conclusion); usedS.push(s);
+    start += `Summary\n${s}\n`; target += `\\section*{Summary}\n${s}\n\n`;
+  }
+  titles.forEach((t, k) => {
+    const pool2 = SENT[t].filter(x => !usedS.includes(x));
+    const sents = sample(pool2, Math.min(pool2.length, int(2, 3))); usedS.push(...sents);
+    const twoParas = sents.length >= 2 && Math.random() < 0.45;
+    start += `${t}\n${sents.join(' ')}\n`;
+    target += `\\section{${t}}\n` + (twoParas ? sents.slice(0, 1).join(' ') + '\n\n' + sents.slice(1).join(' ') : sents.join(' ')) + '\n\n';
+    if (useSub && SUBS[t] && k === titles.length - 1 - (titles.length > 2 ? 1 : 0)) {
+      const st = pick(SUBS[t]); const s2 = pick(SENT[t].filter(x => !sents.includes(x)).concat(['More detail follows below.']));
+      start += `${st}\n${s2}\n`; target += `\\subsection{${st}}\n${s2}\n\n`;
+    }
+  });
+  return {
+    brief: 'A client sent a report outline as plain text. Turn the headings into proper LaTeX headings and split the paragraphs like the target.',
+    start: start.trim(), target: target.trim(),
+    hint: 'Numbered headings: \\section{Title}, \\subsection{Title}. No number: \\section*{Title}. A blank line starts a new paragraph.'
+  };
+}
+
+// ---------- Tier 3: emphasis and typography ----------
+const EMPH = [
+  'The premium is due on the first day of each month',
+  'Benefits are paid only after the waiting period ends',
+  'Please check the assumptions before the meeting',
+  'This basis is not suitable for pricing new business',
+  'The reserve must never be negative under this method',
+  'Claims reported after the deadline are rejected',
+  'The model assumes independence between lives',
+  'Read the appendix carefully before signing off',
+  'Lapse rates vary strongly by policy duration',
+  'The regulator expects a written explanation'
+];
+function genEmphasis() {
+  const kind = pick(['style', 'style', 'typo', 'mix']);
+  const wrap = { b: w => `\\textbf{${w}}`, i: w => `\\emph{${w}}`, t: w => `\\texttt{${w}}`, u: w => `\\underline{${w}}` };
+  const names = { b: 'bold', i: 'italic', t: 'typewriter', u: 'underline' };
+  let start = '', target = '', hint = '';
+  if (kind !== 'typo') {
+    const words = pick(EMPH).split(' ');
+    const n = int(1, 3); const idx = sample(words.map((w, i) => i).filter(i => words[i].length > 3), n);
+    const styles = idx.map(() => pick(['b', 'b', 'i', 'i', 'i', 'u']));
+    const tw = words.map((w, i) => idx.includes(i) ? wrap[styles[idx.indexOf(i)]](w) : w);
+    start = words.join(' ') + '.'; target = tw.join(' ') + '.';
+    hint = 'Commands you need: ' + [...new Set(styles)].map(s => `${names[s]} = ${wrap[s]('word')}`).join(', ') + '.';
+  }
+  if (kind !== 'style') {
+    const a = int(18, 30), b = int(55, 70), p1 = int(2, 40), p2 = p1 + int(3, 20);
+    const T = pick([
+      [`Cover applies from age ${a}-${b}.`, `Cover applies from age ${a}--${b}.`],
+      [`See pages ${p1}-${p2} of the report.`, `See pages ${p1}--${p2} of the report.`],
+      [`The result - surprisingly - was a profit.`, `The result --- surprisingly --- was a profit.`],
+      [`The so-called "best estimate" basis was used.`, `The so-called \`\`best estimate'' basis was used.`],
+      [`The client wants a "simple" answer - by Friday.`, `The client wants a \`\`simple'' answer --- by Friday.`],
+      [`Terms ${a}-${b} years are "standard".`, `Terms ${a}--${b} years are \`\`standard''.`]
+    ]);
+    start += (start ? ' ' : '') + T[0]; target += (target ? ' ' : '') + T[1];
+    hint += (hint ? ' ' : '') + "Ranges use an en dash: 20--65. A break in a sentence uses an em dash: ---. Quotes open with `` and close with ''.";
+  }
+  return { brief: 'Make the text look exactly like the target: same bold, italics, dashes and quotes.', start, target, hint };
+}
+
+// ---------- Tier 4: lists ----------
+const BULLETS = ['Check the data reconciles to the ledger', 'Confirm the valuation date', 'Agree the interest rate with finance', 'Review last year\'s open queries', 'Update the expense loadings', 'Rerun the model with the new basis', 'Send the draft to the peer reviewer', 'Archive the final spreadsheets', 'Compare results with the previous year', 'Write up the main changes'];
+const NESTS = { 'Mortality': ['Base table', 'Improvements'], 'Lapses': ['Early durations', 'Late durations'], 'Expenses': ['Initial', 'Renewal'], 'Economic': ['Interest', 'Inflation'] };
+function genLists() {
+  const kind = pick(['ul', 'ol', 'ul', 'ol', 'nest']);
+  let start, target, lead;
+  if (kind === 'nest') {
+    const keys = sample(Object.keys(NESTS), int(2, 3));
+    lead = 'The basis covers:';
+    start = lead + '\n' + keys.map(k => `- ${k}\n    - ${NESTS[k].join('\n    - ')}`).join('\n');
+    target = lead + '\n\\begin{itemize}\n' + keys.map(k => `  \\item ${k}\n  \\begin{itemize}\n${NESTS[k].map(s => `    \\item ${s}`).join('\n')}\n  \\end{itemize}`).join('\n') + '\n\\end{itemize}';
+  } else {
+    const items = sample(BULLETS, int(3, 5));
+    const emph = Math.random() < 0.3 ? int(0, items.length - 1) : -1;
+    lead = kind === 'ol' ? 'Steps for the year-end valuation:' : 'Before sign-off, please:';
+    start = lead + '\n' + items.map((x, i) => (kind === 'ol' ? `${i + 1}. ` : '- ') + x).join('\n');
+    const env = kind === 'ol' ? 'enumerate' : 'itemize';
+    target = lead + `\n\\begin{${env}}\n` + items.map((x, i) => {
+      if (i === emph) { const w = x.split(' '); w[0] = `\\textbf{${w[0]}}`; return '  \\item ' + w.join(' '); }
+      return '  \\item ' + x;
+    }).join('\n') + `\n\\end{${env}}`;
+    if (emph >= 0) start = start.replace(items[emph], items[emph] + ' (first word bold)');
+  }
+  return {
+    brief: 'Turn these notes into a proper LaTeX list that matches the target.',
+    start, target,
+    hint: 'Bullets: \\begin{itemize} \\item ... \\end{itemize}. Numbers: use enumerate instead. A list inside an \\item makes a sub-list.'
+  };
+}
+
+// ---------- Tier 5: inline and display maths ----------
+function genMaths5() {
+  const a = int(2, 9), b = int(1, 9), x = int(1, 6), c = a * x + b, m = int(2, 5), k = int(2, 12), d = int(10, 95);
+  const opts = [
+    () => [`If x = ${x} then ${a}x + ${b} = ${c}.`, `If $x = ${x}$ then $${a}x + ${b} = ${c}$.`],
+    () => [`The line y = ${m}x + ${b} crosses the y-axis at ${b}.`, `The line $y = ${m}x + ${b}$ crosses the $y$-axis at ${b}.`],
+    () => [`We need P(X > ${k}) where X counts claims.`, `We need $P(X > ${k})$ where $X$ counts claims.`],
+    () => [`The aggregate loss is S = X_1 + X_2 + X_3 for three policies.`, `The aggregate loss is $S = X_1 + X_2 + X_3$ for three policies.`],
+    () => [`Each loss X is reduced by the deductible d, so the insurer pays\nY = X - d\nwhen X > d.`, `Each loss $X$ is reduced by the deductible $d$, so the insurer pays\n\\[ Y = X - d \\]\nwhen $X > d$.`],
+    () => [`Squaring both sides gives\nx^2 = ${x * x}\nso x = ${x} or x = -${x}.`, `Squaring both sides gives\n\\[ x^2 = ${x * x} \\]\nso $x = ${x}$ or $x = -${x}$.`],
+    () => [`The probability is 0.${d}, so the odds are\np / (1 - p)\nwhere p = 0.${d}.`, `The probability is $0.${d}$, so the odds are\n\\[ p / (1 - p) \\]\nwhere $p = 0.${d}$.`],
+    () => [`For t < T the policy is in force, and the payout is B = ${a}000.`, `For $t < T$ the policy is in force, and the payout is $B = ${a}000$.`]
+  ];
+  const [start, target] = pick(opts)();
+  return {
+    brief: 'Put the maths in maths mode. Variables and formulas inline go in $...$; a formula on its own line goes in \\[ ... \\].',
+    start, target,
+    hint: 'Inline: $x^2 = 4$. Display (own line): \\[ Y = X - d \\]. Even a single letter like the variable $d$ goes in maths mode.'
+  };
+}
+
+// display-formula jobs share one shape
+function formulaJob(lead, ascii, tex, hint, extra) {
+  const inline = extra && extra.inline;
+  return Object.assign({
+    brief: 'Typeset the formula so it looks exactly like the target.',
+    start: `${lead}\n${ascii}`,
+    target: inline ? `${lead} $${tex}$` : `${lead}\n\\[ ${tex} \\]`,
+    hint
+  }, extra || {});
+}
+
+// ---------- Tier 6: fractions, powers and roots ----------
+function genFrac() {
+  const a = int(2, 9), b = int(2, 9), n = int(2, 30), k = int(3, 5), L = pick(['C', 'B', 'P']), v = pick(['x', 'y', 'z']);
+  const F = [
+    () => formulaJob('The present value of the payment is', `PV = ${L} / (1+i)^${n}`, r`PV = \frac{${L}}{(1+i)^{${n}}}`, r`\frac{top}{bottom} for fractions; powers with more than one character need braces: (1+i)^{${n}}.`),
+    () => formulaJob('The annuity factor is', `a = (1 - v^n) / i`, r`a = \frac{1 - v^{n}}{i}`, r`\frac{1 - v^{n}}{i}`),
+    () => formulaJob('Discounting one more year gives', `v^(n+1) = v^n * v`, r`v^{n+1} = v^{n} v`, r`Put the whole exponent in braces: v^{n+1}.`),
+    () => formulaJob('The recursion is', `${v}_(i+1) = ${v}_i + h`, r`${v}_{i+1} = ${v}_{i} + h`, r`Subscripts longer than one character need braces: ${v}_{i+1}.`),
+    () => formulaJob('The distance is', `sqrt(x^2 + y^2)`, r`d = \sqrt{x^{2} + y^{2}}`, r`\sqrt{...} for a square root.`, { start: `The distance is\nd = sqrt(x^2 + y^2)` }),
+    () => formulaJob(`The ${k === 3 ? 'cube' : k + 'th'} root is`, `root ${k} of ${a}${v}`, r`\sqrt[${k}]{${a}${v}}`, r`\sqrt[n]{...} gives an n-th root.`),
+    () => formulaJob('Scale it as', `y = (${a}x^2 - ${b}) / ${a + b}`, r`y = \frac{${a}x^{2} - ${b}}{${a + b}}`, r`\frac{${a}x^{2} - ${b}}{${a + b}}`),
+    () => formulaJob('The continuous discount factor is', `e^(-rt)`, r`e^{-rt}`, r`Braces around the whole exponent: e^{-rt}.`),
+    () => formulaJob('The element is', `a_ij^2`, r`a_{ij}^{2}`, r`a_{ij}^{2}: subscript and superscript on the same letter.`),
+    () => formulaJob('The ratio simplifies to', `(x+${a}) / sqrt(x)`, r`\frac{x+${a}}{\sqrt{x}}`, r`You can put \sqrt inside \frac.`),
+    () => formulaJob('Write the half as a fraction:', `x = 1/2`, r`x = \frac{1}{2}`, r`\frac{1}{2}`, { inline: true })
+  ];
+  return pick(F)();
+}
+
+// ---------- Tier 7: Greek letters and symbols ----------
+function genGreek() {
+  const g = pick(['lambda', 'mu', 'theta']), k = int(2, 15), z = pick(['1.96', '1.645', '2.576']), d = int(10, 95);
+  const F = [
+    () => formulaJob('The Poisson probability is', `f(k) = ${g}^k e^(-${g}) / k!`, r`f(k) = \frac{\${g}^{k} e^{-\${g}}}{k!}`, r`Greek letters: \lambda, \mu, \theta. Factorial is just k!`),
+    () => formulaJob('Assume the losses are normal:', `X ~ N(mu, sigma^2)`, r`X \sim N(\mu, \sigma^{2})`, r`\sim for "is distributed as", \mu and \sigma for the Greek letters.`),
+    () => formulaJob('The force of interest is', `delta = ln(1 + i)`, r`\delta = \ln(1 + i)`, r`\delta, and \ln for the natural log (upright, not italic).`),
+    () => formulaJob('The confidence interval is', `mu +- ${z} sigma`, r`\mu \pm ${z}\sigma`, r`\pm gives plus-or-minus.`),
+    () => formulaJob('The density is', `f(x) = ${g} e^(-${g} x) for x >= 0`, r`f(x) = \${g} e^{-\${g} x}, \quad x \geq 0`, r`\geq (or \ge) for ≥, and \quad for a wide space.`),
+    () => formulaJob('The probability is about', `P(X <= ${k}) ~= 0.${d}`, r`P(X \leq ${k}) \approx 0.${d}`, r`\leq for ≤ and \approx for ≈.`),
+    () => formulaJob('As the number of policies grows,', `n -> infinity`, r`n \to \infty`, r`\to for an arrow and \infty for infinity.`),
+    () => formulaJob('The parameter lives in the space', `theta in Theta`, r`\theta \in \Theta`, r`Capital Greek letters start with a capital: \Theta, \Gamma.`),
+    () => formulaJob('The gamma function appears:', `Gamma(alpha) = (alpha - 1)!`, r`\Gamma(\alpha) = (\alpha - 1)!`, r`\Gamma and \alpha.`),
+    () => formulaJob('The two rates differ:', `i != delta`, r`i \neq \delta`, r`\neq for ≠.`, { inline: true }),
+    () => formulaJob('The premium per policy is', `P = ${k} x 12`, r`P = ${k} \times 12`, r`\times for ×, \cdot for a centred dot.`)
+  ];
+  return pick(F)();
+}
+
+// ---------- Tier 8: sums, integrals and brackets ----------
+function genSums() {
+  const a = pick([0, 1]), n = pick(['n', 'N', int(5, 30)]), x = int(2, 9), m = int(3, 12), b = int(2, 9);
+  const left = req(r`\\left`, 'Use \\left( and \\right) (or \\left[ and \\right]) so the brackets grow to fit what is inside.');
+  const F = [
+    () => formulaJob('The present value of the payments is', `sum from k=${a} to ${n} of v^k`, r`\sum_{k=${a}}^{${n}} v^{k}`, r`\sum_{k=${a}}^{${n}} puts the limits below and above.`),
+    () => formulaJob('With continuous discounting,', `integral from 0 to infinity of e^(-delta t) dt`, r`\int_{0}^{\infty} e^{-\delta t} \, dt`, r`\int_{0}^{\infty} ... \, dt. The \, adds a small space before dt.`),
+    () => formulaJob('The limit is', `lim n->infinity (1 + ${x}/n)^n = e^${x}`, r`\lim_{n \to \infty} \left(1 + \frac{${x}}{n}\right)^{n} = e^{${x}}`, r`\lim_{n \to \infty}, and \left( ... \right) so the brackets fit the fraction.`, { requires: [left] }),
+    () => formulaJob('The accumulation over the years is', `product j=1 to ${m} of (1 + i_j)`, r`\prod_{j=1}^{${m}} (1 + i_{j})`, r`\prod works like \sum.`),
+    () => formulaJob('The area is', `integral from ${a} to ${b} of f(x) dx`, r`\int_{${a}}^{${b}} f(x) \, dx`, r`\int_{a}^{b} f(x) \, dx`),
+    () => formulaJob('Evaluate', `[ x^2 / 2 ] from 0 to ${b}`, r`\left[ \frac{x^{2}}{2} \right]_{0}^{${b}}`, r`\left[ ... \right]_{0}^{${b}} puts limits on a tall bracket.`, { requires: [req(r`\\left\[`, 'Use \\left[ and \\right] so the square brackets grow to fit the fraction.')] }),
+    () => formulaJob('The double sum is', `sum i=1..n sum j=1..m a_ij`, r`\sum_{i=1}^{n} \sum_{j=1}^{m} a_{ij}`, r`Two \sum's side by side.`),
+    () => formulaJob('The mean is', `x-bar = (1/n) sum i=1..n x_i`, r`\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_{i}`, r`\bar{x} puts a bar on top.`),
+    () => formulaJob('Scale the bracket:', `(a / b)^${x}`, r`\left( \frac{a}{b} \right)^{${x}}`, r`\left( \frac{a}{b} \right)^{${x}}`, { requires: [left] })
+  ];
+  return pick(F)();
+}
+
+// ---------- Tier 9: aligned equations ----------
+function genAlign() {
+  const kind = pick(['dist', 'sys', 'pv', 'num']);
+  const a = int(2, 9), b = int(2, 9), c = int(2, 9);
+  let start, target, brief = 'Line up the equals signs like the target.';
+  if (kind === 'dist') {
+    start = `${a}(${b} + ${c}) = ${a}*${b} + ${a}*${c}\n        = ${a * b} + ${a * c}\n        = ${a * (b + c)}`;
+    target = r`\begin{align*}` + `\n${a}(${b} + ${c}) &= ${a} \\times ${b} + ${a} \\times ${c} \\\\\n  &= ${a * b} + ${a * c} \\\\\n  &= ${a * (b + c)}\n` + r`\end{align*}`;
+  } else if (kind === 'sys') {
+    const x = int(1, 9), y = int(1, 9);
+    start = `x + y = ${x + y}\nx - y = ${x - y}`;
+    target = r`\begin{align*}` + `\nx + y &= ${x + y} \\\\\nx - y &= ${x - y}\n` + r`\end{align*}`;
+  } else if (kind === 'pv') {
+    const n = int(3, 9);
+    start = `a_n = v + v^2 + ... + v^${n}\n    = v(1 - v^${n}) / (1 - v)\n    = (1 - v^${n}) / i`;
+    target = r`\begin{align*}` + `\na_{${n}} &= v + v^{2} + \\dots + v^{${n}} \\\\\n  &= \\frac{v(1 - v^{${n}})}{1 - v} \\\\\n  &= \\frac{1 - v^{${n}}}{i}\n` + r`\end{align*}`;
+  } else {
+    const x = int(2, 9);
+    start = `(numbered lines)\n${a}x + ${b} = ${a * x + b}\n${a}x = ${a * x}\nx = ${x}`;
+    target = r`\begin{align}` + `\n${a}x + ${b} &= ${a * x + b} \\\\\n${a}x &= ${a * x} \\\\\nx &= ${x}\n` + r`\end{align}`;
+    brief = 'Line up the equals signs and number every line, like the target.';
+  }
+  return { brief, start, target, hint: r`\begin{align*} a &= b \\ &= c \end{align*}. The & marks the alignment point, \\ ends a line. Drop the * to number the lines.` };
+}
+
+// ---------- Tier 10: matrices and cases ----------
+function genMatrix() {
+  const kind = pick(['p', 'b', 'v', 'trans', 'cases', 'cases2']);
+  const n = pick([2, 2, 3]);
+  const ent = () => pick([() => String(int(-9, 9)), () => pick(['a', 'b', 'c', 'x', 'y']), () => r`\frac{1}{${int(2, 5)}}`])();
+  if (kind === 'p' || kind === 'b' || kind === 'v') {
+    const M = Array.from({ length: n }, () => Array.from({ length: n }, ent));
+    const env = { p: 'pmatrix', b: 'bmatrix', v: 'vmatrix' }[kind];
+    const nm = kind === 'v' ? r`\det A` : 'A';
+    const asc = M.map(rw => rw.join('  ').replace(/\\frac\{(\d)\}\{(\d)\}/g, '$1/$2')).join('\n');
+    return {
+      brief: `Typeset the matrix with the right kind of brackets (${kind === 'p' ? 'round' : kind === 'b' ? 'square' : 'straight lines, for a determinant'}).`,
+      start: `${kind === 'v' ? 'det A' : 'A'} =\n${asc}`,
+      target: `\\[ ${nm} = \\begin{${env}} ${M.map(rw => rw.join(' & ')).join(r` \\ `)} \\end{${env}} \\]`,
+      hint: r`\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}. pmatrix = round, bmatrix = square, vmatrix = determinant lines. & between entries, \\ between rows.`
+    };
+  }
+  if (kind === 'trans') {
+    const rows = Array.from({ length: n }, () => { const p = int(50, 95); const rest = 100 - p; if (n === 2) return [p, rest]; const q = int(0, rest); return [p, q, rest - q]; });
+    const fmt = x => (x / 100).toFixed(2);
+    return {
+      brief: 'Typeset the transition matrix of this Markov chain.',
+      start: `P =\n${rows.map(rw => rw.map(fmt).join('  ')).join('\n')}`,
+      target: `\\[ P = \\begin{pmatrix} ${rows.map(rw => rw.map(fmt).join(' & ')).join(r` \\ `)} \\end{pmatrix} \\]`,
+      hint: r`\begin{pmatrix} 0.90 & 0.10 \\ 0.20 & 0.80 \end{pmatrix}`
+    };
+  }
+  const d = int(1, 9) * 1000, u = d + int(5, 20) * 1000;
+  if (kind === 'cases') return {
+    brief: 'Typeset the payout as a piecewise function.',
+    start: `Y = 0 if X <= ${d}\nY = X - ${d} if X > ${d}`,
+    target: `\\[ Y = \\begin{cases} 0 & X \\leq ${d} \\\\ X - ${d} & X > ${d} \\end{cases} \\]`,
+    hint: r`\begin{cases} value & condition \\ value & condition \end{cases}`
+  };
+  return {
+    brief: 'Typeset the payout with a deductible and a limit.',
+    start: `Y = 0 if X <= ${d}\nY = X - ${d} if ${d} < X <= ${u}\nY = ${u - d} if X > ${u}`,
+    target: `\\[ Y = \\begin{cases} 0 & X \\leq ${d} \\\\ X - ${d} & ${d} < X \\leq ${u} \\\\ ${u - d} & X > ${u} \\end{cases} \\]`,
+    hint: r`\begin{cases} 0 & X \leq d \\ X - d & ... \end{cases}`
+  };
+}
+
+// ---------- Tier 11: actuarial notation ----------
+function genActuarial() {
+  const x = int(20, 70), n = int(5, 30), t = int(1, 10), s = int(1, 10), m = pick([2, 4, 12]);
+  const F = [
+    () => formulaJob('The survival probability is', `tpx = l(x+t) / l(x), with t=${t}, x=${x}`, r`{}_{${t}}p_{${x}} = \frac{l_{${x + t}}}{l_{${x}}}`, r`{}_{${t}}p_{${x}}: the empty {} lets you put a subscript on the left.`),
+    () => formulaJob('The annuity-certain is', `a-angle-n = (1 - v^${n}) / i`, r`a_{\overline{${n}}|} = \frac{1 - v^{${n}}}{i}`, r`a_{\overline{${n}}|} draws the "angle" over n.`),
+    () => formulaJob('The annuity-due is', `a-double-dot(x:n) = sum k=0..${n - 1} v^k kpx, x=${x}`, r`\ddot{a}_{${x}:\overline{${n}}|} = \sum_{k=0}^{${n - 1}} v^{k} \, {}_{k}p_{${x}}`, r`\ddot{a} puts two dots on the a; the subscript is ${x}:\overline{${n}}|.`),
+    () => formulaJob('The continuous whole life assurance is', `A-bar(x) = integral 0..inf v^t tpx mu(x+t) dt, x=${x}`, r`\bar{A}_{${x}} = \int_{0}^{\infty} v^{t} \, {}_{t}p_{${x}} \, \mu_{${x}+t} \, dt`, r`\bar{A}_{${x}}, {}_{t}p_{${x}} and \mu_{${x}+t}.`),
+    () => formulaJob('The term assurance is', `A1(x:n) = sum k=0..${n - 1} v^(k+1) kpx q(x+k), x=${x}`, r`A^{1}_{${x}:\overline{${n}}|} = \sum_{k=0}^{${n - 1}} v^{k+1} \, {}_{k}p_{${x}} \, q_{${x}+k}`, r`The 1 goes over the age: A^{1}_{${x}:\overline{${n}}|}.`),
+    () => formulaJob('For the compound loss,', `E[S] = E[N] E[X]`, r`\mathbb{E}[S] = \mathbb{E}[N] \, \mathbb{E}[X]`, r`\mathbb{E} gives the blackboard-bold E.`),
+    () => formulaJob('Its variance is', `Var(S) = E[N] Var(X) + Var(N) E[X]^2`, r`\operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2}`, r`\operatorname{Var} makes Var upright like \ln or \sin.`),
+    () => formulaJob('The nominal rate satisfies', `(1 + i^(${m}) / ${m})^${m} = 1 + i`, r`\left(1 + \frac{i^{(${m})}}{${m}}\right)^{${m}} = 1 + i`, r`i^{(${m})} with the brackets in the superscript, and \left( \right) around the fraction.`, { requires: [req(r`\\left`, 'Use \\left( and \\right) so the brackets fit the fraction.')] }),
+    () => formulaJob('The accumulated annuity-due is', `s-double-dot-angle-n = ((1+i)^${n} - 1) / d`, r`\ddot{s}_{\overline{${n}}|} = \frac{(1+i)^{${n}} - 1}{d}`, r`\ddot{s}_{\overline{${n}}|}`),
+    () => formulaJob('The deferred death probability is', `t|qx = tpx q(x+t), t=${t}, x=${x}`, r`{}_{${t}|}q_{${x}} = {}_{${t}}p_{${x}} \, q_{${x + t}}`, r`{}_{${t}|}q_{${x}}: the bar goes inside the left subscript.`),
+    () => formulaJob('Survival multiplies:', `(t+s)px = tpx * s p(x+t), t=${t}, s=${s}, x=${x}`, r`{}_{${t + s}}p_{${x}} = {}_{${t}}p_{${x}} \, {}_{${s}}p_{${x + t}}`, r`Left subscripts with {}_{...}.`)
+  ];
+  return pick(F)();
+}
+
+// ---------- Tier 12: custom commands ----------
+function genMacros() {
+  const x = int(20, 70), n = int(3, 15), m = int(3, 15), t = int(1, 9), s = int(1, 9), c = pick(CLIENTS);
+  const defE = req(r`\\(newcommand|renewcommand)\s*\{?\s*\\E\s*\}?`, 'Define \\E with \\newcommand{\\E}{\\mathbb{E}}.');
+  const J = [
+    () => ({ start: r`\[ \mathbb{E}[X] = \mathbb{E}\left[\mathbb{E}[X \mid Y]\right] \]`, target: r`\[ \mathbb{E}[X] = \mathbb{E}\left[\mathbb{E}[X \mid Y]\right] \]`, cmd: r`\E for \mathbb{E}`, requires: [defE, req(r`\\E(?![A-Za-z])`, 'Use \\E every time instead of \\mathbb{E}.', 4)], forbids: [{ pat: r`\\mathbb\{E\}[^}]*\\mathbb\{E\}`, msg: 'Replace every \\mathbb{E} after the definition with \\E.' }] }),
+    () => ({ start: r`\[ \operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2} \]`, target: r`\[ \operatorname{Var}(S) = \mathbb{E}[N] \operatorname{Var}(X) + \operatorname{Var}(N) \, \mathbb{E}[X]^{2} \]`, cmd: r`\Var (with \DeclareMathOperator) and \E`, requires: [req(r`\\DeclareMathOperator\s*\{?\s*\\Var`, 'Define \\Var with \\DeclareMathOperator{\\Var}{Var}.'), req(r`\\Var(?![A-Za-z])`, 'Use \\Var for every Var.', 4), defE, req(r`\\E(?![A-Za-z])`, 'Use \\E for every \\mathbb{E}.', 3)] }),
+    () => ({ start: r`\[ a_{\overline{${n}}|} + v^{${n}} a_{\overline{${m}}|} = a_{\overline{${n + m}}|} \]`.replace(/\$\{n\}/g, n).replace(/\$\{m\}/g, m).replace(/\$\{n \+ m\}/g, n + m), target: `\\[ a_{\\overline{${n}}|} + v^{${n}} a_{\\overline{${m}}|} = a_{\\overline{${n + m}}|} \\]`, cmd: r`\ann with one argument, so \ann{n} gives the annuity-certain`, requires: [req(r`\\newcommand\s*\{?\s*\\ann\s*\}?\s*\[1\]`, 'Define \\ann with one argument: \\newcommand{\\ann}[1]{a_{\\overline{#1}|}}.'), req(r`\\ann\s*\{`, 'Use \\ann{...} for all three annuities.', 3)] }),
+    () => ({ start: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, target: `\\[ {}_{${t}}p_{${x}} \\, {}_{${s}}p_{${x + t}} = {}_{${t + s}}p_{${x}} \\]`, cmd: r`\tpx with two arguments, so \tpx{t}{x} gives {}_{t}p_{x}`, requires: [req(r`\\newcommand\s*\{?\s*\\tpx\s*\}?\s*\[2\]`, 'Define \\tpx with two arguments: \\newcommand{\\tpx}[2]{{}_{#1}p_{#2}}.'), req(r`\\tpx\s*\{`, 'Use \\tpx{..}{..} for all three probabilities.', 3)] }),
+    () => ({ start: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, target: `${c} wrote the basis. ${c} also checked the data, and ${c} signs off.`, cmd: `\\client for the company name (watch the space after it: use \\client{} before a space)`, requires: [req(r`\\newcommand\s*\{?\s*\\client\s*\}?`, `Define \\client with \\newcommand{\\client}{${c}}.`), req(r`\\client(?![A-Za-z])`, 'Use \\client in all three places.', 4)] })
+  ];
+  const idx = int(0, J.length - 1), j = J[idx]();
+  const A = [
+    () => r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \E[X] = \E\left[\E[X \mid Y]\right] \]`,
+    () => r`\DeclareMathOperator{\Var}{Var}` + '\n' + r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \Var(S) = \E[N] \Var(X) + \Var(N) \, \E[X]^{2} \]`,
+    () => r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + `\\[ \\ann{${n}} + v^{${n}} \\ann{${m}} = \\ann{${n + m}} \\]`,
+    () => r`\newcommand{\tpx}[2]{{}_{#1}p_{#2}}` + '\n' + `\\[ \\tpx{${t}}{${x}} \\, \\tpx{${s}}{${x + t}} = \\tpx{${t + s}}{${x}} \\]`,
+    () => `\\newcommand{\\client}{${c}}\n\\client{} wrote the basis. \\client{} also checked the data, and \\client{} signs off.`
+  ];
+  return {
+    brief: `This document repeats itself. Define ${j.cmd}, then use your command everywhere. The output must not change.`,
+    start: j.start, target: j.target, requires: j.requires, forbids: j.forbids, answer: A[idx](),
+    hint: r`\newcommand{\name}{what it stands for}. With arguments: \newcommand{\name}[2]{...#1...#2...}. Put the definitions at the top.`
+  };
+}
+
+// ---------- Tier 13: tables ----------
+function genTable() {
+  const kind = pick(['life', 'claims', 'models', 'lapse']);
+  const float = Math.random() < 0.65;
+  let caption, header, rows, spec, csv, multi = false;
+  if (kind === 'life') {
+    const x0 = int(30, 70), k = int(3, 5); let l = int(90000, 99000);
+    rows = []; for (let i = 0; i < k; i++) { const q = (0.0005 * Math.exp(0.09 * (x0 + i - 30)) * (0.9 + Math.random() * 0.2)); rows.push([String(x0 + i), String(l), q.toFixed(4)]); l = Math.round(l * (1 - q)); }
+    header = ['Age', '$l_x$', '$q_x$']; spec = 'crr'; caption = 'Extract from the mortality table';
+    csv = ['Age, l_x, q_x'];
+  } else if (kind === 'claims') {
+    const y0 = int(2016, 2021), k = int(3, 5); rows = [];
+    for (let i = 0; i < k; i++) rows.push([String(y0 + i), String(int(80, 400)), (int(50, 600) / 10).toFixed(1)]);
+    header = ['Year', 'Claims', 'Paid (R m)']; spec = 'lrr'; caption = 'Claims by accident year';
+    csv = ['Year, Claims, Paid (R m)'];
+  } else if (kind === 'models') {
+    const ms = sample(['Poisson', 'Negative binomial', 'Zero-inflated Poisson', 'Binomial'], int(2, 4)); rows = ms.map(mm => [mm, String(int(1200, 1900)), String(int(1210, 1950))]);
+    header = ['Model', 'AIC', 'BIC']; spec = 'lrr'; caption = 'Model comparison';
+    csv = ['Model, AIC, BIC'];
+  } else {
+    const ds = ['1', '2', '3', '4+'].slice(0, int(3, 4)); rows = ds.map(d => [d, (int(20, 150) / 10).toFixed(1), (int(20, 150) / 10).toFixed(1)]);
+    header = ['Duration', 'Male', 'Female']; spec = 'lrr'; caption = 'Lapse rates by duration'; multi = true;
+    csv = ['Columns: Duration, then Lapse rate (%) for Male and Female', 'Duration, Male, Female'];
+  }
+  const head = multi ? r` & \multicolumn{2}{c}{Lapse rate (\%)} \\` + '\n' + r`\cmidrule{2-3}` + '\n' + header.join(' & ') + r` \\` : header.join(' & ') + r` \\`;
+  const tab = `\\begin{tabular}{${spec}}\n\\toprule\n${head}\n\\midrule\n${rows.map(rw => rw.join(' & ') + r` \\`).join('\n')}\n\\bottomrule\n\\end{tabular}`;
+  const target = float ? `\\begin{table}[h]\n\\centering\n\\caption{${caption}}\n${tab}\n\\end{table}` : tab;
+  const start = (float ? `Caption: ${caption}\n` : '') + csv.join('\n') + '\n' + rows.map(rw => rw.join(', ')).join('\n');
+  return {
+    brief: float ? 'Make this into a proper booktabs table with its caption above, centred, like the target.' : 'Make this data into a booktabs table like the target.',
+    start, target,
+    hint: r`\begin{tabular}{lrr} then \toprule, a header row, \midrule, the data rows, \bottomrule. Separate cells with &, end rows with \\. For a captioned table wrap it in \begin{table} with \centering and \caption{...} above the tabular.` + (multi ? r` A header across 2 columns: \multicolumn{2}{c}{Text}, then \cmidrule{2-3} under it.` : '')
+  };
+}
+
+// ---------- Tier 14: figures, labels and cross-references ----------
+const FIGS = [['claims_hist.png', 'Histogram of claim sizes', 'claims', 'claim sizes are heavily skewed'], ['ae_by_age.png', 'Actual over expected deaths by age', 'ae', 'experience is lighter than expected at older ages'], ['lapse_curve.png', 'Lapse rate by policy duration', 'lapse', 'most lapses happen in the first two years'], ['reserve_run.png', 'Projected reserves', 'reserve', 'the reserve peaks after about ten years'], ['qq_plot.png', 'Normal QQ plot of the residuals', 'qq', 'the residuals have heavy tails']];
+function genRefs() {
+  const kind = pick(['fig', 'fig', 'eq', 'sec', 'bug']);
+  const useRef = req(r`\\(ref|eqref)\s*\{`, 'Refer to it with \\ref{...} (or \\eqref for equations) instead of typing the number.');
+  const useLabel = req(r`\\label\s*\{`, 'Give it a \\label{...} so you can refer to it.');
+  const sfx = int(1, 99);
+  if (kind === 'fig' || kind === 'bug') {
+    const [file, cap, slug, finding] = pick(FIGS); const w = pick([0.5, 0.6, 0.7, 0.8, 0.9]);
+    const lab = `fig:${slug}${sfx}`;
+    const secs = kind === 'bug' ? `\\section{Data}\nThe data is described here.\n\n\\section{Results}\n` : '';
+    const fig = (bug) => `\\begin{figure}[h]\n\\centering\n\\includegraphics[width=${w}\\textwidth]{${file}}\n${bug ? `\\label{${lab}}\n\\caption{${cap}}` : `\\caption{${cap}}\n\\label{${lab}}`}\n\\end{figure}`;
+    const target = `${secs}${fig(false)}\nFigure~\\ref{${lab}} shows that ${finding}.`;
+    if (kind === 'bug') return {
+      brief: 'The reference below the figure prints the wrong number. Find out why and fix it.',
+      start: `${secs}${fig(true)}\nFigure~\\ref{${lab}} shows that ${finding}.`, target, requires: [useRef, useLabel],
+      hint: r`\label points at the last numbered thing before it. It has to come after \caption, otherwise it grabs the section number.`
+    };
+    return {
+      brief: 'Insert the figure, label it, and refer to it from the text with \\ref.',
+      start: `[image: ${file}, ${Math.round(w * 100)}% of the text width, centred]\nCaption: ${cap}\nFigure 1 shows that ${finding}.`,
+      target, requires: [useRef, useLabel],
+      hint: r`\begin{figure}[h] \centering \includegraphics[width=0.7\textwidth]{file.png} \caption{...} \label{fig:name} \end{figure}, then Figure~\ref{fig:name}.`
+    };
+  }
+  if (kind === 'eq') {
+    const n = int(5, 30), lab = `eq:pv${sfx}`;
+    return {
+      brief: 'Number the equation and refer to it with \\eqref, so the number updates by itself.',
+      start: `The value of the annuity is\na = (1 - v^${n}) / i      (1)\nSubstituting (1) into the reserve gives the result.`,
+      target: `The value of the annuity is\n\\begin{equation}\na_{\\overline{${n}}|} = \\frac{1 - v^{${n}}}{i}\n\\label{${lab}}\n\\end{equation}\nSubstituting \\eqref{${lab}} into the reserve gives the result.`,
+      requires: [useRef, useLabel],
+      hint: r`\begin{equation} ... \label{eq:name} \end{equation} gives a number; \eqref{eq:name} prints it in brackets.`
+    };
+  }
+  const t1 = pick(['Data', 'Method', 'Assumptions']), t2 = pick(['Results', 'Discussion', 'Conclusion']);
+  const lab = `sec:${t1.toLowerCase()}${sfx}`;
+  return {
+    brief: 'Make the reference to the earlier section automatic with \\label and \\ref.',
+    start: `\\section{Introduction}\nThis note sets out the approach.\n\n\\section{${t1}}\nThe details are here.\n\n\\section{${t2}}\nAs explained in Section 2, the approach is standard.`,
+    target: `\\section{Introduction}\nThis note sets out the approach.\n\n\\section{${t1}}\n\\label{${lab}}\nThe details are here.\n\n\\section{${t2}}\nAs explained in Section~\\ref{${lab}}, the approach is standard.`,
+    requires: [useRef, useLabel],
+    hint: r`Put \label{sec:name} right after \section{...}, then write Section~\ref{sec:name}. The ~ stops a line break between "Section" and the number.`
+  };
+}
+
+// ---------- Tier 15: citations and BibTeX ----------
+const LIB = [
+  { key: 'bowers1997', type: 'book', fields: { author: 'Bowers, Newton L. and Gerber, Hans U. and Hickman, James C. and Jones, Donald A. and Nesbitt, Cecil J.', title: 'Actuarial Mathematics', edition: '2nd', publisher: 'Society of Actuaries', year: '1997' }, cite: ['Bowers et al.', '1997'] },
+  { key: 'dickson2013', type: 'book', fields: { author: 'Dickson, David C. M. and Hardy, Mary R. and Waters, Howard R.', title: 'Actuarial Mathematics for Life Contingent Risks', edition: '2nd', publisher: 'Cambridge University Press', year: '2013' }, cite: ['Dickson, Hardy and Waters', '2013'] },
+  { key: 'klugman2012', type: 'book', fields: { author: 'Klugman, Stuart A. and Panjer, Harry H. and Willmot, Gordon E.', title: 'Loss Models: From Data to Decisions', edition: '4th', publisher: 'Wiley', year: '2012' }, cite: ['Klugman, Panjer and Willmot', '2012'] },
+  { key: 'gerber1997', type: 'book', fields: { author: 'Gerber, Hans U.', title: 'Life Insurance Mathematics', edition: '3rd', publisher: 'Springer', year: '1997' }, cite: ['Gerber', '1997'] },
+  { key: 'buhlmann1967', type: 'article', fields: { author: 'B{\\"u}hlmann, Hans', title: 'Experience Rating and Credibility', journal: 'ASTIN Bulletin', year: '1967', volume: '4', number: '3', pages: '199--207' }, cite: ['Bühlmann', '1967'] },
+  { key: 'lee1992', type: 'article', fields: { author: 'Lee, Ronald D. and Carter, Lawrence R.', title: 'Modeling and Forecasting {U.S.} Mortality', journal: 'Journal of the American Statistical Association', year: '1992', volume: '87', number: '419', pages: '659--671' }, cite: ['Lee and Carter', '1992'] },
+  { key: 'mack1993', type: 'article', fields: { author: 'Mack, Thomas', title: 'Distribution-Free Calculation of the Standard Error of Chain Ladder Reserve Estimates', journal: 'ASTIN Bulletin', year: '1993', volume: '23', number: '2', pages: '213--225' }, cite: ['Mack', '1993'] },
+  { key: 'kaas2008', type: 'book', fields: { author: 'Kaas, Rob and Goovaerts, Marc and Dhaene, Jan and Denuit, Michel', title: 'Modern Actuarial Risk Theory', edition: '2nd', publisher: 'Springer', year: '2008' }, cite: ['Kaas et al.', '2008'] },
+  { key: 'hardy2003', type: 'book', fields: { author: 'Hardy, Mary R.', title: 'Investment Guarantees: Modeling and Risk Management for Equity-Linked Life Insurance', publisher: 'Wiley', year: '2003' }, cite: ['Hardy', '2003'] },
+  { key: 'wuthrich2008', type: 'book', fields: { author: 'W{\\"u}thrich, Mario V. and Merz, Michael', title: 'Stochastic Claims Reserving Methods in Insurance', publisher: 'Wiley', year: '2008' }, cite: ['Wüthrich and Merz', '2008'] }
+];
+const TOPIC = { bowers1997: 'life contingencies', dickson2013: 'life contingencies', klugman2012: 'loss distributions', gerber1997: 'life contingencies', buhlmann1967: 'credibility', lee1992: 'mortality forecasting', mack1993: 'claims reserving', kaas2008: 'risk theory', hardy2003: 'equity-linked guarantees', wuthrich2008: 'claims reserving' };
+const bibSrc = e => `@${e.type}{${e.key},\n` + Object.entries(e.fields).map(([k, v]) => `  ${k} = {${v}}`).join(',\n') + '\n}';
+const libEntries = () => LIB.map(e => ({ key: e.key, type: e.type, fields: { ...e.fields } }));
+function genCite() {
+  if (Math.random() < 0.5) {
+    const e = pick(LIB);
+    const ref = e.type === 'article'
+      ? `${e.cite[0]} (${e.fields.year}). ${e.fields.title.replace(/[{}]/g, '')}. ${e.fields.journal}, volume ${e.fields.volume}, number ${e.fields.number}, pages ${e.fields.pages.replace('--', '-')}.`
+      : `${e.fields.author.replace(/[{}\\"]/g, '').split(' and ').map(a => a.split(',').reverse().join(' ').trim()).join(', ')} (${e.fields.year}). ${e.fields.title}.${e.fields.edition ? ' ' + e.fields.edition + ' edition.' : ''} ${e.fields.publisher}.`;
+    return {
+      mode: 'bib',
+      brief: `Write the BibTeX entry for this reference with the key ${e.key}. Include every field the target shows.`,
+      start: `% ${ref}\n`,
+      target: bibSrc(e),
+      hint: e.type === 'article' ? r`@article{key, author = {Surname, First and Surname, First}, title = {...}, journal = {...}, year = {...}, volume = {...}, number = {...}, pages = {199--207}}` : r`@book{key, author = {Surname, First and Surname, First}, title = {...}, edition = {2nd}, publisher = {...}, year = {...}}`,
+      ref
+    };
+  }
+  const picks = sample(LIB, int(2, 4));
+  const [a, b, c, d] = picks;
+  const ay = e => `(${e.cite[0]}, ${e.cite[1]})`;
+  let start, target;
+  if (picks.length === 2) {
+    start = `The standard reference for ${TOPIC[a.key]} is ${ay(a)}. We follow the approach of ${ay(b)} throughout.`;
+    target = `The standard reference for ${TOPIC[a.key]} is \\cite{${a.key}}. We follow the approach of \\cite{${b.key}} throughout.`;
+  } else if (picks.length === 3) {
+    start = `Earlier work ${ay(a)} ${ay(b)} set up the framework, and ${ay(c)} extends it.`;
+    target = `Earlier work \\cite{${a.key},${b.key}} set up the framework, and \\cite{${c.key}} extends it.`;
+  } else {
+    start = `See ${ay(a)} for ${TOPIC[a.key]} and ${ay(b)} ${ay(c)} for ${TOPIC[b.key]}; ${ay(d)} gives more examples.`;
+    target = `See \\cite{${a.key}} for ${TOPIC[a.key]} and \\cite{${b.key},${c.key}} for ${TOPIC[b.key]}; \\cite{${d.key}} gives more examples.`;
+  }
+  return {
+    brief: 'Replace the author-year notes with \\cite commands, using the keys in the reference library. Cite two works together in one \\cite when they sit side by side.',
+    start, target, bib: libEntries(),
+    requires: [req(r`\\cite\s*\{`, 'Use \\cite{key} for the citations.')],
+    hint: r`\cite{lee1992} prints [1]. Several at once: \cite{lee1992,mack1993}. The keys are listed in the library under the job.`
+  };
+}
+
+// ---------- Thesis: mixed ----------
+function genThesis() {
+  const parts = sample([genMaths5, genFrac, genGreek, genSums, genAlign, genMatrix, genActuarial, genTable, genRefs, genEmphasis, genLists], int(2, 3)).map(g => g());
+  const title = pick(['Model', 'Data', 'Results', 'Methodology', 'Background', 'Analysis']);
+  const requires = [].concat(...parts.map(p => p.requires || []));
+  return {
+    brief: 'A chapter of a client\'s thesis. Turn all of it into LaTeX that matches the target.',
+    start: `Chapter section: ${title}\n\n` + parts.map(p => p.start).join('\n\n'),
+    target: `\\section{${title}}\n\n` + parts.map(p => p.target).join('\n\n'),
+    requires,
+    hint: 'This mixes skills you already have: ' + parts.map(p => p.hint.split('.')[0]).join(' · ')
+  };
+}
+
+// ---------- tiers ----------
+// Write single-character scripts the way people do (x^2, not x^{2}); the checker accepts both.
+const nat = s => typeof s === 'string' ? s.replace(/(?<!\{\})(?<!\\)([_^])\{([A-Za-z0-9])\}/g, '$1$2') : s;
+const T = (id, name, gen, lesson) => ({ id, name, lesson, gen: () => {
+  const j = gen();
+  if (j.mode === 'bib') return j;
+  j.target = nat(j.target); if (j.answer) j.answer = nat(j.answer); j.hint = nat(j.hint);
+  return j;
+} });
+const TIERS = [
+  T('esc', 'Special characters', genEscapes, {
+    blurb: 'Ten characters mean something special to LaTeX. To print one as a normal character, put a backslash in front.',
+    ex: [[r`Profit rose 12\% \& costs fell.`, '% normally starts a comment and & lines up table columns.'], [r`Cost: \$40 for ticket \#55, see \texttt{file\_1.csv}`, '$ starts maths, _ makes a subscript, # is for commands.'], [r`The set \{a, b\}`, 'Braces group things, so escape them to print them.'], [r`Save it as \texttt{claims\_2021.csv} or \verb|C:\Users\me\claims_2021.csv|`, 'File names and paths go in typewriter font. Inside \\texttt you still escape _; inside \\verb|...| you type the text exactly as is. (Powers like $v^2$ are maths, which comes later.)']]
+  }),
+  T('sec', 'Sections and paragraphs', genSections, {
+    blurb: 'Headings come from commands, and LaTeX numbers them for you. A blank line in your source starts a new paragraph.',
+    ex: [[r`\section{Data}` + '\nFirst paragraph.\n\nSecond paragraph.', 'One blank line = new paragraph. Single line breaks are ignored.'], [r`\subsection{Cleaning}`, 'Subsections get numbers like 1.1.'], [r`\section*{Summary}`, 'The * removes the number.']]
+  }),
+  T('emph', 'Emphasis and typography', genEmphasis, {
+    blurb: 'Text styles wrap their words in braces. LaTeX also has proper dashes and curly quotes that you type in a special way.',
+    ex: [[r`\textbf{bold}, \textit{italic}, \emph{emphasis}, \texttt{code.csv}, \underline{line}`, '\\emph is the usual way to stress a word.'], [r`ages 20--65, a pause --- like this`, 'Two hyphens: en dash for ranges. Three: em dash.'], ["``best estimate'' and `single'", 'Open with backticks, close with apostrophes.']]
+  }),
+  T('list', 'Lists', genLists, {
+    blurb: 'Lists live in environments. Each entry starts with \\item. Put a list inside an item to nest it.',
+    ex: [[r`\begin{itemize}` + '\n  ' + r`\item Check data` + '\n  ' + r`\item Run model` + '\n' + r`\end{itemize}`, 'Bullet points.'], [r`\begin{enumerate}` + '\n  ' + r`\item First` + '\n  ' + r`\item Second` + '\n' + r`\end{enumerate}`, 'Numbered steps.']]
+  }),
+  T('m1', 'Inline and display maths', genMaths5, {
+    blurb: 'Maths has its own mode. $...$ puts maths inside a sentence; \\[ ... \\] puts it on its own centred line. Letters in maths come out in italics, which is how readers spot variables.',
+    ex: [[r`If $x = 2$ then $x^2 = 4$.`, 'Even a single variable goes in $...$.'], [r`The insurer pays` + '\n' + r`\[ Y = X - d \]`, 'Display maths for formulas that deserve their own line.'], [r`$X_1 + X_2$`, '_ makes a subscript and ^ a superscript (one character each, for now).']]
+  }),
+  T('m2', 'Fractions, powers and roots', genFrac, {
+    blurb: 'Fractions take two arguments in braces. When a power or subscript is longer than one character, wrap it in braces.',
+    ex: [[r`\[ \frac{1 - v^{n}}{i} \]`, '\\frac{top}{bottom}.'], [r`$v^{n+1}$ vs $v^n+1$`, 'Without braces only the first character goes up.'], [r`$\sqrt{x^2+y^2}$, $\sqrt[3]{x}$`, 'Square roots and n-th roots.']]
+  }),
+  T('m3', 'Greek letters and symbols', genGreek, {
+    blurb: 'Greek letters and maths symbols are commands spelled out in words. Capitalise the command for a capital letter.',
+    ex: [[r`$\lambda, \mu, \sigma, \delta, \theta, \Theta, \Gamma$`, 'Lower and upper case Greek.'], [r`$\leq \geq \neq \approx \pm \times \cdot \to \infty \sim \in$`, 'Common symbols.'], [r`$\ln(1+i)$`, '\\ln, \\log, \\exp, \\sin print upright, as function names should.']]
+  }),
+  T('m4', 'Sums, integrals and brackets', genSums, {
+    blurb: 'Big operators take their limits with _ and ^. \\left and \\right make brackets grow to fit what they hold.',
+    ex: [[r`\[ \sum_{k=0}^{n} v^{k} \]`, 'Limits below and above.'], [r`\[ \int_{0}^{\infty} e^{-\delta t} \, dt \]`, '\\, adds a thin space before dt.'], [r`\[ \left( 1 + \frac{x}{n} \right)^{n} \]`, 'Compare with plain ( ) which stay small.']]
+  }),
+  T('al', 'Aligned equations', genAlign, {
+    blurb: 'align* lines up several equations. & marks the point to line up (usually just before =) and \\\\ ends each line. align without the * numbers each line.',
+    ex: [[r`\begin{align*}` + '\n' + r`a &= b + c \\` + '\n' + r`  &= d` + '\n' + r`\end{align*}`, 'A derivation.'], [r`\begin{align}` + '\n' + r`x + y &= 5 \\` + '\n' + r`x - y &= 1` + '\n' + r`\end{align}`, 'Numbered lines.']]
+  }),
+  T('mx', 'Matrices and cases', genMatrix, {
+    blurb: 'Matrices are like tiny tables inside maths: & between entries, \\\\ between rows. The environment name picks the brackets.',
+    ex: [[r`\[ \begin{pmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{pmatrix} \]`, 'Round brackets. bmatrix = square, vmatrix = determinant.'], [r`\[ Y = \begin{cases} 0 & X \leq d \\ X - d & X > d \end{cases} \]`, 'Piecewise functions.']]
+  }),
+  T('act', 'Actuarial notation', genActuarial, {
+    blurb: 'Actuarial symbols are built from pieces you know: accents, subscripts on both sides, and the annuity "angle".',
+    ex: [[r`\[ \ddot{a}_{x:\overline{n}|} \quad a_{\overline{n}|} \quad \bar{A}_{x} \]`, '\\ddot, \\overline{n}| for the angle, \\bar.'], [r`\[ {}_{t}p_{x} \quad {}_{t|}q_{x} \quad A^{1}_{x:\overline{n}|} \]`, 'The empty {} lets you hang a subscript on the left.'], [r`\[ \mathbb{E}[S] \quad \operatorname{Var}(S) \]`, 'Blackboard E and upright Var.'], [r`\[ i^{(12)} \]`, 'Nominal rates: brackets inside the superscript. (In a real thesis you can also load the actuarialangle package and write \\angl{n}.)']]
+  }),
+  T('mac', 'Custom commands', genMacros, {
+    blurb: 'If you type the same thing often, make a command. Definitions go at the top (in a real document, in the preamble).',
+    ex: [[r`\newcommand{\E}{\mathbb{E}}` + '\n' + r`\[ \E[X] \]`, 'No arguments.'], [r`\newcommand{\ann}[1]{a_{\overline{#1}|}}` + '\n' + r`\[ \ann{10} \]`, '[1] means one argument, used as #1.'], [r`\DeclareMathOperator{\Var}{Var}` + '\n' + r`\[ \Var(X) \]`, 'For function-like names that should be upright.']]
+  }),
+  T('tab', 'Tables', genTable, {
+    blurb: 'tabular builds the grid: the spec says how many columns and how to align them. booktabs rules (\\toprule, \\midrule, \\bottomrule) look far better than \\hline. Wrap it in a table environment to get a caption and number.',
+    ex: [[r`\begin{table}[h]` + '\n' + r`\centering` + '\n' + r`\caption{Claims}` + '\n' + r`\begin{tabular}{lr}` + '\n' + r`\toprule` + '\n' + r`Year & Claims \\` + '\n' + r`\midrule` + '\n' + r`2024 & 120 \\` + '\n' + r`\bottomrule` + '\n' + r`\end{tabular}` + '\n' + r`\end{table}`, 'Caption above for tables. (pandas df.to_latex can write the tabular part for you.)'], [r`\begin{tabular}{lrr}` + '\n' + r`\toprule` + '\n' + r` & \multicolumn{2}{c}{Rate} \\` + '\n' + r`\cmidrule{2-3}` + '\n' + r`Age & M & F \\` + '\n' + r`\bottomrule` + '\n' + r`\end{tabular}`, 'A header spanning two columns.']]
+  }),
+  T('ref', 'Figures, labels and references', genRefs, {
+    blurb: 'Give anything numbered a \\label, then \\ref prints its number, and keeps it right when things move. \\label must come after the thing it names (after \\caption in a figure).',
+    ex: [[r`\begin{figure}[h]` + '\n' + r`\centering` + '\n' + r`\includegraphics[width=0.7\textwidth]{plot.png}` + '\n' + r`\caption{Claim sizes}` + '\n' + r`\label{fig:claims}` + '\n' + r`\end{figure}` + '\n' + r`Figure~\ref{fig:claims} shows it.`, 'Captions go below figures.'], [r`\begin{equation}` + '\n' + r`a = \frac{1-v^n}{i} \label{eq:a}` + '\n' + r`\end{equation}` + '\n' + r`By \eqref{eq:a}, ...`, '\\eqref adds the brackets.']]
+  }),
+  T('bib', 'Citations and BibTeX', genCite, {
+    blurb: 'References live in a .bib file as entries with a key. In the text, \\cite{key} prints the number, and LaTeX builds the reference list for you.',
+    ex: [[r`As shown by \cite{lee1992}, and \cite{mack1993,kaas2008}.`, 'Several keys in one \\cite.'], ['@article{lee1992,\n  author = {Lee, Ronald D. and Carter, Lawrence R.},\n  title = {Modeling and Forecasting {U.S.} Mortality},\n  journal = {Journal of the American Statistical Association},\n  year = {1992}, volume = {87}, number = {419},\n  pages = {659--671}\n}', 'Authors separated by "and". Braces around {U.S.} keep its capitals.']]
+  }),
+  T('thesis', 'Thesis chapters', genThesis, {
+    blurb: 'Everything together, the way a real chapter mixes it. This tier never runs out.',
+    ex: [[r`\section{Model}` + '\n' + r`The reserve is \[ V = \sum_{k} v^{k} \] as in Table~\ref{tab:a}.`, 'Mixed jobs pay the most.']]
+  })
+];
+
+// ---------- economy ----------
+// base pay for one job in each tier, and what unlocking the next tier costs
+const PAY = [3, 6, 10, 16, 26, 42, 66, 104, 160, 245, 375, 570, 860, 1300, 1950, 3200];
+const UNLOCK = [0, 90, 260, 620, 1400, 3000, 6200, 12500, 25000, 50000, 98000, 190000, 370000, 720000, 1400000, 2800000];
+const NEED = [0, 8, 8, 10, 10, 12, 12, 12, 14, 14, 14, 15, 15, 15, 15, 15]; // correct jobs in the previous tier
+const STARS = [5, 15, 30, 60]; // correct jobs for each mastery star
+const HELPERS = [
+  { id: 'coffee', name: 'Coffee machine', rate: 0.3, cost: 20, tier: 0, note: 'Keeps everyone typing.' },
+  { id: 'intern', name: 'Intern', rate: 1.5, cost: 150, tier: 1, note: 'Fixes stray % signs all day.' },
+  { id: 'proof', name: 'Proofreader', rate: 7, cost: 1300, tier: 3, note: 'Catches typos in lists and headings.' },
+  { id: 'setter', name: 'Typesetter', rate: 35, cost: 12000, tier: 5, note: 'Turns ASCII maths into real maths.' },
+  { id: 'templ', name: 'Template library', rate: 170, cost: 110000, tier: 8, note: 'Reusable preambles for every client.' },
+  { id: 'farm', name: 'Compile server', rate: 850, cost: 1000000, tier: 11, note: 'Builds PDFs around the clock.' },
+  { id: 'journal', name: 'Journal contract', rate: 4200, cost: 9000000, tier: 14, note: 'A standing deal with an actuarial journal.' }
+];
+const UPGRADES = [
+  { id: 'kbd', name: 'Mechanical keyboard', cost: 60, tier: 0, desc: 'Jobs pay 25% more.', pay: 1.25 },
+  { id: 'mug', name: 'Bigger coffee mug', cost: 400, tier: 1, desc: 'Helpers earn twice as much.', help: 2 },
+  { id: 'mon', name: 'Second monitor', cost: 2500, tier: 3, desc: 'Par times 20% longer, so speed bonuses are easier.', par: 1.2 },
+  { id: 'mentor', name: 'Senior mentor', cost: 9000, tier: 5, desc: 'Hints only cut pay by 25% instead of 50%.', hint: 0.75 },
+  { id: 'style', name: 'House style guide', cost: 40000, tier: 7, desc: 'Jobs pay 50% more.', pay: 1.5 },
+  { id: 'ergo', name: 'Standing desk', cost: 150000, tier: 9, desc: 'Helpers earn three times as much.', help: 3 },
+  { id: 'rep', name: 'Industry reputation', cost: 900000, tier: 12, desc: 'Jobs pay double.', pay: 2 },
+  { id: 'night', name: 'Night shift', cost: 5000000, tier: 14, desc: 'Away earnings capped at 6 hours instead of 2.', away: 6 }
+];
+
+const API = { TIERS, PAY, UNLOCK, NEED, STARS, HELPERS, UPGRADES, LIB: libEntries(), int, pick };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const E = window.TexEngine, C = window.TexContent;
+const $ = id => document.getElementById(id);
+const SAVE = 'typeset-co-save-v1';
+const N = C.TIERS.length;
+const AWAY_RATE = 0.5;
+
+// ---------- state ----------
+const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0 });
+let S;
+
+function load(hot) {
+  let s = hot && hot.S;
+  if (!s) { try { s = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) { s = null; } }
+  const old = s && !(s.v >= 2);
+  S = Object.assign(fresh(), s || {});
+  if (old && S.job) S.job = null; // saves from before the empty-editor change get a fresh job
+  if (S.job && S.job.j && /textasciicircum|textasciitilde|textbackslash|\^\{\w\}/.test(String(S.job.j.target))) S.job = null; // retired caret jobs
+  S.v = 2;
+  while (S.done.length < N) S.done.push(0);
+  while (S.tries.length < N) S.tries.push(0);
+}
+function save() { S.last = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
+
+// ---------- economy ----------
+const up = (k) => C.UPGRADES.filter(u => S.u[u.id]).reduce((a, u) => u[k] ? (k === 'away' || k === 'hint' ? u[k] : a * u[k]) : a, k === 'away' ? 2 : k === 'hint' ? 0.5 : 1);
+const stars = k => C.STARS.filter(s => S.done[k] >= s).length;
+const totalStars = () => S.done.reduce((a, _, k) => a + stars(k), 0);
+const repMult = () => 1 + 0.02 * totalStars();
+const rate = () => C.HELPERS.reduce((a, h) => a + (S.h[h.id] || 0) * h.rate, 0) * up('help') * repMult();
+const hcost = h => Math.ceil(h.cost * Math.pow(1.15, S.h[h.id] || 0));
+const streakMult = () => 1 + Math.min(0.5, 0.05 * S.streak);
+function basePay(k) { return C.PAY[k] * (1 + 0.2 * stars(k)) * up('pay'); }
+function par(job) { return Math.round((20 + String(job.answer || job.target).length / 1.5) * up('par')); }
+
+function fmt(x) {
+  if (x >= 1e9) return 'R ' + (x / 1e9).toFixed(2) + ' bn';
+  if (x >= 1e6) return 'R ' + (x / 1e6).toFixed(2) + ' m';
+  if (x >= 1000) return 'R ' + Math.floor(x).toLocaleString('en-ZA').replace(/ /g, ' ');
+  if (x >= 10) return 'R ' + Math.floor(x);
+  return 'R ' + x.toFixed(x < 1 && x > 0 ? 2 : 1).replace(/\.0$/, '');
+}
+const fmtT = s => s >= 60 ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : Math.floor(s) + 's';
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+// ---------- jobs ----------
+let job = null, jobStart = 0, attempts = 0, hintUsed = false, revealed = false, passed = false, previewTimer = 0;
+
+function newJob(k) {
+  const t = C.TIERS[k];
+  let j;
+  for (let i = 0; i < 20; i++) { j = t.gen(); if (!S.job || j.target !== S.job.target) break; }
+  j.tier = k; j.client = C.pick(['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure', 'a thesis student', 'the CFO\'s office']);
+  S.job = { j, src: '', t0: Date.now(), attempts: 0, hintUsed: false, revealed: false };
+  showJob(); save();
+}
+function showJob() {
+  const sj = S.job; job = sj.j; attempts = sj.attempts; hintUsed = sj.hintUsed; revealed = sj.revealed; passed = false;
+  jobStart = Date.now() - Math.min(Date.now() - sj.t0, 10 * 60 * 1000);
+  $('client').textContent = job.client.replace(/^a /, 'A ').replace(/^the /, 'The ');
+  $('tierlab').textContent = '· ' + C.TIERS[job.tier].name;
+  $('brief').textContent = job.brief;
+  $('srclab').innerHTML = job.mode === 'bib' ? 'Your BibTeX entry' : 'Your LaTeX';
+  $('draftlab').textContent = job.mode === 'bib' ? 'The reference they want in BibTeX' : 'What the client sent (type it all yourself)';
+  $('draft').textContent = job.mode === 'bib' ? (job.ref || job.start.replace(/^%\s*/, '')) : job.start;
+  try { $('target').innerHTML = E.targetPreview(job); } catch (e) { $('target').innerHTML = '<p class="texerr">This job broke. Skip it.</p>'; }
+  $('src').value = sj.src;
+  $('mine').classList.remove('ok');
+  if (job.bib) { $('libwrap').classList.remove('hidden'); $('lib').innerHTML = job.bib.map(b => `<p><span class="bk">${E.esc(b.key)}</span> ${E.formatEntryHTML(b)}</p>`).join(''); }
+  else $('libwrap').classList.add('hidden');
+  $('fb').innerHTML = revealed ? answerHTML() : '';
+  setButtons();
+  updatePreview(); paylab();
+}
+function setButtons() {
+  $('submit').innerHTML = passed ? 'Next job <span class="kbd">Ctrl+Enter</span>' : 'Hand it in <span class="kbd">Ctrl+Enter</span>';
+  $('hint').disabled = hintUsed || passed; $('answer').disabled = revealed || passed; $('reset').disabled = passed;
+}
+function currentPay() {
+  let p = basePay(job.tier) * streakMult();
+  if (hintUsed) p *= up('hint');
+  return p;
+}
+function paylab() {
+  if (!job) return;
+  const el = (Date.now() - jobStart) / 1000, pr = par(job);
+  const fast = el <= pr;
+  if (revealed) { $('paylab').innerHTML = 'Answer shown, so this one pays nothing'; return; }
+  if (passed) return;
+  $('paylab').innerHTML = `Pays <b>${fmt(currentPay() * (fast ? 1.5 : 1))}</b> · ${fast ? 'speed bonus for ' + fmtT(pr - el) : 'no speed bonus'}${S.streak ? ' · streak ' + S.streak : ''}`;
+}
+function updatePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    try { $('mine').innerHTML = E.preview($('src').value, job); } catch (e) { $('mine').innerHTML = '<div class="texerr">Something went wrong drawing this.</div>'; }
+  }, 180);
+}
+function answerHTML() {
+  return `<div class="tip"><b>One way to write it:</b><pre style="font:13px/1.45 var(--mono);white-space:pre-wrap;margin:6px 0 0">${E.esc(job.answer || job.target)}</pre>Type it in yourself to see it work. This job pays nothing now, but the next one is fresh.</div>`;
+}
+function submit() {
+  if (passed) { newJob(S.cur); $('src').focus(); return; }
+  const src = $('src').value;
+  if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type the document in first. The client\'s draft above shows what it should say.</div>'; return; }
+  let res;
+  try { res = E.check(src, job); } catch (e) { res = { pass: false, msgs: ['The checker hit a problem with this job. Try Skip.'], tips: [] }; }
+  attempts++; S.job.attempts = attempts; S.tries[job.tier]++;
+  const fb = [];
+  if (res.pass) {
+    passed = true; $('mine').classList.add('ok');
+    if (revealed) {
+      fb.push(`<div class="msg good">That matches. No pay for this one since the answer was shown.</div>`);
+      S.streak = 0;
+    } else {
+      const el = (Date.now() - jobStart) / 1000, fast = el <= par(job);
+      if (attempts === 1) S.streak++; else S.streak = 0;
+      S.best = Math.max(S.best, S.streak);
+      const before = stars(job.tier);
+      const pay = currentPay() * (fast ? 1.5 : 1);
+      S.m += pay; S.earned += pay; S.done[job.tier]++; S.jobsDone++;
+      if (hintUsed) S.hintsUsed++;
+      const bits = [];
+      if (fast) bits.push('speed bonus');
+      if (attempts === 1) bits.push('first try, streak ' + S.streak);
+      if (hintUsed) bits.push('hint used');
+      fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length ? ' (' + bits.join(', ') + ')' : ''}</div>`);
+      if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your helpers.</div>`);
+      const nx = S.tier + 1;
+      if (nx < N && job.tier === S.tier && S.done[S.tier] === C.NEED[nx]) fb.push(`<div class="tip">You've done enough ${C.TIERS[S.tier].name.toLowerCase()} jobs to learn ${C.TIERS[nx].name.toLowerCase()}. It costs ${fmt(C.UNLOCK[nx])} under Skills.</div>`);
+    }
+    for (const t of res.tips || []) fb.push(`<div class="tip">${E.esc(t)}</div>`);
+    $('paylab').innerHTML = '';
+  } else {
+    if (attempts === 1 && !revealed) S.streak = 0;
+    fb.push(...res.msgs.slice(0, 3).map(m => `<div class="msg">${E.esc(m)}</div>`));
+    for (const t of (res.tips || []).slice(0, 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
+    if (revealed) fb.push(answerHTML());
+  }
+  $('fb').innerHTML = fb.join('');
+  setButtons(); render(); save();
+}
+function hint() {
+  if (hintUsed) return;
+  hintUsed = true; S.job.hintUsed = true;
+  $('fb').innerHTML = `<div class="tip"><b>Hint:</b> ${E.esc(job.hint)}<br><span class="muted small">This job now pays ${Math.round(up('hint') * 100)}%.</span></div>` + $('fb').innerHTML;
+  setButtons(); paylab(); save();
+}
+function reveal() {
+  revealed = true; S.job.revealed = true; S.answers++;
+  $('fb').innerHTML = answerHTML();
+  setButtons(); paylab(); save();
+}
+
+// ---------- side panels ----------
+let tab = 'skills', lastPane = '';
+function pips(k) { return '<span class="pips">' + C.STARS.map(s => `<span class="pip${S.done[k] >= s ? ' on' : ''}" title="${s} jobs"></span>`).join('') + '</span>'; }
+function skillsHTML() {
+  let h = '';
+  for (let k = 0; k < N; k++) {
+    const t = C.TIERS[k];
+    if (k <= S.tier) {
+      const nextStar = C.STARS.find(s => S.done[k] < s);
+      h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
+        <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
+        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ' · mastered'}</div></div>`;
+    } else if (k === S.tier + 1) {
+      const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
+      const ok = have >= need && S.m >= cost;
+      h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div>
+        <div><button class="btn small ${ok ? 'primary' : ''}" data-unlock="${k}" ${ok ? '' : 'disabled'}>Learn for ${fmt(cost)}</button></div>
+        <div class="sub">Needs ${need} ${C.TIERS[k - 1].name.toLowerCase()} jobs (you have ${Math.min(have, need)}) and ${fmt(cost)}</div>
+        <div class="bar"><i style="width:${Math.floor(Math.min(100, 100 * Math.min(have / need, S.m / cost)))}%"></i></div></div>`;
+    } else {
+      h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div><div class="muted small">${fmt(C.UNLOCK[k])}</div></div>`;
+    }
+  }
+  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill. Each star makes that skill pay 20% more.</p>`;
+}
+function manualHTML() {
+  const opts = C.TIERS.slice(0, S.tier + 1).map((x, i) => `<option value="${i}" ${i === manK ? 'selected' : ''}>${i + 1}. ${x.name}</option>`).join('');
+  const T = C.TIERS[manK], LL = T.lesson;
+  let h = `<select id="mansel" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;margin-bottom:8px">${opts}</select>`;
+  h += `<div class="lesson"><p>${E.esc(LL.blurb)}</p>`;
+  for (const [src, note] of LL.ex) {
+    let out;
+    if (/^@/.test(src)) out = E.preview(src, { mode: 'bib' });
+    else out = E.preview(src, { bib: C.LIB });
+    h += `<div class="ex"><pre>${E.esc(src)}</pre><div class="paper">${out}</div><div class="note">${E.esc(note)}</div></div>`;
+  }
+  return h + '</div>';
+}
+let manK = 0;
+function hireHTML() {
+  let h = `<p class="muted small" style="margin-top:0">Helpers earn while you work, and while you're away (at half rate, for up to ${up('away')} hours).</p>`;
+  for (const x of C.HELPERS) {
+    const open = x.tier <= S.tier, c = hcost(x), n = S.h[x.id] || 0;
+    if (!open) { h += `<div class="row locked"><div class="nm">${x.name}</div><div class="muted small">learn ${C.TIERS[x.tier].name.toLowerCase()} first</div></div>`; continue; }
+    h += `<div class="row"><div class="nm">${x.name} <span class="muted">× ${n}</span></div>
+      <div><button class="btn small" data-hire="${x.id}" ${S.m >= c ? '' : 'disabled'}>Hire ${fmt(c)}</button></div>
+      <div class="sub">${fmt(x.rate * up('help') * repMult())} per second each. ${x.note}</div></div>`;
+  }
+  return h;
+}
+function shopHTML() {
+  let h = '';
+  for (const u of C.UPGRADES) {
+    const open = u.tier <= S.tier, own = S.u[u.id];
+    h += `<div class="row ${open ? '' : 'locked'}"><div class="nm">${u.name}</div>
+      <div>${own ? '<span class="muted small">owned</span>' : open ? `<button class="btn small" data-buy="${u.id}" ${S.m >= u.cost ? '' : 'disabled'}>Buy ${fmt(u.cost)}</button>` : `<span class="muted small">learn ${C.TIERS[u.tier].name.toLowerCase()}</span>`}</div>
+      <div class="sub">${u.desc}</div></div>`;
+  }
+  return h;
+}
+function statsHTML() {
+  const acc = S.tries.reduce((a, b) => a + b, 0);
+  return `<div class="row"><div class="nm">Total earned</div><div>${fmt(S.earned)}</div></div>
+    <div class="row"><div class="nm">Jobs done</div><div>${S.jobsDone}</div></div>
+    <div class="row"><div class="nm">Hand-ins</div><div>${acc}</div></div>
+    <div class="row"><div class="nm">Hand-ins that passed</div><div>${acc ? Math.round(100 * S.jobsDone / acc) : 0}%</div></div>
+    <div class="row"><div class="nm">Best streak</div><div>${S.best}</div></div>
+    <div class="row"><div class="nm">Time played</div><div>${Math.floor(S.played / 3600)}h ${Math.floor(S.played / 60) % 60}m</div></div>
+    <div class="row"><div class="nm">Mastery stars</div><div>${totalStars()} of ${N * C.STARS.length}</div></div>
+    <p style="margin-top:14px"><button class="btn small" id="wipe">Reset game</button> <span id="wipeq" class="small"></span></p>`;
+}
+function renderPane() {
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  const f = { skills: skillsHTML, manual: manualHTML, hire: hireHTML, shop: shopHTML, stats: statsHTML }[tab];
+  const h = f(); if (h !== lastPane) { $('pane').innerHTML = h; lastPane = h; }
+}
+function render() {
+  $('money').textContent = fmt(S.m);
+  $('rate').textContent = fmt(rate()) + ' per second';
+  $('stars').textContent = totalStars() + ' stars';
+  if (tab !== 'manual') renderPane();
+  const nx = S.tier + 1;
+  if (nx < N && S.done[S.tier] >= C.NEED[nx] && S.m >= C.UNLOCK[nx]) {
+    $('newtier').classList.remove('hidden');
+    $('newtier').innerHTML = `<span>You can learn <b>${C.TIERS[nx].name}</b> now.</span><button class="btn small primary" data-unlock="${nx}">Learn for ${fmt(C.UNLOCK[nx])}</button>`;
+  } else $('newtier').classList.add('hidden');
+}
+let toastT = 0;
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+function unlock(k) {
+  if (k !== S.tier + 1 || S.done[k - 1] < C.NEED[k] || S.m < C.UNLOCK[k]) return;
+  S.m -= C.UNLOCK[k]; S.tier = k; S.cur = k; manK = k;
+  toast('Learned ' + C.TIERS[k].name + '. Read the manual page, then try a job.');
+  tab = 'manual'; renderPane(); newJob(k); render(); save();
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); return; }
+  if (b.dataset.work) { S.cur = +b.dataset.work; manK = S.cur; newJob(S.cur); render(); save(); return; }
+  if (b.dataset.unlock) { unlock(+b.dataset.unlock); return; }
+  if (b.dataset.hire) { const x = C.HELPERS.find(h => h.id === b.dataset.hire), c = hcost(x); if (S.m >= c) { S.m -= c; S.h[x.id] = (S.h[x.id] || 0) + 1; render(); save(); } return; }
+  if (b.dataset.buy) { const u = C.UPGRADES.find(x => x.id === b.dataset.buy); if (S.m >= u.cost && !S.u[u.id]) { S.m -= u.cost; S.u[u.id] = 1; toast(u.name + ': ' + u.desc); render(); save(); } return; }
+  if (b.id === 'wipe') {
+    if (b.dataset.armed) { try { localStorage.removeItem(SAVE); } catch (er) {} S = fresh(); tab = 'skills'; newJob(0); render(); save(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Yes, wipe everything'; $('wipeq').textContent = 'Press again to confirm.'; return;
+  }
+  if (b.id === 'awayok') { $('away').classList.add('hidden'); return; }
+});
+document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK = +e.target.value; renderPane(); } });
+$('submit').onclick = submit;
+$('hint').onclick = hint;
+$('answer').onclick = reveal;
+$('skip').onclick = () => { S.streak = 0; newJob(S.cur); };
+$('reset').onclick = () => { $('src').value = ''; S.job.src = ''; updatePreview(); $('src').focus(); };
+$('src').addEventListener('input', () => { S.job.src = $('src').value; if (passed) return; updatePreview(); $('mine').classList.remove('ok'); });
+$('src').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); return; }
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText('  ', a, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+});
+function applyTheme() {
+  const dark = S.theme ? S.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').textContent = dark ? 'Light' : 'Dark';
+}
+$('theme').onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); };
+
+// ---------- loop ----------
+let lastTick = Date.now(), saveAcc = 0;
+function tick() {
+  const now = Date.now(), dt = Math.min(5, (now - lastTick) / 1000); lastTick = now;
+  const g = rate() * dt; S.m += g; S.earned += g;
+  if (!document.hidden) S.played += dt;
+  saveAcc += dt; if (saveAcc > 10) { saveAcc = 0; save(); }
+  $('money').textContent = fmt(S.m);
+  paylab();
+}
+let tickT = 0, renderT = 0;
+
+function start(hot) {
+  load(hot);
+  tab = S.tab || 'skills'; manK = S.cur;
+  applyTheme();
+  const away = Math.min((Date.now() - S.last) / 1000, up('away') * 3600);
+  const earned = rate() * away * AWAY_RATE;
+  if (!(hot && hot.S) && earned >= 1 && away > 60) {
+    S.m += earned; S.earned += earned;
+    $('away').classList.remove('hidden');
+    $('away').innerHTML = `<span>While you were away, your helpers earned <b>${fmt(earned)}</b>.</span><button class="btn small" id="awayok">Nice</button>`;
+  }
+  if (S.job && S.job.j && S.job.src === S.job.j.start) S.job.src = ''; // older saves started with the draft filled in
+  if (S.job && S.job.j && S.job.j.tier === S.cur) {
+    // generators can't be stored, but jobs are plain data
+    showJob();
+  } else newJob(S.cur);
+  if (!S.seen[0]) { S.seen[0] = 1; tab = 'manual'; }
+  renderPane(); render();
+  clearInterval(tickT); clearInterval(renderT);
+  tickT = setInterval(tick, 250);
+  renderT = setInterval(() => { if (tab !== 'manual') render(); else { $('money').textContent = fmt(S.m); $('rate').textContent = fmt(rate()) + ' per second'; } }, 1000);
+  addEventListener('beforeunload', save);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+
+</script>
+</body>
+</html>
