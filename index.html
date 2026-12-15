@@ -286,9 +286,14 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   .papers { display: contents; }
   .infocol { order: 0; } .tgcol { order: 1; } .edcol { order: 2; } .mncol { order: 3; }
 }
-.rail, .sidepin { display: none; }
-.sidehead { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
-.sidehead .tabs { flex: 1; }
+.rail { display: none; }
+.sidehead .tabs { margin-bottom: 10px; }
+.sidectl { display: none; }
+.sbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); background: light-dark(#e3ecfc, #1a2b4d); color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 600; box-shadow: 0 1px 0 light-dark(rgba(20,50,110,.18), rgba(0,0,0,.45)); cursor: pointer; }
+.sbtn .si { font-size: 14px; line-height: 1; }
+.sbtn:hover { background: var(--accentbg); border-color: var(--accentbg); color: #fff; }
+.sbtn:active { transform: translateY(1px); box-shadow: none; }
+.sbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* desk layout: on a laptop or bigger, the whole job fits the window and nothing on the page scrolls */
 @media (min-width: 1000px) and (min-height: 560px) {
@@ -327,7 +332,10 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   body.rail-mode .wrap { grid-template-columns: minmax(0, 1fr) 62px; }
   .side { min-height: 0; }
   body.pin-mode .sidecard { height: 100%; overflow: auto; }
-  .sidepin { display: inline-block; flex: none; }
+  .sidectl { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .sidectl::before { content: "Side panel"; margin-right: auto; font-size: 13px; color: var(--muted); }
+  .sideclose { display: none; }
+  body.rail-mode.peek .sideclose { display: inline-flex; }
   body.rail-mode .rail { display: flex; flex-direction: column; gap: 6px; }
   body.rail-mode .sidecard { display: none; }
   body.rail-mode.peek .sidecard { display: block; position: fixed; z-index: 30; right: 82px; top: calc(var(--hb, 50px) + 10px); bottom: 12px; width: min(420px, 46vw); overflow: auto; box-shadow: 0 12px 40px rgba(5, 15, 40, .35); }
@@ -420,6 +428,10 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
       <button class="rl" data-rail="stats" title="Stats"><span class="ri">📊</span>Stats</button>
     </nav>
     <div class="card sidecard">
+      <div class="sidectl">
+        <button class="sbtn sidepin" id="sidepin" title="Keep this panel open beside the job"><span class="si">📌</span><span class="sl">Keep open</span></button>
+        <button class="sbtn sideclose" id="sideclose" title="Close this panel (Esc)" aria-label="Close panel"><span class="si">✕</span><span class="sl">Close</span></button>
+      </div>
       <div class="sidehead">
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" data-tab="skills" aria-selected="true">Skills</button>
@@ -428,7 +440,6 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
           <button class="tab" role="tab" data-tab="events" aria-selected="false">Events</button>
           <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
         </div>
-        <button class="btn small sidepin" id="sidepin" title="Keep this panel open beside the job, or fold it into the strip on the right">Keep open</button>
       </div>
       <div id="pane"></div>
     </div>
@@ -5828,6 +5839,7 @@ document.addEventListener('click', e => {
   if (b.dataset.tour) { tourClick(b.dataset.tour); return; }
   if (b.dataset.tab) { tab = b.dataset.tab; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); railMark(); return; }
   if (b.dataset.rail) { const t = b.dataset.rail; if (peeking() && tab === t) { peek(false); return; } tab = t; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); peek(true); return; }
+  if (b.id === 'sideclose') { peek(false); return; }
   if (b.id === 'sidepin') { S.side = document.body.classList.contains('pin-mode') ? 'rail' : 'pin'; sideMode(); save(); return; }
   if (b.dataset.work) { S.cur = +b.dataset.work; manK = S.cur; peek(false); newJob(S.cur); render(); save(); $('src').focus(); return; }
   if (b.dataset.unlock) { peek(false); unlock(+b.dataset.unlock); return; }
@@ -5855,7 +5867,8 @@ function sideMode() {
   const pin = S.side ? S.side === 'pin' : innerWidth >= 1600;
   document.body.classList.toggle('pin-mode', pin); document.body.classList.toggle('rail-mode', !pin);
   if (pin) document.body.classList.remove('peek');
-  $('sidepin').textContent = pin ? 'Fold away' : 'Keep open';
+  $('sidepin').querySelector('.si').textContent = pin ? '⇥' : '📌';
+  $('sidepin').querySelector('.sl').textContent = pin ? 'Fold away' : 'Keep open';
   $('sidepin').title = pin ? 'Fold this panel into the strip of buttons on the right, to give the job more room' : 'Keep this panel open beside the job';
   document.documentElement.style.setProperty('--hb', document.querySelector('.top').offsetHeight + 'px');
   railMark();
