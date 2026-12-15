@@ -120,6 +120,12 @@ li.dx-xli { background: #fcd9d5; border-radius: 3px; }
 li.dx-gapli { color: #8a1c12; font: italic 13px var(--ui); border: 1px dashed #d93025; border-radius: 4px; padding: 0 6px; }
 td.dx-cell { background: #fcd9d5; box-shadow: inset 0 -2px 0 #d93025; }
 td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
+.modebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 2px; }
+.chip { font: 600 13px var(--ui); border-radius: 999px; padding: 3px 10px; }
+.chip.boss { background: light-dark(#fdeccd, #3d2c10); color: light-dark(#8a4b00, #ffc46b); border: 1px solid light-dark(#f0c37a, #7a5518); }
+.bossbtn { border-color: light-dark(#f0c37a, #7a5518); }
+.bossjob { box-shadow: 0 0 0 2px light-dark(#f0c37a, #7a5518); }
+.tip.trophy { border-left-color: #e0a100; background: light-dark(#fff6dc, #3a3016); }
 .dxkey { font-size: 13px; color: var(--muted); margin: 6px 0; line-height: 1.7; }
 .dxkey .dx-bad, .dxkey .dx-need { font-size: 12px; }
 .fb .where .ptr { display: block; width: 100%; text-align: left; margin-top: 5px; font: 13px var(--mono); background: light-dark(#fff, #161d2e); color: inherit; border: 1px solid light-dark(#c9d5ef, #34405c); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
@@ -174,6 +180,18 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
 #confirmbox { width: min(420px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 12px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 #confirmbox h3 { margin: 0 0 6px; font-size: 18px; }
 #confirmbox p { margin: 0 0 14px; }
+#savesveil { position: fixed; inset: 0; z-index: 60; background: rgba(8, 16, 34, .6); display: flex; align-items: center; justify-content: center; padding: 14px; }
+#savesbox { width: min(560px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 12px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.saveshead { display: flex; justify-content: space-between; align-items: center; }
+.saveshead h3 { margin: 0; font-size: 18px; }
+.slot { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.slot.act { border-color: var(--blue); box-shadow: inset 4px 0 0 var(--blue); }
+.slotmain { min-width: 200px; flex: 1; }
+.slotnow { font: 600 11px var(--ui); color: #fff; background: var(--blue); border-radius: 4px; padding: 1px 6px; vertical-align: 2px; }
+.slotbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.slotdel { color: var(--red); font-size: 14px; }
+.slotdel div { margin-top: 6px; }
+#slotname { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-right: 6px; width: 180px; }
 .hidden { display: none !important; }
 .foot { color: var(--muted); font-size: 13px; padding: 0 18px 30px; max-width: 1400px; margin: 0 auto; }
 .muted { color: var(--muted); }
@@ -188,6 +206,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   <div class="stars" id="stars"></div>
   <div class="sp"></div>
   <button class="iconbtn" id="tourbtn" title="Take the tour again">Tour</button>
+  <button class="iconbtn" id="savesbtn" title="Save slots, export and import">Saves</button>
   <button class="iconbtn" id="restart" title="Start a new game from scratch">Restart</button>
   <button class="iconbtn" id="theme" title="Switch light or dark">Dark</button>
 </header>
@@ -203,6 +222,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
         <div><span class="client" id="client"></span> <span class="tierlab" id="tierlab"></span></div>
         <div class="paylab" id="paylab"></div>
       </div>
+      <div class="modebar" id="modebar"></div>
       <p class="brief" id="brief"></p>
       <div class="lab">Target: make yours look exactly like this</div>
       <div class="paper" id="target"></div>
@@ -254,8 +274,14 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
 <div id="tourbox" class="hidden" role="dialog" aria-label="Tour"></div>
 <div id="confirmveil" class="hidden"><div id="confirmbox" role="alertdialog" aria-modal="true" aria-labelledby="confirmh">
   <h3 id="confirmh">Restart from scratch?</h3>
-  <p>This wipes your money, skills, stars, helpers, upgrades and stats in this browser, and you start again at special characters. It can't be undone.</p>
+  <p>This wipes the money, skills, stars, helpers, upgrades and stats in the save slot you're playing now, and you start again at special characters. Your other save slots stay as they are. It can't be undone.</p>
   <div class="tourbtns"><button class="btn danger" id="confirmyes">Yes, restart</button><button class="btn" id="confirmno">Keep playing</button></div>
+</div></div>
+<div id="savesveil" class="hidden"><div id="savesbox" role="dialog" aria-modal="true" aria-labelledby="savesh">
+  <div class="saveshead"><h3 id="savesh">Saves</h3><button class="btn small" id="savesclose">Close</button></div>
+  <p class="small muted">You have three save slots in this browser. Export saves a slot as a file you can keep or move to another computer, and Import loads one back.</p>
+  <div id="slotlist"></div>
+  <input type="file" id="importfile" accept=".json,application/json" hidden>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script>
@@ -2355,15 +2381,366 @@ function genThesis() {
   };
 }
 
+// ---------- boss documents: one hard, hand-written piece per skill. Optional, no hints. ----------
+const BOSS = {
+  esc: { title: 'The broken data dictionary', start:
+`Data dictionary for lapses_2026.csv (owner: T. Naidoo & co)
+Field policy_id: unique, 10 digits, e.g. #0042117891
+Field prem_pm: monthly premium in $; 95% of values lie in {50, 75, 100, 150}
+Field lapse_flag: 1 if lapsed & 0 otherwise; 3.2% of rows are blank
+Note: rows with lapse_flag = blank & prem_pm > $500 go to review_queue_v2.xlsx`,
+    target:
+`Data dictionary for \\texttt{lapses\\_2026.csv} (owner: T. Naidoo \\& co)
+
+Field \\texttt{policy\\_id}: unique, 10 digits, e.g. \\#0042117891
+
+Field \\texttt{prem\\_pm}: monthly premium in \\$; 95\\% of values lie in \\{50, 75, 100, 150\\}
+
+Field \\texttt{lapse\\_flag}: 1 if lapsed \\& 0 otherwise; 3.2\\% of rows are blank
+
+Note: rows with \\texttt{lapse\\_flag} = blank \\& \\texttt{prem\\_pm} > \\$500 go to \\texttt{review\\_queue\\_v2.xlsx}` },
+  sec: { title: 'The valuation report skeleton', start:
+`Executive summary (no number)
+The reserves are adequate.
+
+Background
+The fund closed to new members in 2019.
+
+Data
+Sources
+Member data came from the administrator.
+
+Checks
+We reconciled member counts.
+
+Exposure was measured in years.
+
+Results
+Reserves rose by four percent.
+
+Appendix: glossary (no number)
+A reserve is money set aside for future benefits.`,
+    target:
+`\\section*{Executive summary}
+The reserves are adequate.
+
+\\section{Background}
+The fund closed to new members in 2019.
+
+\\section{Data}
+\\subsection{Sources}
+Member data came from the administrator.
+
+\\subsection{Checks}
+We reconciled member counts.
+
+Exposure was measured in years.
+
+\\section{Results}
+Reserves rose by four percent.
+
+\\section*{Appendix: glossary}
+A reserve is money set aside for future benefits.` },
+  emph: { title: 'The style guide page', start:
+`House style, page 3
+Write *best estimate* in italics the first time, and never "BE" on its own.
+Bold is only for warnings: DO NOT round premiums before the final step.
+Code such as run_val.py and the --dry-run flag goes in typewriter font.
+Use ranges like 2019-2026 and ages 20-65, and a pause - like this - for asides.
+Quote clients exactly: "We expect lapses to fall," said the CFO.`,
+    target:
+`House style, page 3
+
+Write \\emph{best estimate} in italics the first time, and never \`\`BE'' on its own.
+
+Bold is only for warnings: \\textbf{do not} round premiums before the final step.
+
+Code such as \\texttt{run\\_val.py} and the \\texttt{-{}-dry-run} flag goes in typewriter font.
+
+Use ranges like 2019--2026 and ages 20--65, and a pause --- like this --- for asides.
+
+Quote clients exactly: \`\`We expect lapses to fall,'' said the CFO.` },
+  list: { title: 'The month-end checklist', start:
+`Month-end checklist
+1. Data
+   - Download claims_2026.csv
+   - Check totals against the ledger
+     1. Gross claims
+     2. Reinsurance recoveries (about 30% of gross)
+2. Model
+   - Update the interest rate
+   - Run the model & save the log
+3. Sign-off
+   - Send to the Head of Actuarial`,
+    target:
+`Month-end checklist
+
+\\begin{enumerate}
+  \\item Data
+  \\begin{itemize}
+    \\item Download \\texttt{claims\\_2026.csv}
+    \\item Check totals against the ledger
+    \\begin{enumerate}
+      \\item Gross claims
+      \\item Reinsurance recoveries (about 30\\% of gross)
+    \\end{enumerate}
+  \\end{itemize}
+  \\item Model
+  \\begin{itemize}
+    \\item Update the interest rate
+    \\item Run the model \\& save the log
+  \\end{itemize}
+  \\item Sign-off
+  \\begin{itemize}
+    \\item Send to the Head of Actuarial
+  \\end{itemize}
+\\end{enumerate}` },
+  m1: { title: 'The tutorial solution', start:
+`Question 3. A portfolio has n policies and policy i has claim X_i. The total is
+S = X_1 + X_2 + ... + X_n
+If each X_i has mean m and the claims are independent, the mean of S is n m, so with n = 200 and m = 1500 we get
+E[S] = 300000
+which is the figure the pricing team should use for the year y_0 + 1.`,
+    target:
+`Question 3. A portfolio has $n$ policies and policy $i$ has claim $X_i$. The total is
+\\[ S = X_1 + X_2 + \\dots + X_n \\]
+If each $X_i$ has mean $m$ and the claims are independent, the mean of $S$ is $nm$, so with $n = 200$ and $m = 1500$ we get
+\\[ E[S] = 300000 \\]
+which is the figure the pricing team should use for the year $y_0 + 1$.` },
+  m2: { title: 'The annuity formulas', start:
+`An annuity certain pays 1 a year for n years. Its value is
+a = (1 - v^n)/i,   where v = 1/(1+i)
+Paid m times a year, the rate per period is (1+i)^(1/m) - 1, and the value becomes
+(1 - v^n)/(m((1+i)^(1/m) - 1))
+For volatility we also use sqrt(Var)/mean, and the cube root of (1+i) for a third of a year.`,
+    target:
+`An annuity certain pays 1 a year for $n$ years. Its value is
+\\[ a = \\frac{1 - v^n}{i}, \\quad v = \\frac{1}{1+i} \\]
+Paid $m$ times a year, the rate per period is $(1+i)^{1/m} - 1$, and the value becomes
+\\[ \\frac{1 - v^n}{m\\left((1+i)^{1/m} - 1\\right)} \\]
+For volatility we also use $\\frac{\\sqrt{\\mathrm{Var}}}{\\mathrm{mean}}$, and $\\sqrt[3]{1+i}$ for a third of a year.` },
+  m3: { title: 'The model assumptions page', start:
+`Assumptions. Claims arrive as a Poisson process with rate lambda > 0. Sizes follow a lognormal with parameters mu and sigma^2, so ln X ~ N(mu, sigma^2).
+The force of interest is delta = ln(1 + i), with i approx 0.07.
+For all t >= 0 the surplus U(t) != 0 almost surely, and Theta in Omega indexes the scenarios.
+The ruin probability psi(u) -> 0 as u -> infinity.`,
+    target:
+`Assumptions. Claims arrive as a Poisson process with rate $\\lambda > 0$. Sizes follow a lognormal with parameters $\\mu$ and $\\sigma^2$, so $\\ln X \\sim N(\\mu, \\sigma^2)$.
+
+The force of interest is $\\delta = \\ln(1 + i)$, with $i \\approx 0.07$.
+
+For all $t \\geq 0$ the surplus $U(t) \\neq 0$ almost surely, and $\\Theta \\in \\Omega$ indexes the scenarios.
+
+The ruin probability $\\psi(u) \\to 0$ as $u \\to \\infty$.` },
+  m4: { title: 'The present value derivation', start:
+`The present value of a continuous payment stream c(t) over n years is
+PV = integral from 0 to n of c(t) e^(-delta t) dt
+For yearly payments this becomes
+PV = sum from k=1 to n of c_k v^k
+and the accumulated value of a premium P over m periods at rate i/m is
+P (1 + i/m)^(m n)
+The likelihood of independent claims is the product from j=1 to N of f(x_j).`,
+    target:
+`The present value of a continuous payment stream $c(t)$ over $n$ years is
+\\[ PV = \\int_{0}^{n} c(t) e^{-\\delta t} \\, dt \\]
+For yearly payments this becomes
+\\[ PV = \\sum_{k=1}^{n} c_k v^k \\]
+and the accumulated value of a premium $P$ over $m$ periods at rate $i/m$ is
+\\[ P \\left( 1 + \\frac{i}{m} \\right)^{mn} \\]
+The likelihood of independent claims is
+\\[ L = \\prod_{j=1}^{N} f(x_j) \\]` },
+  al: { title: 'The reserve recursion', start:
+`Start from the recursion and line everything up on the equals signs (no numbers):
+(V_t + P)(1 + i) = q_x S + p_x V_(t+1)
+so V_(t+1) = ((V_t + P)(1 + i) - q_x S) / p_x
+          = ((1000 + 120)(1.07) - 0.004 * 50000) / 0.996
+          = 1002.21
+Then, numbered:
+A = P + Q   (1)
+B = A - R   (2)`,
+    target:
+`Start from the recursion and line everything up on the equals signs (no numbers):
+\\begin{align*}
+(V_t + P)(1 + i) &= q_x S + p_x V_{t+1} \\\\
+V_{t+1} &= \\frac{(V_t + P)(1 + i) - q_x S}{p_x} \\\\
+&= \\frac{(1000 + 120)(1.07) - 0.004 \\times 50000}{0.996} \\\\
+&= 1002.21
+\\end{align*}
+Then, numbered:
+\\begin{align}
+A &= P + Q \\\\
+B &= A - R
+\\end{align}` },
+  mx: { title: 'The multi-state model', start:
+`States: healthy (1), sick (2), dead (3). The yearly transition matrix is
+( 0.90 0.07 0.03 )
+( 0.40 0.50 0.10 )
+( 0    0    1    )
+The benefit paid in year t is
+B(t) = 0 if healthy, 500 if sick, 20000 on death
+and the 2 by 2 block for the living states has determinant
+| 0.90 0.07 |
+| 0.40 0.50 |`,
+    target:
+`States: healthy (1), sick (2), dead (3). The yearly transition matrix is
+\\[ P = \\begin{pmatrix} 0.90 & 0.07 & 0.03 \\\\ 0.40 & 0.50 & 0.10 \\\\ 0 & 0 & 1 \\end{pmatrix} \\]
+The benefit paid in year $t$ is
+\\[ B(t) = \\begin{cases} 0 & \\text{if healthy} \\\\ 500 & \\text{if sick} \\\\ 20000 & \\text{on death} \\end{cases} \\]
+and the 2 by 2 block for the living states has determinant
+\\[ \\begin{vmatrix} 0.90 & 0.07 \\\\ 0.40 & 0.50 \\end{vmatrix} \\]` },
+  act: { title: 'The endowment pricing note', start:
+`The net premium for an n-year endowment with sum assured S, paid annually in advance, is
+P = S A_(x:n) / a-double-dot_(x:n)        (A and a-double-dot with the angle over n)
+where
+A_(x:n) = A^1_(x:n) + n E x                 (term part plus pure endowment, n on the left of E)
+and the survival probability t p x (t on the left) is used in
+a-double-dot_(x:n) = sum from t=0 to n-1 of v^t t p x
+The continuous version uses A-bar_x.`,
+    target:
+`The net premium for an $n$-year endowment with sum assured $S$, paid annually in advance, is
+\\[ P = \\frac{S \\, A_{x:\\overline{n}|}}{\\ddot{a}_{x:\\overline{n}|}} \\]
+where
+\\[ A_{x:\\overline{n}|} = A^{1}_{x:\\overline{n}|} + {}_{n}E_x \\]
+and the survival probability $\{}_{t}p_x$ is used in
+\\[ \\ddot{a}_{x:\\overline{n}|} = \\sum_{t=0}^{n-1} v^t \\, {}_{t}p_x \\]
+The continuous version uses $\\bar{A}_x$.` },
+  mac: { title: 'The notation preamble', start:
+`Set up these commands, then use them:
+E = blackboard-bold E;  Var and Cov as operators;  \\ann{n} = a angle n;  \\sel{x}{t} = x in square brackets plus t, as a subscript on q
+Then write: E[X] = 5, Var(X) = Cov(X, X), the annuity a angle 20, and q_([40]+2).`,
+    target:
+`\\newcommand{\\E}{\\mathbb{E}}
+\\DeclareMathOperator{\\Var}{Var}
+\\DeclareMathOperator{\\Cov}{Cov}
+\\newcommand{\\ann}[1]{a_{\\overline{#1}|}}
+\\newcommand{\\sel}[2]{q_{[#1]+#2}}
+\\[ \\E[X] = 5, \\quad \\Var(X) = \\Cov(X, X), \\quad \\ann{20}, \\quad \\sel{40}{2} \\]`,
+    requires: [req('\\\\newcommand\\s*\\{?\\\\E\\b', 'Define \\E with \\newcommand.'), req('\\\\DeclareMathOperator', 'Use \\DeclareMathOperator for Var and Cov.', 2), req('\\\\newcommand\\s*\\{?\\\\ann', 'Define \\ann.'), req('\\\\newcommand\\s*\\{?\\\\sel\\s*\\}?\\s*\\[2\\]', 'Define \\sel with two arguments.')] },
+  tab: { title: 'The experience study table', start:
+`Table: Actual vs expected deaths by age band (centred, caption, label tab:ae)
+                 | Deaths          |
+Age band         | Actual | Expected | A/E
+20-39            | 41     | 50.2     | 82%
+40-59            | 133    | 128.9    | 103%
+60-79            | 412    | 397.0    | 104%
+Total            | 586    | 576.1    | 102%
+(The "Deaths" heading spans the two middle columns. Rules: top, mid, a mid rule above Total, bottom.)`,
+    target:
+`\\begin{table}[h]
+\\centering
+\\caption{Actual vs expected deaths by age band}
+\\label{tab:ae}
+\\begin{tabular}{lrrr}
+\\toprule
+ & \\multicolumn{2}{c}{Deaths} & \\\\
+Age band & Actual & Expected & A/E \\\\
+\\midrule
+20--39 & 41 & 50.2 & 82\\% \\\\
+40--59 & 133 & 128.9 & 103\\% \\\\
+60--79 & 412 & 397.0 & 104\\% \\\\
+\\midrule
+Total & 586 & 576.1 & 102\\% \\\\
+\\bottomrule
+\\end{tabular}
+\\end{table}` },
+  ref: { title: 'The cross-referenced results section', start:
+`Results (label sec:res)
+Figure 1 (lapses.png at 80% width, caption "Lapse rates by duration", label fig:lapse) shows lapses fall after year one.
+Equation (1) (label eq:ae) defines the ratio:
+AE = A / E
+Table 1 (caption "Lapse counts", label tab:counts) has two columns: Year, Lapses; rows 2025 | 310 and 2026 | 287.
+As Section 1 shows, using Equation (1), Table 1 and Figure 1, the basis is too weak.`,
+    target:
+`\\section{Results}\\label{sec:res}
+Figure~\\ref{fig:lapse} shows lapses fall after year one.
+\\begin{figure}[h]
+\\centering
+\\includegraphics[width=0.8\\textwidth]{lapses.png}
+\\caption{Lapse rates by duration}
+\\label{fig:lapse}
+\\end{figure}
+Equation~\\eqref{eq:ae} defines the ratio:
+\\begin{equation}
+AE = \\frac{A}{E} \\label{eq:ae}
+\\end{equation}
+\\begin{table}[h]
+\\centering
+\\caption{Lapse counts}
+\\label{tab:counts}
+\\begin{tabular}{lr}
+\\toprule
+Year & Lapses \\\\
+\\midrule
+2025 & 310 \\\\
+2026 & 287 \\\\
+\\bottomrule
+\\end{tabular}
+\\end{table}
+As Section~\\ref{sec:res} shows, using Equation~\\eqref{eq:ae}, Table~\\ref{tab:counts} and Figure~\\ref{fig:lapse}, the basis is too weak.`,
+    requires: [req('\\\\ref\\s*\\{', 'Use \\ref for the numbers.', 4), req('\\\\eqref\\s*\\{', 'Use \\eqref for the equation.', 2)] },
+  bib: { title: 'The literature review', bib: true, start:
+`Literature review (a section)
+Mortality forecasting began with (Lee and Carter, 1992), later extended by (Renshaw and Haberman, 2006) and (Cairns et al., 2006).
+Reserving methods split into chain ladder approaches (Mack, 1993) (England and Verrall, 2002) and the stochastic view of (Wüthrich and Merz, 2008).
+For credibility, see the classic (Bühlmann, 1967) and the textbook (Bühlmann and Gisler, 2005).
+Every work cited goes in the reference list at the end.`,
+    target:
+`\\section{Literature review}
+Mortality forecasting began with \\cite{lee1992}, later extended by \\cite{renshaw2006} and \\cite{cairns2006}.
+Reserving methods split into chain ladder approaches \\cite{mack1993,england2002} and the stochastic view of \\cite{wuthrich2008}.
+For credibility, see the classic \\cite{buhlmann1967} and the textbook \\cite{buhlmann2005}.
+Every work cited goes in the reference list at the end.`,
+    requires: [req('\\\\cite\\s*\\{', 'Use \\cite with the library keys.', 7)] },
+  thesis: { title: 'The thesis chapter', start:
+`Chapter: Pricing a critical illness product (section, label sec:ci)
+We price a product for lives aged x with premiums P paid while healthy. Claims data came from ci_claims_2026.csv (about 12% of records were dropped).
+Assumptions (subsection, unnumbered)
+- Incidence follows the model of (Macdonald et al., 2018).
+- Interest is delta = ln(1.07).
+The premium (equation, label eq:prem) is
+P = S A_(x:n) / a-double-dot_(x:n)      (A and a-double-dot with the angle over n)
+Table 1 (caption "Premiums by age", label tab:prem, columns: Age, Male, Female; 30 | 412 | 380; 40 | 655 | 590) and Equation (1) give the rates used in Section 1.`,
+    target:
+`\\section{Pricing a critical illness product}\\label{sec:ci}
+We price a product for lives aged $x$ with premiums $P$ paid while healthy. Claims data came from \\texttt{ci\\_claims\\_2026.csv} (about 12\\% of records were dropped).
+
+\\subsection*{Assumptions}
+\\begin{itemize}
+  \\item Incidence follows the model of \\cite{macdonald2018}.
+  \\item Interest is $\\delta = \\ln(1.07)$.
+\\end{itemize}
+The premium is
+\\begin{equation}
+P = \\frac{S \\, A_{x:\\overline{n}|}}{\\ddot{a}_{x:\\overline{n}|}} \\label{eq:prem}
+\\end{equation}
+\\begin{table}[h]
+\\centering
+\\caption{Premiums by age}
+\\label{tab:prem}
+\\begin{tabular}{lrr}
+\\toprule
+Age & Male & Female \\\\
+\\midrule
+30 & 412 & 380 \\\\
+40 & 655 & 590 \\\\
+\\bottomrule
+\\end{tabular}
+\\end{table}
+Table~\\ref{tab:prem} and Equation~\\eqref{eq:prem} give the rates used in Section~\\ref{sec:ci}.`,
+    bib: true,
+    requires: [req('\\\\ref\\s*\\{', 'Use \\ref for the numbers.', 2), req('\\\\eqref\\s*\\{', 'Use \\eqref for the equation.'), req('\\\\cite\\s*\\{', 'Use \\cite for the reference.')] }
+};
+function bossJob(id) {
+  const b = BOSS[id]; if (!b) return null;
+  return { boss: true, title: b.title, brief: `Boss job: ${b.title}. One long, tricky document with no hints. Take your time.`, start: b.start, target: b.target, requires: b.requires || [], bib: b.bib ? libEntries() : undefined, hint: '' };
+}
+
 // ---------- tiers ----------
 // Write single-character scripts the way people do (x^2, not x^{2}); the checker accepts both.
 const nat = s => typeof s === 'string' ? s.replace(/(?<!\{\})(?<!\\)([_^])\{([A-Za-z0-9])\}/g, '$1$2') : s;
-const T = (id, name, gen, lesson) => ({ id, name, lesson, gen: () => {
-  const j = gen();
-  if (j.mode === 'bib') return j;
-  j.target = nat(j.target); if (j.answer) j.answer = nat(j.answer); j.hint = nat(j.hint);
-  return j;
-} });
+const natJob = j => { if (j && j.mode !== 'bib') { j.target = nat(j.target); if (j.answer) j.answer = nat(j.answer); j.hint = nat(j.hint); } return j; };
+const T = (id, name, gen, lesson) => ({ id, name, lesson, gen: () => natJob(gen()),
+  boss: BOSS[id] ? { title: BOSS[id].title, make: () => bossJob(id) } : null });
 const TIERS = [
   T('esc', 'Special characters', genEscapes, {
     blurb: 'Ten characters mean something special to LaTeX. To print one as a normal character, put a backslash in front.',
@@ -2437,6 +2814,9 @@ const PAY = [3, 6, 10, 16, 26, 42, 66, 104, 160, 245, 375, 570, 860, 1300, 1950,
 const UNLOCK = [0, 90, 260, 620, 1400, 3000, 6200, 12500, 25000, 50000, 98000, 190000, 370000, 720000, 1400000, 2800000];
 const NEED = [0, 8, 8, 10, 10, 12, 12, 12, 14, 14, 14, 15, 15, 15, 15, 15]; // correct jobs in the previous tier
 const STARS = [5, 15, 30, 60]; // correct jobs for each mastery star
+// one-off reward for the first win against each skill's boss: half the next skill's price.
+// Skills are held back by practice counts more than money, so this can't skip practice.
+const BOSS_PAY = UNLOCK.map((u, k) => { const v = (k < UNLOCK.length - 1 ? UNLOCK[k + 1] : UNLOCK[k] * 2) * 0.5; const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; });
 const HELPERS = [
   { id: 'coffee', name: 'Coffee machine', rate: 0.3, cost: 20, tier: 0, note: 'Keeps everyone typing.' },
   { id: 'intern', name: 'Intern', rate: 1.5, cost: 150, tier: 1, note: 'Fixes stray % signs all day.' },
@@ -2457,7 +2837,7 @@ const UPGRADES = [
   { id: 'night', name: 'Night shift', cost: 5000000, tier: 14, desc: 'Away earnings capped at 6 hours instead of 2.', away: 6 }
 ];
 
-const API = { TIERS, PAY, UNLOCK, NEED, STARS, HELPERS, UPGRADES, LIB: libEntries(), int, pick };
+const API = { TIERS, PAY, UNLOCK, NEED, STARS, BOSS_PAY, BOSS_AFTER: 5, HELPERS, UPGRADES, LIB: libEntries(), int, pick };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2676,12 +3056,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 {
 const E = window.TexEngine, C = window.TexContent, OV = window.TexOverview.OV;
 const $ = id => document.getElementById(id);
-const SAVE = 'typeset-co-save-v1';
+const SAVE0 = 'typeset-co-save-v1', SLOTS = 'typeset-co-slots', NSLOT = 3;
+const slotKey = i => i ? SAVE0 + '-s' + (i + 1) : SAVE0; // slot 1 keeps the old key, so the existing save is already in it
+function slotInfo() {
+  let x = null; try { x = JSON.parse(localStorage.getItem(SLOTS) || 'null'); } catch (e) { }
+  x = x && typeof x === 'object' ? x : {};
+  if (!(x.active >= 0 && x.active < NSLOT)) x.active = 0;
+  if (!Array.isArray(x.names)) x.names = [];
+  for (let i = 0; i < NSLOT; i++) if (typeof x.names[i] !== 'string' || !x.names[i].trim()) x.names[i] = 'Slot ' + (i + 1);
+  return x;
+}
+function setSlotInfo(x) { try { localStorage.setItem(SLOTS, JSON.stringify(x)); } catch (e) { } }
+let SAVE = slotKey(slotInfo().active);
 const N = C.TIERS.length;
 const AWAY_RATE = 0.5;
 
 // ---------- state ----------
-const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0 });
+const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {} });
 let S;
 
 let isNew = false;
@@ -2697,7 +3088,7 @@ function load(hot) {
   while (S.done.length < N) S.done.push(0);
   while (S.tries.length < N) S.tries.push(0);
 }
-function save() { S.last = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
+function save() { if (!S) return; S.last = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
 
 // ---------- economy ----------
 const up = (k) => C.UPGRADES.filter(u => S.u[u.id]).reduce((a, u) => u[k] ? (k === 'away' || k === 'hint' ? u[k] : a * u[k]) : a, k === 'away' ? 2 : k === 'hint' ? 0.5 : 1);
@@ -2707,7 +3098,11 @@ const repMult = () => 1 + 0.02 * totalStars();
 const rate = () => C.HELPERS.reduce((a, h) => a + (S.h[h.id] || 0) * h.rate, 0) * up('help') * repMult();
 const hcost = h => Math.ceil(h.cost * Math.pow(1.15, S.h[h.id] || 0));
 const streakMult = () => 1 + Math.min(0.5, 0.05 * S.streak);
+const trophies = () => Object.keys(S.boss).filter(k => S.boss[k]).length;
 function basePay(k) { return C.PAY[k] * (1 + 0.2 * stars(k)) * up('pay'); }
+const canLearn = k => k < N && S.done[k - 1] >= C.NEED[k];
+const bossReward = k => C.BOSS_PAY[k];
+const bossOpen = k => S.done[k] >= C.BOSS_AFTER;
 function par(job) { return Math.round((20 + String(job.answer || job.target).length / 1.5) * up('par')); }
 
 function fmt(x) {
@@ -2723,11 +3118,14 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 // ---------- jobs ----------
 let job = null, jobStart = 0, attempts = 0, hintUsed = false, revealed = false, passed = false, previewTimer = 0;
 
-function newJob(k) {
+function newJob(k, want) {
   if (ovOpen) { ovOpen = false; $('ovcard').classList.add('hidden'); $('jobcard').classList.remove('hidden'); }
   const t = C.TIERS[k];
   let j;
-  for (let i = 0; i < 20; i++) { j = t.gen(); if (!S.job || j.target !== S.job.target) break; }
+  if (want === 'boss' && t.boss && bossOpen(k)) { j = t.boss.make(); j.kind = 'boss'; }
+  else {
+    for (let i = 0; i < 20; i++) { j = t.gen(); if (!S.job || !S.job.j || j.target !== S.job.j.target) break; }
+  }
   j.tier = k; j.client = C.pick(['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure', 'a thesis student', 'the CFO\'s office']);
   S.job = { j, src: '', t0: Date.now(), attempts: 0, hintUsed: false, revealed: false };
   showJob(); save();
@@ -2737,6 +3135,7 @@ function showJob() {
   jobStart = Date.now() - Math.min(Date.now() - sj.t0, 10 * 60 * 1000);
   $('client').textContent = job.client.replace(/^a /, 'A ').replace(/^the /, 'The ');
   $('tierlab').textContent = '· ' + C.TIERS[job.tier].name;
+  modebar();
   $('brief').textContent = job.brief;
   $('srclab').innerHTML = job.mode === 'bib' ? 'Your BibTeX entry' : 'Your LaTeX';
   $('draftlab').textContent = job.mode === 'bib' ? 'The reference they want in BibTeX' : 'What the client sent (type it all yourself)';
@@ -2752,9 +3151,28 @@ function showJob() {
   updatePreview(); paylab();
   offer();
 }
+function modebar() {
+  const k = job.tier, t = C.TIERS[k], el = $('modebar');
+  const boss = job.kind === 'boss';
+  $('jobcard').classList.toggle('bossjob', boss);
+  if (!t.boss) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  if (boss) {
+    el.innerHTML = `<span class="chip boss">Boss: ${E.esc(t.boss.title)}</span><span class="muted small">Optional. No hints and no answer. ${S.boss[k] ? 'You already have this trophy, so a win pays like a normal job.' : `First win pays ${fmt(bossReward(k))} and a trophy.`}</span><button class="btn small" data-mode="practice">Back to normal jobs</button>`;
+    return;
+  }
+  el.innerHTML = bossOpen(k)
+    ? `<button class="btn small bossbtn" data-mode="boss">${S.boss[k] ? '🏆 Replay the boss' : '⚔ Try the boss'}</button><span class="muted small">${S.boss[k] ? 'Boss beaten.' : `Optional: one hard document, no hints. First win pays ${fmt(bossReward(k))} and a trophy.`}</span>`
+    : `<span class="muted small">⚔ This skill's boss opens after ${C.BOSS_AFTER} jobs here (${S.done[k]} so far). It's optional.</span>`;
+}
+function setMode(m) {
+  if (m === 'boss') newJob(job.tier, 'boss'); else newJob(job.tier);
+  $('src').focus();
+}
 function setButtons() {
   $('submit').innerHTML = passed ? 'Next job <span class="kbd">Ctrl+Enter</span>' : 'Hand it in <span class="kbd">Ctrl+Enter</span>';
-  $('hint').disabled = hintUsed || passed; $('answer').disabled = revealed || passed; $('reset').disabled = passed;
+  const boss = job && job.kind === 'boss';
+  $('hint').disabled = hintUsed || passed || boss; $('answer').disabled = revealed || passed || boss; $('reset').disabled = passed;
 }
 function currentPay() {
   let p = basePay(job.tier) * streakMult();
@@ -2796,17 +3214,21 @@ function submit() {
       if (attempts === 1) S.streak++; else S.streak = 0;
       S.best = Math.max(S.best, S.streak);
       const before = stars(job.tier);
-      const pay = currentPay() * (fast ? 1.5 : 1);
-      S.m += pay; S.earned += pay; S.done[job.tier]++; S.jobsDone++;
+      const k = job.tier, firstBoss = job.kind === 'boss' && !S.boss[k];
+      const pay = firstBoss ? bossReward(k) : currentPay() * (fast ? 1.5 : 1);
+      S.m += pay; S.earned += pay; S.done[k]++; S.jobsDone++;
+      if (firstBoss) S.boss[k] = 1;
       if (hintUsed) S.hintsUsed++;
       const bits = [];
       if (fast) bits.push('speed bonus');
       if (attempts === 1) bits.push('first try, streak ' + S.streak);
       if (hintUsed) bits.push('hint used');
-      fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length ? ' (' + bits.join(', ') + ')' : ''}</div>`);
+      fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
+      if (firstBoss) fb.push(`<div class="tip trophy"><b>🏆 Boss beaten: ${E.esc(C.TIERS[k].boss.title)}.</b> That's ${trophies()} of ${C.TIERS.filter(t => t.boss).length} trophies. They're listed under Stats.</div>`);
+      if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && S.done[k] === C.BOSS_AFTER) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
       if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your helpers.</div>`);
       const nx = S.tier + 1;
-      if (nx < N && job.tier === S.tier && S.done[S.tier] === C.NEED[nx]) fb.push(`<div class="tip">You've done enough ${C.TIERS[S.tier].name.toLowerCase()} jobs to learn ${C.TIERS[nx].name.toLowerCase()}. It costs ${fmt(C.UNLOCK[nx])} under Skills.</div>`);
+      if (nx < N && job.tier === S.tier && canLearn(nx) && S.toldLearn !== nx) S.toldLearn = nx, fb.push(`<div class="tip">You've done enough ${C.TIERS[S.tier].name.toLowerCase()} jobs to learn ${C.TIERS[nx].name.toLowerCase()}. It costs ${fmt(C.UNLOCK[nx])} under Skills.</div>`);
     }
     for (const t of res.tips || []) fb.push(`<div class="tip">${E.esc(t)}</div>`);
     $('paylab').innerHTML = '';
@@ -2851,10 +3273,10 @@ function skillsHTML() {
       const nextStar = C.STARS.find(s => S.done[k] < s);
       h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
         <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
-        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ' · mastered'}</div></div>`;
+        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ' · mastered'}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : '') : ''}</div></div>`;
     } else if (k === S.tier + 1) {
       const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
-      const ok = have >= need && S.m >= cost;
+      const ok = canLearn(k) && S.m >= cost;
       h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div>
         <div><button class="btn small ${ok ? 'primary' : ''}" data-unlock="${k}" ${ok ? '' : 'disabled'}>Learn for ${fmt(cost)}</button></div>
         <div class="sub">Needs ${need} ${C.TIERS[k - 1].name.toLowerCase()} jobs (you have ${Math.min(have, need)}) and ${fmt(cost)}</div>
@@ -2863,7 +3285,7 @@ function skillsHTML() {
       h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div><div class="muted small">${fmt(C.UNLOCK[k])}</div></div>`;
     }
   }
-  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill. Each star makes that skill pay 20% more.</p>`;
+  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill.</p>`;
 }
 function manualHTML() {
   const opts = C.TIERS.slice(0, S.tier + 1).map((x, i) => `<option value="${i}" ${i === manK ? 'selected' : ''}>${i + 1}. ${x.name}</option>`).join('');
@@ -2910,6 +3332,7 @@ function statsHTML() {
     <div class="row"><div class="nm">Best streak</div><div>${S.best}</div></div>
     <div class="row"><div class="nm">Time played</div><div>${Math.floor(S.played / 3600)}h ${Math.floor(S.played / 60) % 60}m</div></div>
     <div class="row"><div class="nm">Mastery stars</div><div>${totalStars()} of ${N * C.STARS.length}</div></div>
+    <div class="row"><div class="nm">Boss trophies</div><div>${trophies()} of ${C.TIERS.filter(t => t.boss).length}${trophies() ? ' · ' + C.TIERS.filter((t, k) => S.boss[k]).map(t => '🏆 ' + E.esc(t.boss.title)).join(', ') : ''}</div></div>
     <p style="margin-top:14px"><button class="btn small" id="wipe">Restart from scratch</button></p>`;
 }
 function renderPane() {
@@ -2923,7 +3346,7 @@ function render() {
   $('stars').textContent = totalStars() + ' stars';
   if (tab !== 'manual') renderPane();
   const nx = S.tier + 1;
-  if (nx < N && S.done[S.tier] >= C.NEED[nx] && S.m >= C.UNLOCK[nx]) {
+  if (nx < N && canLearn(nx) && S.m >= C.UNLOCK[nx]) {
     $('newtier').classList.remove('hidden');
     $('newtier').innerHTML = `<span>You can learn <b>${C.TIERS[nx].name}</b> now.</span><button class="btn small primary" data-unlock="${nx}">Learn for ${fmt(C.UNLOCK[nx])}</button>`;
   } else $('newtier').classList.add('hidden');
@@ -2932,7 +3355,7 @@ let toastT = 0;
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 
 function unlock(k) {
-  if (k !== S.tier + 1 || S.done[k - 1] < C.NEED[k] || S.m < C.UNLOCK[k]) return;
+  if (k !== S.tier + 1 || !canLearn(k) || S.m < C.UNLOCK[k]) return;
   S.m -= C.UNLOCK[k]; S.tier = k; S.cur = k; manK = k;
   toast('Learned ' + C.TIERS[k].name + '.');
   tab = 'manual'; renderPane(); newJob(k); render(); save();
@@ -2994,9 +3417,10 @@ const tourSteps = () => {
     { el: '#submit', title: 'Hand it in', text: 'Press this or Ctrl+Enter. If it matches, you get paid and can move to the next job. If not, it tells you what\'s different. Wrong tries cost nothing, apart from breaking your streak.' },
     { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Finish within the time shown for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more.' },
     { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
+    { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long, tricky document with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill. The first win pays a big one-off reward and a trophy. You never need a boss to move on.` },
     { el: '#ovbtn', title: 'Skill overview', text: 'Every skill has an overview of all the commands its jobs use, each with what you type and how it prints. It\'s offered when you start a skill, and this button opens it again.' },
     { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your helpers earn per second, and your mastery stars. Money is how you buy new skills, helpers and upgrades.' },
-    { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Learning new skills', text: `There are ${N} skills, from special characters to full thesis chapters. To learn the next one you need money and practice: skill 2 costs ${firstCost} and needs ${firstNeed} passed jobs in skill 1. Later skills ask for more of both.` },
+    { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Learning new skills', text: `There are ${N} skills, from special characters to full thesis chapters. To learn the next one you need money and practice: skill 2 costs ${firstCost}, and needs ${firstNeed} passed jobs in skill 1. Later skills ask for more of both.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Mastery stars', text: `Pass ${C.STARS.join(', ')} jobs in a skill to earn its stars. Each star makes that skill pay 20% more and adds 2% to everything your helpers earn. You can go back to any skill you've learned and work there.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('hire'), title: 'Hiring helpers', text: `Helpers earn money every second, even when you close the game: you get half their rate for up to ${up('away')} hours while you're away. Each one you hire costs 15% more than the last.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('shop'), title: 'Upgrades', text: 'One-off buys that make everything better: higher pay, stronger helpers, more time for the speed bonus, cheaper hints and longer away earnings.' },
@@ -3100,6 +3524,7 @@ document.addEventListener('click', e => {
   if (b.dataset.tab) { tab = b.dataset.tab; S.tab = tab; if (tab === 'manual') manK = S.cur; renderPane(); return; }
   if (b.dataset.work) { S.cur = +b.dataset.work; manK = S.cur; newJob(S.cur); render(); save(); return; }
   if (b.dataset.unlock) { unlock(+b.dataset.unlock); return; }
+  if (b.dataset.mode) { setMode(b.dataset.mode); return; }
   if (b.dataset.ov) { const a = b.dataset.ov; if (a === 'open') openOverview(job.tier); else if (a === 'close') closeOverview(); else { S.ov[job.tier] = 1; $('ovoffer').classList.add('hidden'); restartClock(); save(); $('src').focus(); } return; }
   if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
   if (b.dataset.hire) { const x = C.HELPERS.find(h => h.id === b.dataset.hire), c = hcost(x); if (S.m >= c) { S.m -= c; S.h[x.id] = (S.h[x.id] || 0) + 1; render(); save(); } return; }
@@ -3120,10 +3545,98 @@ function doRestart() {
   try { localStorage.removeItem(SAVE); } catch (er) {}
   S = fresh(); S.theme = keepTheme; S.tour = keepTour; tab = 'skills';
   ['away', 'newtier', 'ovoffer', 'touroffer'].forEach(id => $(id).classList.add('hidden'));
-  closeRestart(); newJob(0); render(); save(); scrollTo({ top: 0 });
-  toast('New game started. Good luck!');
+  closeRestart(); newJob(0); renderPane(); render(); save(); scrollTo({ top: 0 });
+  toast('New game started in ' + slotInfo().names[slotInfo().active] + '. Good luck!');
 }
 $('restart').onclick = askRestart;
+// ---------- save slots ----------
+let slotUI = { rename: -1, del: -1 };
+function readSlot(i) { try { return JSON.parse(localStorage.getItem(slotKey(i)) || 'null'); } catch (e) { return null; } }
+function slotSummary(d) {
+  if (!d) return 'Empty';
+  const k = Math.min(d.tier || 0, N - 1), done = (d.done || []).reduce((a, b) => a + b, 0);
+  const when = d.last ? new Date(d.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+  return `${fmt(d.m || 0)} · up to ${C.TIERS[k].name} · ${done} job${done === 1 ? '' : 's'} done${when ? ' · last played ' + when : ''}`;
+}
+function openSaves() { if (tourI >= 0) tourEnd(); save(); slotUI = { rename: -1, del: -1 }; renderSaves(); $('savesveil').classList.remove('hidden'); }
+function closeSaves() { $('savesveil').classList.add('hidden'); }
+function renderSaves() {
+  const x = slotInfo();
+  $('slotlist').innerHTML = Array.from({ length: NSLOT }, (_, i) => {
+    const d = i === x.active ? S : readSlot(i), act = i === x.active, nm = E.esc(x.names[i]);
+    let row = `<div class="slot${act ? ' act' : ''}"><div class="slotmain">`;
+    row += slotUI.rename === i
+      ? `<input id="slotname" maxlength="30" value="${nm}" aria-label="New name"><button class="btn small primary" data-slot="savename" data-i="${i}">Save name</button>`
+      : `<b>${nm}</b>${act ? ' <span class="slotnow">playing</span>' : ''}`;
+    row += `<div class="small muted">${slotSummary(d)}</div></div>`;
+    if (slotUI.del === i) row += `<div class="slotdel">Delete ${nm} for good? This can't be undone.<div><button class="btn small danger" data-slot="delyes" data-i="${i}">Delete</button> <button class="btn small" data-slot="delno">Cancel</button></div></div>`;
+    else row += `<div class="slotbtns">${act ? '' : `<button class="btn small primary" data-slot="play" data-i="${i}">${d ? 'Play' : 'Start new game'}</button>`}<button class="btn small" data-slot="rename" data-i="${i}">Rename</button>${d ? `<button class="btn small" data-slot="export" data-i="${i}">Export</button>` : ''}<button class="btn small" data-slot="import" data-i="${i}">Import</button>${d ? `<button class="btn small" data-slot="del" data-i="${i}">Delete</button>` : ''}</div>`;
+    return row + '</div>';
+  }).join('');
+  if (slotUI.rename >= 0) { const f = $('slotname'); f.focus(); f.select(); }
+}
+function switchSlot(i) {
+  save();
+  const x = slotInfo(); x.active = i; setSlotInfo(x); SAVE = slotKey(i);
+  const theme = S.theme;
+  ['away', 'newtier', 'ovoffer', 'touroffer'].forEach(id => $(id).classList.add('hidden'));
+  const had = readSlot(i);
+  enter({ quiet: true });
+  if (!had) { S.tour = 1; if (theme) S.theme = theme; applyTheme(); }
+  save(); renderPane(); render(); scrollTo({ top: 0 });
+  toast('Now playing ' + x.names[i] + '.');
+}
+function exportSlot(i) {
+  const x = slotInfo(), d = i === x.active ? (save(), S) : readSlot(i); if (!d) return;
+  const blob = new Blob([JSON.stringify({ game: 'typeset-and-co', kind: 'save', name: x.names[i], exported: new Date().toISOString(), save: d }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'typeset-and-co-' + x.names[i].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Saved ' + x.names[i] + ' as a file.');
+}
+function validSave(d) { return d && typeof d === 'object' && Array.isArray(d.done) && typeof d.m === 'number' && isFinite(d.m) && typeof d.tier === 'number'; }
+let importTo = 0;
+function importFile(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    let o = null; try { o = JSON.parse(r.result); } catch (e) { }
+    const d = o && o.game === 'typeset-and-co' ? o.save : o;
+    if (!validSave(d)) { toast("That file isn't a Typeset & Co. save."); return; }
+    const x = slotInfo();
+    if (o && typeof o.name === 'string' && o.name.trim()) x.names[importTo] = o.name.trim().slice(0, 30);
+    setSlotInfo(x);
+    try { localStorage.setItem(slotKey(importTo), JSON.stringify(d)); } catch (e) { toast("Couldn't store that save in this browser."); return; }
+    if (importTo === x.active) { const t = S.theme; enter({ quiet: true }); renderPane(); render(); }
+    renderSaves(); toast('Loaded the save into ' + x.names[importTo] + '.');
+  };
+  r.readAsText(file);
+}
+$('savesbtn').onclick = openSaves;
+$('savesclose').onclick = closeSaves;
+$('savesveil').addEventListener('click', e => {
+  if (e.target.id === 'savesveil') { closeSaves(); return; }
+  const b = e.target.closest('[data-slot]'); if (!b) return;
+  const a = b.dataset.slot, i = +b.dataset.i, x = slotInfo();
+  if (a === 'play') { closeSaves(); switchSlot(i); return; }
+  if (a === 'rename') { slotUI = { rename: i, del: -1 }; renderSaves(); return; }
+  if (a === 'savename') { const v = $('slotname').value.trim().slice(0, 30); if (v) { x.names[i] = v; setSlotInfo(x); } slotUI.rename = -1; renderSaves(); return; }
+  if (a === 'del') { slotUI = { rename: -1, del: i }; renderSaves(); return; }
+  if (a === 'delno') { slotUI.del = -1; renderSaves(); return; }
+  if (a === 'delyes') {
+    slotUI.del = -1;
+    if (i === x.active) { doRestart(); toast(x.names[i] + ' was deleted, and a new game started in it.'); }
+    else { try { localStorage.removeItem(slotKey(i)); } catch (er) { } toast(x.names[i] + ' was deleted.'); }
+    x.names[i] = 'Slot ' + (i + 1); setSlotInfo(x); renderSaves(); return;
+  }
+  if (a === 'export') { exportSlot(i); return; }
+  if (a === 'import') {
+    if (readSlot(i) && !confirm('Importing replaces what is in ' + x.names[i] + '. Go ahead?')) return;
+    importTo = i; $('importfile').value = ''; $('importfile').click(); return;
+  }
+});
+$('savesveil').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'slotname') { e.preventDefault(); $('savesveil').querySelector('[data-slot="savename"]').click(); } });
+$('importfile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importFile(f); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('savesveil').classList.contains('hidden')) { e.preventDefault(); if (slotUI.rename >= 0 || slotUI.del >= 0) { slotUI = { rename: -1, del: -1 }; renderSaves(); } else closeSaves(); } });
 $('confirmno').onclick = closeRestart;
 $('confirmyes').onclick = doRestart;
 $('confirmveil').addEventListener('click', e => { if (e.target.id === 'confirmveil') closeRestart(); });
@@ -3167,7 +3680,7 @@ function tick() {
 }
 let tickT = 0, renderT = 0;
 
-function start(hot) {
+function enter(hot) {
   load(hot);
   tab = S.tab || 'skills'; manK = S.cur;
   applyTheme();
@@ -3185,7 +3698,10 @@ function start(hot) {
   } else newJob(S.cur);
   if (!S.seen[0]) S.seen[0] = 1;
   renderPane(); render();
-  if (isNew && !(hot && hot.S)) tourStart(); else tourOffer();
+  if (isNew && !(hot && hot.S) && !(hot && hot.quiet)) tourStart(); else tourOffer();
+}
+function start(hot) {
+  enter(hot);
   clearInterval(tickT); clearInterval(renderT);
   tickT = setInterval(tick, 250);
   renderT = setInterval(() => { if (tab !== 'manual') render(); else { $('money').textContent = fmt(S.m); $('rate').textContent = fmt(rate()) + ' per second'; } }, 1000);
