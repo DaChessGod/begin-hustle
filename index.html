@@ -50,6 +50,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .client { font-weight: 700; font-size: 18px; }
 .tierlab { color: var(--muted); }
 .brief { margin: 6px 0 12px; }
+.story { margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 8px 8px 0; color: var(--ink, inherit); font-style: italic; }
+.story.back::before { content: 'Returning client \00b7  '; font-style: normal; font-weight: 600; color: var(--accent); }
 .stylechip { display: inline-block; font: 600 12px var(--ui); color: light-dark(#fff, #0b1730); background: var(--blue); border-radius: 999px; padding: 2px 9px; margin-right: 4px; vertical-align: 1px; }
 .specwait { color: var(--muted, #667); font-style: italic; margin: 8px 0; }
 .paylab { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -2889,6 +2891,1373 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 
 </script>
 <script>
+// Client worlds: every job picks one, and its text, headings, list items, table rows, file names and
+// maths sources come from that world's own pools, so the job reads like one real document for one person.
+// Format: one "key: a | b | c" line per pool. Plain ASCII only, and none of % & $ # _ { } ~ ^ \ in the text
+// (FILE and COL may hold underscores; the generators escape them).
+(function (G) {
+const RAW = `
+id: testpaper
+tags: m text
+org: the Maths Department | the first-year maths office | the Statistics Department
+boss: Dr Naidoo | Prof Botha | Dr Mokoena | Ms Pillay
+role: lecturer | course coordinator | test convenor
+doc: semester test | class test | the June exam paper | a supplementary exam
+why: before the moderator sees it on Friday | for printing on Monday | so the venue can be booked | before the test on Thursday morning
+staff: Thabo | Annelie | Kgothatso | Rehana | Willem | Nomvula
+T: question paper | moderator's report | mark allocation | cover page | rough work page | formula page | seating plan | answer booklet | test venue booking | marking rubric | question bank | invigilation roster
+D: first-year team | tutors | moderators | exam office | invigilators
+Pl: the exam hall | the IT lab | the department office | the big lecture theatre | the moderator's office
+S: {N} wants question {n} to be worth more marks | The moderator flagged two typos in the {T} | Every question needs its marks in brackets at the end | The test is worth {n} percent of the final mark | {N} checked the {T} against last year's paper | Students get ninety minutes for the whole paper | The {T} goes to the exam office on {W} | {N} will invigilate in {Pl} with {N2} | No calculators are allowed in section A | The {D} will mark the scripts over the weekend
+Q: Is question {n} too long for ninety minutes | Did the moderator sign the {T} | Who is printing the {T} | Can {N} check the mark totals
+X: The {T} is signed off | The moderator approved the paper
+I: Number every question and sub-question | Put the marks at the end of each part | Add a blank page for rough work | Send the {T} to the moderator | Check that the marks add up to fifty | Print two hundred copies of the {T} | Book {Pl} for {W} morning | Write the cover page instructions
+H: Section A | Section B | Instructions to candidates | Short questions | Long questions | Bonus question | Information sheet | Rough work
+P: Five marks each | Answer all questions | No calculators allowed | Show all working | Ninety minutes in total
+TERM: Moderator = the colleague who checks the paper before it is printed | Rubric = the guide for how marks are given | Invigilator = the person watching the test | Script = one student's answer booklet
+FILE: test1_memo | exam_paper | question_bank | marks_sheet
+COL: student_no | q1_mark | total_mark | test_venue
+TAB: Question, Marks, Topic | Question 1, Question 2, Question 3, Question 4, Bonus | int, w:Limits/Derivatives/Integrals/Series/Vectors
+QTY: answer to question 2 | limit in part (b) | derivative in question 3 | integral in the bonus question | sum in part (c) | inequality in question 4 | identity in part (a) | root in question 5
+SRC: question paper | June exam | class test | supplementary paper | test memo
+LEAD: Question {n}(a) [4 marks]: | Question {n}(b), worth five marks: | Show that, in question {n}: | Section B, question {n}: | Bonus question: | In the {S}, question {n} reads:
+F: The moderator liked the paper, so next comes the memo with full working | The test went well, so now the supplementary paper is due | Students did well, so a harder version is needed for the exam
+
+id: homework
+tags: m text
+org: Grade 12 maths at Hoerskool Jansen | the Saturday maths school | a Grade 11 class in Benoni | the after-school maths club
+boss: Ms Dlamini | Mr van Wyk | Mrs Govender | Mr Sithole
+role: maths teacher | Grade 12 teacher | maths club coach
+doc: homework set | weekend exercise | revision worksheet | holiday homework pack
+why: for Monday's class | before the trial exams | so learners can practise over the weekend | for the parents' evening display
+staff: Lesedi | Jaco | Ayanda | Mikaela | Tshepo | Riana | Siya
+T: homework set | answer sheet | revision pack | exercise on functions | worksheet on sequences | calculus exercise | trig worksheet | probability exercise | marks book | learner workbook
+D: Grade 12 class | Grade 11 class | maths club | parents
+Pl: the classroom | the school library | the staff room | the maths lab | the school hall
+S: {N} finished the {T} in twenty minutes | Most of the class got stuck on question {n} | The {T} is due on {W} | {N} asked for more examples like question {n} | Please show every step, not just the answer | {N} and {N2} worked through the {T} together | The {D} will get the answers on {W} | A short quiz on the {T} follows next week
+Q: Did everyone finish the {T} | Can {N} explain question {n} to the class | Who still needs a copy of the {T}
+X: Well done on the {T}, everyone | Great work, {N}
+I: Do questions one to {k} in the workbook | Show all working for each answer | Check the answers at the back | Bring the {T} on {W} | Redo question {n} neatly | Mark your own work in green | Ask {N} about question {n}
+H: Exercise {n} | Revision questions | Challenge question | Worked example | Practice set | Extra questions | Homework for {W}
+P: Due on {W} | Show all steps | Ten questions | Use a pencil for graphs | Calculators allowed
+TERM: Exercise = a set of practice questions | Memo = the worked answers | Trial exam = the practice exam before finals | Workbook = the book learners write in
+FILE: homework_week | answers | revision_set | marks_book
+COL: learner_name | hw_mark | due_date | class_code
+TAB: Learner, Mark, Done | Lesedi, Jaco, Ayanda, Mikaela, Siya | int, w:yes/no/partly
+QTY: answer to question {n} | turning point | general term | sum of the first ten terms | gradient | area under the curve | probability of two heads | solution
+SRC: homework set | revision worksheet | textbook exercise | weekend exercise | trial exam
+LEAD: Question {n}: | Homework, question {n}: | Exercise {n}, part (a): | From the {S}, question {n}: | Simplify, as in question {n}: | Prove, as in the challenge question:
+F: The class enjoyed the homework, so the next set builds on it | The trial exams are close, so a revision pack is needed | Marks went up, so a harder challenge set comes next
+
+id: tutorial
+tags: m text
+org: the WTW 114 tutor team | the first-year calculus tutorials | the STK 110 tutorials | the actuarial tutor group
+boss: Karabo | Lize | Ahmed | Musa
+role: senior tutor | tutorial leader | head tutor
+doc: tutorial sheet | tut memo | extra practice sheet | tut test
+why: for Tuesday's tutorial | before the tut test | so the tutors can prepare | for the students who missed class
+staff: Kayla | Sbu | Ruvimbo | Gerhard | Palesa | Ishaan
+T: tutorial sheet | tut memo | attendance list | tut test | marking guide | extra practice sheet | tutor briefing | question on limits | question on series | group work sheet
+D: tutors | tut group A | tut group B | first-years | head tutors
+Pl: tut room 2-17 | the computer lab | the library seminar room | the Engineering building | the online tut
+S: Group A struggled with the {T} | {N} will run the tut on {W} | The {T} has {k} questions this week | Please hand in the {T} at the end of the tut | {N} found a mistake in the {T} | The tut test covers this week's work | Only half the class came to the tut on {W} | {N} and {N2} will mark the {T}
+Q: Has {N} uploaded the {T} | Who is taking group B on {W} | Can we swap the tut to {Pl}
+X: Thanks for covering the tut, {N} | The tut test marks are out
+I: Upload the {T} to the course page | Mark the tut tests by {W} | Take attendance at the start | Go through question {n} on the board | Email the {T} to {N} | Prepare a hint for question {n} | Print the {T} for group B
+H: Tutorial {n} | Warm-up | Main questions | Group work | Extra practice | Tut test | Hints
+P: Due at the end of the tut | Groups of three | Ten minutes each | Hand in on paper | Hints at the back
+TERM: Tut = a small-group class run by a tutor | Memo = the worked answers | Tut test = a short graded test in the tut | Head tutor = the tutor in charge of the others
+FILE: tut_sheet | tut_memo | attendance | tut_marks
+COL: student_no | tut_group | tut_mark | attended
+TAB: Group, Attended, Average | Group A, Group B, Group C, Group D | int, int
+QTY: limit in question {n} | derivative in question {n} | series in question {n} | integral in question {n} | answer to the warm-up | bound in part (b) | estimate in part (c) | expected value
+SRC: tutorial sheet | tut memo | tut test | extra practice sheet
+LEAD: Tutorial {n}, question {n}: | Warm-up: | From the {S}: | Question {n}, hint: | Group work, part (a):
+F: The tut went well, so the next sheet is due | Students asked for more practice, so an extra sheet is needed | The tut test is next week, so the memo needs work
+
+id: memo
+tags: m text
+org: the marking team | the WTW 158 markers | the exam office | the actuarial exam markers
+boss: Dr Joubert | Ms Khumalo | Mr Patel | Dr Ndlovu
+role: chief marker | memo writer | course lecturer
+doc: marking memo | answer key | model answers | marking guidelines
+why: before marking starts on Monday | so the markers agree on the marks | for the memo discussion on {W} | before results go out
+staff: Leandri | Thulani | Farah | Christo | Zodwa | Neo
+T: marking memo | answer key | model answer | mark breakdown | method mark | accuracy mark | memo discussion | script sample | moderation report | marks sheet
+D: markers | moderators | lecturers | exam office
+Pl: the marking room | the boardroom | the staff room | the exam office
+S: Give a method mark even if the final answer is wrong | {N} wants a mark for the correct setup | The {T} must show every step | Accept any equivalent form of the answer | {N} and {N2} disagreed about question {n} | The {D} will meet in {Pl} on {W} | Marks are lost for missing units | Half marks for the right idea with an arithmetic slip
+Q: Do we accept the other method in question {n} | Who has the final {T} | Is the answer to question {n} correct
+X: The {T} is final | Marking is done
+I: Add method marks to question {n} | Check the answer to question {n} again | Send the {T} to all markers | Mark ten scripts as a sample | Agree on partial marks | List the common mistakes | Update the marks sheet
+H: Question {n} | Marking notes | Common mistakes | Alternative methods | Mark breakdown | Accept also | Do not accept
+P: One mark each | Method mark | Accept equivalent forms | No marks without working | Accuracy mark
+TERM: Method mark = a mark for the right approach | Accuracy mark = a mark for the right answer | Follow through = marks kept after an earlier mistake | Moderation = checking that marking is fair
+FILE: marking_memo | answer_key | marks_final | script_sample
+COL: script_no | marker_id | q_total | moderated
+TAB: Question, Method, Accuracy | Question 1, Question 2, Question 3, Question 4 | int, int
+QTY: model answer | expected answer | final answer to question {n} | accepted form | correct simplification | first step | key identity | worked solution
+SRC: marking memo | answer key | model answers | marking guidelines
+LEAD: Model answer to question {n}: | Answer key, question {n}: | Accept this as the final answer: | Expected working for question {n}: | Memo, question {n}(b):
+F: Marking went smoothly, so the supplementary memo is next | The moderator asked for more detail, so the memo needs a second version | Results are out, so the model answers go online
+
+id: lecturenotes
+tags: m text acad
+org: the Mathematical Statistics course | the Linear Algebra course | the Real Analysis module | the Financial Maths course
+boss: Prof Venter | Dr Mahlangu | Dr Smith | Prof Osei
+role: lecturer | module coordinator | course author
+doc: lecture notes | chapter of the course notes | slide handout | summary notes
+why: before Monday's lecture | so the notes can go online | before the course starts | for the students who missed the week
+staff: Elmarie | Kamogelo | Nasreen | Dirk | Bontle
+T: lecture notes | chapter on convergence | proof of the theorem | worked example | slide handout | definition box | summary page | reading list | lecture recording | exercise list
+D: students | tutors | teaching assistants | class reps
+Pl: the lecture hall | the course page | the department | the online lecture
+S: The {T} builds on last week's lecture | {N} asked for more worked examples | Every definition gets its own box | The proof in the {T} is short but tricky | The {T} will be online by {W} | {N} recorded the lecture in {Pl} | The class reps asked for a summary page | Each chapter ends with a few exercises
+Q: Is the proof in the {T} complete | Can {N} upload the {T} | Who spotted the typo in the {T}
+X: The notes are online | Thanks for the feedback, everyone
+I: Upload the {T} by {W} | Add a worked example after the definition | Fix the typo on page {n} | Number all equations | Add the reading list | Record the lecture | Write the chapter summary
+H: Definitions | Main result | Proof | Worked example | Exercises | Summary | Further reading
+P: Read before class | Proof left as an exercise | See chapter {n} | Optional reading | Examinable
+TERM: Lemma = a small result used to prove a bigger one | Corollary = a result that follows straight from a theorem | Proof = the argument that shows a result is true | Definition = the exact meaning of a term
+FILE: lecture_notes | chapter | slides | summary
+COL: lecture_no | topic | week | recorded
+TAB: Week, Topic, Chapter | Week 1, Week 2, Week 3, Week 4, Week 5 | w:Sequences/Series/Continuity/Derivatives/Integrals, int
+QTY: key result | definition | main theorem | bound | identity | estimate | limit | expansion
+SRC: lecture notes | course notes | slide handout | summary notes | chapter
+LEAD: Definition {n}: | Theorem {n}. | From the {S}, we have | Example {n}. | Lemma {n}. | Recall from lecture {n} that
+F: The notes helped, so the next chapter is due | Students asked for the proofs in full, so the chapter gets an appendix | The course went well, so the notes become a booklet
+
+id: textbook
+tags: m text acad
+org: Highveld Academic Press | Protea Educational | a Cape Town textbook publisher
+boss: Dr Barnard | Ms Mthembu | Mr Hendricks
+role: author | series editor | commissioning editor
+doc: textbook chapter | new edition | sample chapter | answers section
+why: before the printer's deadline | for the new edition in {M} | so the reviewers can read it | before the editor's review
+staff: Charlene | Vusi | Marike | Imran | Lindiwe
+T: chapter draft | page proofs | answers section | index | figure list | review comments | cover design | exercise set | worked example | margin note
+D: editors | reviewers | designers | proofreaders | printers
+Pl: the publisher's office | the printers | the design studio | the online review system
+S: The reviewers liked the {T} | {N} cut two pages from the {T} | Every chapter needs {k} worked examples | The {T} goes to the printers in {M} | {N} found a sign error in example {n} | The answers section must match the exercises | The designers want shorter margin notes | {N} and {N2} will proofread the {T}
+Q: Has {N} sent the {T} | Do the answers match the exercises | When are the page proofs due
+X: The new edition is at the printers | The reviewers loved it
+I: Fix the sign error in example {n} | Add answers for exercise {n} | Send the {T} to the reviewers | Check every figure number | Shorten the margin notes | Update the index | Proofread the {T}
+H: Introduction | Worked examples | Exercises | Answers | Chapter summary | Key ideas | Try this
+P: Page proofs due in {M} | Second edition | Answers at the back | Reviewed by {N} | New in this edition
+TERM: Page proofs = the final layout before printing | Edition = one version of a book | Index = the alphabetical list at the back | Margin note = a short comment beside the text
+FILE: chapter_draft | proofs | answers | index_terms
+COL: chapter_no | page_count | reviewer | status
+TAB: Chapter, Pages, Status | Chapter 1, Chapter 2, Chapter 3, Chapter 4, Chapter 5 | int, w:drafted/reviewed/proofed/final
+QTY: worked example | answer to exercise {n} | main formula | identity in example {n} | result | simplified form | general solution | key formula
+SRC: textbook chapter | worked example | answers section | page proofs | new edition
+LEAD: Example {n}. | Exercise {n}. | From the {S}: | In the {S}, the key formula is | Try this:
+F: The sample chapter went down well, so the full chapter is next | The reviewers want more exercises, so a new exercise set is due | The book sold out, so a second edition is planned
+
+id: formulasheet
+tags: m text
+org: the actuarial study group | the WTW exam crew | the stats study group | a Grade 12 study group
+boss: Devon | Naledi | Ruan | Priya
+role: study group organiser | class rep | top student
+doc: formula sheet | one-page summary | exam cheat sheet for practice | revision card set
+why: before the exam on {W} | for the group's last revision session | so everyone has the same notes | for the open-book test
+staff: Bianca | Lwazi | Annika | Yusuf | Refilwe
+T: formula sheet | summary page | revision card | study session | past paper | flash card set | group chat | topic list
+D: study group | class | exam crew
+Pl: the library | the student centre | the group chat | someone's flat | the coffee shop on campus
+S: {N} wants everything on one page | The {T} covers the whole syllabus | {N} added the formulas from chapter {n} | The group meets in {Pl} on {W} | {N} and {N2} are checking the {T} | Small print is fine as long as it is neat | The exam is open book, so the {T} is allowed | Each topic gets a box on the {T}
+Q: Did {N} add the integrals | Who is printing the {T} | Can we fit chapter {n} on the {T}
+X: The formula sheet is done | Good luck tomorrow, everyone
+I: Add the formulas from chapter {n} | Check every formula against the notes | Print a copy for everyone | Put the hardest topics first | Make the font smaller | Bring the {T} to {Pl}
+H: Probability | Calculus | Series | Interest | Distributions | Useful identities | Common mistakes
+P: Open book allowed | One page only | Checked by {N} | Chapter {n} | Most used
+TERM: Open book = notes are allowed in the exam | Syllabus = the list of examinable topics | Flash card = a card with a formula on one side | Past paper = an old exam used for practice
+FILE: formula_sheet | summary | flashcards | past_paper
+COL: topic | formula_id | chapter | checked_by
+TAB: Topic, Formulas, Checked | Probability, Calculus, Series, Interest, Distributions | int, w:yes/no
+QTY: formula for the mean | variance formula | sum of a geometric series | present value | chain rule | integration by parts | binomial probability | annuity value
+SRC: formula sheet | summary page | revision card | study notes
+LEAD: Formula sheet, box {n}: | On the summary page: | For chapter {n}: | Card {n}: | Remember:
+F: The exam went well, so the next module's sheet is due | Everyone used the sheet, so a second page for the hard topics is planned | The group grew, so the sheet needs to cover more topics
+
+id: olympiad
+tags: m text
+org: the SA Maths Olympiad training camp | a school olympiad club | the provincial maths challenge
+boss: Mr Moodley | Dr Ferreira | Ms Zulu
+role: olympiad coach | problem setter | camp leader
+doc: problem set | training booklet | selection test | solutions booklet
+why: for the training camp in {M} | before the selection test | so the team can practise | for the club's Thursday session
+staff: Aryan | Thato | Emma | Kian | Nandi | Rohan
+T: problem set | solutions booklet | selection test | hint sheet | geometry problem | number theory problem | inequality problem | training session | scoring sheet
+D: training squad | juniors | seniors | coaches
+Pl: the camp venue | the school hall | the maths classroom | the online session
+S: {N} solved problem {n} in a clever way | The {T} has {k} problems, getting harder | Nobody solved the last problem at camp | {N} wants a hint sheet for the juniors | The selection test is on {W} | {N} and {N2} wrote the solutions | Each problem is worth seven points | The {D} meet in {Pl} every week
+Q: Has anyone solved problem {n} | Can {N} write up the solution | Is problem {n} too hard for the juniors
+X: Two of our learners made the team | Brilliant solution, {N}
+I: Write a full solution to problem {n} | Add a hint for the juniors | Check every step of the proof | Mark the selection tests | Send the {T} to the coaches | Time the test at four hours
+H: Problem {n} | Solution | Hints | Number theory | Geometry | Inequalities | Combinatorics
+P: Seven points each | Four hours | Juniors only | Hard | Proof required
+TERM: Lemma = a small result used in a proof | Olympiad = a problem-solving competition | Inequality = a statement that one side is bigger | Pigeonhole = an argument about putting items in boxes
+FILE: problem_set | solutions | selection_test | scores
+COL: learner | problem_no | points | grade
+TAB: Learner, Points, Grade | Aryan, Thato, Emma, Kian, Nandi | int, int
+QTY: inequality in problem {n} | key identity | bound | sum in problem {n} | claim | lemma | answer to problem {n} | invariant
+SRC: problem set | solutions booklet | selection test | hint sheet
+LEAD: Problem {n}. Prove that | Problem {n}. Show that | Solution to problem {n}: | Hint for problem {n}: | Lemma. | Claim.
+F: The squad loved the set, so a harder one is next | Two learners made the team, so the camp booklet is due | The juniors want their own set next
+
+id: research
+tags: m text acad
+org: the Department of Statistics | the Actuarial Science research group | a mathematics research group at Wits | the Data Science lab
+boss: Dr Ramaphosa-Lee | Prof Kruger | Dr Okafor | Prof Abrahams
+role: principal investigator | research supervisor | lead author
+doc: research paper | conference paper | journal revision | preprint
+why: before the journal deadline | for the conference in {M} | so the reviewers get a clean revision | before the co-authors sign off
+staff: Zaid | Ilse | Tendai | Mbali | Kobus | Xin
+T: methods section | literature review | simulation study | main theorem | appendix | referee report | cover letter | abstract | results table | revision | data set | proof sketch
+D: co-authors | reviewers | research group | editors
+Pl: the research lab | the conference | the group meeting | the shared drive
+S: The second reviewer wants a longer {T} | {N} reran the {T} with more data | The {T} is due to the journal in {M} | {N} rewrote the proof in the appendix | The results hold for every sample size we tried | {N} and {N2} will check the {T} | The group meets in {Pl} on {W} | Our method beats the old one in most settings
+Q: Did the reviewers accept the {T} | Can {N} rerun the {T} | Who is writing the cover letter
+X: The paper was accepted | Congratulations on the acceptance, everyone
+I: Answer every point in the referee report | Rerun the {T} | Shorten the abstract | Move the proof to the appendix | Add the new results table | Send the revision to the co-authors | Check every reference
+H: Introduction | Related work | Model | Main results | Simulation study | Discussion | Proofs
+P: Accepted with minor changes | Under review | Second round | Sent to {N} | Due in {M}
+TERM: Preprint = a paper shared before review | Referee = a reviewer for the journal | Revision = the changed paper after review | Abstract = the short summary at the top
+FILE: simulation_out | paper_draft | referee_report | results
+COL: run_id | sample_size | bias | coverage
+TAB: Sample size, Bias, Coverage | 50, 100, 200, 500, 1000 | rate, rate
+QTY: estimator | likelihood | main bound | asymptotic variance | test statistic | convergence rate | risk | loss function
+SRC: methods section | appendix | main theorem | simulation study | preprint
+LEAD: In the {S}, we show that | Theorem {n}. | From the {S}: | We define the {Q} as | Proposition {n}. | Our {Q} is
+F: The paper was accepted, so a follow-up paper is planned | The reviewers asked for a new section, so the revision is next | The conference talk went well, so the long version is due
+
+id: honours
+tags: m text acad
+org: the honours research project | an MSc dissertation | an honours essay in actuarial science
+boss: Devon | Lindiwe | Johan | Amahle
+role: honours student | MSc student | research student
+doc: research report | dissertation chapter | project proposal | literature review
+why: before the supervisor meeting on {W} | for the progress report in {M} | before final submission | so the supervisor can comment
+staff: Prof Kruger | Thabiso | Megan | Akhona | Riaan
+T: project proposal | literature review | methods chapter | results chapter | supervisor meeting | ethics form | data set | progress report | simulation code | final draft | reference list
+D: supervisors | examiners | research group | lab mates
+Pl: the postgrad lab | the supervisor's office | the library | the research seminar
+S: The supervisor wants the {T} by {W} | {N} said the {T} needs more structure | The {T} is due in {M} | {N} suggested a new data set | The first draft of the {T} is too long | {N} and {N2} will read the {T} | The research seminar is in {Pl} on {W} | Every chapter ends with a short summary
+Q: Has the supervisor read the {T} | Can {N} check the {T} | When is the {T} due
+X: The proposal was approved | Final draft submitted
+I: Finish the {T} by {W} | Book a meeting with the supervisor | Add the new references | Rerun the simulations | Cut the {T} to twenty pages | Fill in the ethics form | Print two copies for the examiners
+H: Introduction | Background | Literature review | Methods | Results | Conclusion | Future work
+P: Due in {M} | Approved | First draft | Needs more detail | Final version
+TERM: Supervisor = the lecturer guiding the project | Examiner = the person who marks the final report | Literature review = a summary of earlier work | Proposal = the plan for the project
+FILE: project_data | sim_results | chapter_draft | references
+COL: scenario | run | estimate | std_error
+TAB: Scenario, Estimate, Std error | Base, High, Low, Stress | dec, dec
+QTY: credibility estimate | estimator | expected loss | variance | test statistic | likelihood | bias | mean square error
+SRC: methods chapter | results chapter | project proposal | literature review | progress report
+LEAD: In the {S}, the {Q} is | We define the {Q} as | From the {S}: | The {Q} used in chapter {n} is | Equation {n} of the {S}:
+F: The proposal was approved, so the methods chapter is next | The supervisor liked the results, so the final draft is due | The project went well, so a conference paper is planned
+
+id: pricing
+tags: m act text
+org: Jacaranda Life | Protea Mutual | Umoya Life | Kloof Assurance
+boss: Lerato | Pieter | Ayesha | Sipho
+role: pricing actuary | product actuary | actuarial analyst
+doc: pricing memo | product basis note | rate table update | profit test write-up
+why: before the product committee on {W} | for the launch in {M} | so the regulator can review it | before the board pack closes
+staff: Hannes | Busi | Marco | Thandeka | Ravi | Elsa
+T: pricing basis | profit test | mortality table | lapse assumption | expense loading | rate table | product committee | premium calculator | sensitivity test | model change log | reinsurance quote
+D: Pricing | Product | Finance | Underwriting | Reinsurance
+Pl: the boardroom | the Sandton office | the product committee | the Cape Town office
+S: The {T} needs sign-off from {N} | {N} reran the {T} with the new lapses | Premiums rise by about ten percent under the new basis | The {D} team wants the {T} by {W} | {N} found an error in the {T} | Reinsurance makes the product much cheaper | The product committee meets in {Pl} on {W} | {N} and {N2} checked the {T}
+Q: Did {N} update the {T} | Is the {T} ready for the committee | Who approved the {T}
+X: The product launched on time | The committee approved the basis
+I: Rerun the {T} with the new lapses | Update the {T} | Send the memo to the {D} team | Check the expense loading | Add a sensitivity test | Get sign-off from {N}
+H: Purpose | Pricing basis | Mortality | Lapses | Expenses | Profit test results | Sensitivities
+P: Approved by the committee | Under review | Ten percent higher | In line with the basis | Pending sign-off
+TERM: Basis = the set of pricing assumptions | Loading = an extra charge in the premium | Profit test = a projection of future profit | Lapse = a policy that stops early
+FILE: profit_test | rate_table | lapse_study | pricing_basis
+COL: issue_age | sum_assured | gross_prem | lapse_rate
+TAB: Age, Premium, Loading | 25, 35, 45, 55, 65 | money, rate
+QTY: net premium | gross premium | expense loading | profit margin | present value of benefits | annuity factor | lapse rate | risk premium
+SRC: pricing memo | profit test | product basis note | rate table
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | Under the new basis, the {Q} is | The {Q} for age {n} is | From the {S}:
+F: The committee approved the product, so the rate tables are next | The launch went well, so a second product is being priced | The regulator asked questions, so the memo needs more detail
+
+id: pension
+tags: m act text
+org: the Marula Pension Fund | the Karoo Retirement Fund | a municipal pension fund | the Baobab Provident Fund
+boss: Mr Petersen | Ms Mabuza | Dr Coetzee | Mrs Reddy
+role: valuator | fund actuary | principal officer
+doc: valuation report | funding update | benefit statement note | trustee report
+why: before the trustee meeting on {W} | for the statutory valuation | so the members get clear statements | before the auditors arrive
+staff: Tumelo | Annemarie | Kabir | Sello | Wilma
+T: valuation report | funding level | member data | trustee meeting | benefit statement | discount rate | pensioner liability | contribution rate | asset statement | audit report
+D: trustees | members | pensioners | auditors | administrators
+Pl: the trustee meeting | the fund office | the boardroom | the members' AGM
+S: The funding level rose to {n} times cover | {N} cleaned the member data | The trustees meet in {Pl} on {W} | The discount rate fell this year | {N} wants the {T} in plain language | Pensioners get an increase in {M} | {N} and {N2} checked the {T} | Contributions stay the same for now
+Q: Is the fund fully funded | Did {N} check the member data | When is the trustee meeting
+X: The fund is fully funded | The trustees approved the report
+I: Clean the member data | Update the discount rate | Send the {T} to the trustees | Explain the funding level simply | Check the pensioner liability | Book {Pl} for {W}
+H: Summary for trustees | Funding level | Assumptions | Member data | Liabilities | Recommendations | Next valuation
+P: Fully funded | Below target | Same as last year | Approved by trustees | Due in {M}
+TERM: Funding level = assets divided by liabilities | Trustee = a person who runs the fund for members | Valuation = a check of whether the fund can pay | Pensioner = a member who has retired
+FILE: member_data | valuation_out | asset_statement | liabilities
+COL: member_id | date_of_birth | salary | pension_amt
+TAB: Group, Members, Liability | Actives, Pensioners, Deferred, Spouses | big, big
+QTY: funding level | pensioner liability | contribution rate | discount factor | present value of pensions | annuity value | salary growth | accrued benefit
+SRC: valuation report | funding update | trustee report | member statement
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | For the trustees, the {Q} is | From the {S}:
+F: The trustees approved the report, so the member statements are next | The funding level dropped, so a recovery plan is needed | The auditors asked for detail, so an appendix is due
+
+id: actexam
+tags: m act text
+org: the A311 study notes | an actuarial exam tutor | the ASSA exam prep group | a Contingencies study pack
+boss: Devon | Naledi | Sizwe | Chloe
+role: actuarial student | exam tutor | study pack author
+doc: exam study notes | past paper solutions | question bank | revision summary
+why: before the exam in {M} | so the study group can use them | for the revision weekend | before the mock exam on {W}
+staff: Lwandle | Kerry | Aadil | Precious | Stefan
+T: past paper | exam solution | study notes | mock exam | question on annuities | question on assurances | revision summary | examiner's report | formula list | practice question
+D: study group | exam candidates | tutors
+Pl: the library | the study room | the online study group | the exam centre
+S: The examiners love questions on annuities | {N} solved the {T} in half the time | The {T} takes about forty minutes | {N} found the examiner's report very useful | The mock exam is on {W} | {N} and {N2} compared answers to the {T} | Most candidates lost marks on the last part | Show every step to get the method marks
+Q: Did anyone finish the {T} | Can {N} explain question {n} | Is the {T} in the syllabus
+X: Exam done | Everyone passed the mock
+I: Do the {T} under exam conditions | Read the examiner's report | Learn the annuity formulas | Redo question {n} | Time yourself on the mock | Compare answers with {N}
+H: Annuities | Assurances | Premiums | Reserves | Joint life | Examiner's comments | Practice questions
+P: Forty minutes | Common in exams | Method marks | From {Y} | Hard
+TERM: Annuity = a series of payments | Assurance = a payment on death | Reserve = money held for future benefits | Select = rates that depend on time since entry
+FILE: past_paper | solutions | question_bank | mock_marks
+COL: question | marks | topic | year
+TAB: Year, Question, Marks | 2021, 2022, 2023, 2024, 2025 | int, int
+QTY: annuity value | assurance value | net premium | reserve | probability of survival | present value | expected present value | variance of the loss
+SRC: past paper | examiner's report | study notes | mock exam
+LEAD: Exam {Y}, question {n}: | From the {S}: | Question {n}(ii): | The {S} gives the {Q} as | Solution to question {n}:
+F: The mock went well, so the next study pack is due | The group asked for harder questions, so a new question bank is next | The exam is close, so a final revision summary is needed
+
+id: insurer
+tags: m act text tab
+org: Karoo General | Highveld Re | Aloe Insure | Fynbos Health | Springbok Funeral
+boss: Kabelo | Anika | Yusuf | Nomsa
+role: reserving actuary | claims analyst | chief risk officer
+doc: reserving report | claims review | quarterly results note | risk report
+why: before the audit committee on {W} | for the quarter-end close | so the board pack is ready | before the regulator's deadline
+staff: Gareth | Zinhle | Pradeep | Mariska | Themba
+T: claims triangle | reserve estimate | IBNR reserve | loss ratio | quarterly results | claims extract | audit committee | risk register | reinsurance recovery | development factor
+D: Reserving | Claims | Finance | Risk | Audit
+Pl: the audit committee | the Joburg office | the claims floor | the board meeting
+S: The loss ratio went up after the storms | {N} rebuilt the {T} from the claims extract | Reserves rose by about a fifth | The {D} team wants the {T} by {W} | {N} found duplicate claims in the extract | Hail claims came in late this year | {N} and {N2} reviewed the {T} | The audit committee meets in {Pl} on {W}
+Q: Did {N} check the {T} | Why did the loss ratio jump | Is the {T} ready for the auditors
+X: The audit went smoothly | Quarter closed on time
+I: Rebuild the {T} | Remove duplicate claims | Explain the jump in the loss ratio | Send the {T} to the {D} team | Check the reinsurance recovery | Update the risk register
+H: Summary | Claims experience | Reserves | Loss ratios | Reinsurance | Risks | Next quarter
+P: Higher than last quarter | Storm claims | In line with plan | Under review | Signed off
+TERM: IBNR = claims incurred but not yet reported | Loss ratio = claims divided by premiums | Triangle = claims laid out by year and delay | Recovery = money back from the reinsurer
+FILE: claims_extract | triangle | reserves | loss_ratios
+COL: claim_id | accident_yr | paid_amt | reported_dt
+TAB: Year, Claims, Loss ratio | 2021, 2022, 2023, 2024, 2025 | big, rate
+QTY: reserve estimate | development factor | loss ratio | ultimate claims | IBNR reserve | expected claims | claim frequency | average severity
+SRC: reserving report | claims review | quarterly note | risk report
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | From the {S}: | This quarter, the {Q} is | For accident year {Y}, the {Q} is
+F: The audit committee was happy, so the year-end report is next | The storms changed the numbers, so a revised estimate is needed | The regulator wants more detail, so a longer report is due
+
+id: finance
+tags: m text tab
+org: Amber Asset Managers | a Sandton bank's risk team | Quartz Capital | a stokvel investment club
+boss: Bongani | Elena | Riaan | Fatima
+role: portfolio manager | risk analyst | quant analyst | club treasurer
+doc: fund factsheet | risk report | investment note | treasurer's report
+why: for the monthly investor update | before the risk committee on {W} | so the members understand the returns | for the client meeting in {M}
+staff: Lungile | Pierre | Shirin | Mandla | Carla
+T: fund factsheet | risk report | portfolio return | share price chart | bond yield | value at risk | asset allocation | investor letter | dividend payment | monthly statement
+D: Risk | Investments | Treasury | Compliance | members
+Pl: the trading floor | the risk committee | the client meeting | the club meeting
+S: The fund beat its benchmark this month | {N} recalculated the {T} after the rate cut | Bond yields fell in {M} | {N} wants the {T} to be one page | The risk committee meets in {Pl} on {W} | Most of the return came from local shares | {N} and {N2} checked the {T} | The members asked how the returns are worked out
+Q: Did the fund beat its benchmark | Can {N} explain the {T} | Who signs the {T}
+X: Best month of the year | The fund hit its target
+I: Update the {T} | Explain the return in plain words | Check the {T} against the statement | Send the factsheet to clients | Add the new asset allocation | Get sign-off from compliance
+H: Fund overview | Performance | Asset allocation | Risk | Outlook | Fees | Important information
+P: Ahead of benchmark | Behind benchmark | Local shares | Bonds | Cash
+TERM: Benchmark = what the fund's return is compared to | Yield = the income from a bond as a rate | Value at risk = a likely worst loss over a period | Dividend = a payout from a company to shareholders
+FILE: fund_returns | prices | allocation | risk_report
+COL: trade_date | close_price | weight | daily_return
+TAB: Asset, Weight, Return | Local shares, Global shares, Bonds, Cash, Property | rate, rate
+QTY: portfolio return | yield | present value | discount factor | value at risk | expected return | variance of returns | force of interest
+SRC: fund factsheet | risk report | investment note | treasurer's report
+LEAD: In the {S}, the {Q} is | The {S} works out the {Q} as | This month, the {Q} is | From the {S}:
+F: The investors liked the factsheet, so the quarterly report is next | Returns dipped, so an explainer for members is needed | A new fund is launching, so its factsheet is due
+
+id: engineering
+tags: m text tab
+org: a Pretoria civil engineering firm | Granite Consulting Engineers | the municipal roads department | a mine's engineering team
+boss: Mr Mahlaba | Ms van der Merwe | Mr Chetty | Dr Mabena
+role: structural engineer | project engineer | design lead
+doc: design specification | load calculation | site report | technical memo
+why: before the site meeting on {W} | for the council's approval | so the contractor can start | before the safety review
+staff: Wikus | Nokuthula | Ashwin | Johannes | Lerato
+T: load calculation | bridge design | beam spec | site report | safety factor | concrete mix | drainage plan | material list | inspection report | design check
+D: design team | contractors | site staff | safety officers
+Pl: the site office | the construction site | the council offices | the design office
+S: The beam must carry twice the design load | {N} checked the {T} by hand | The council wants the {T} by {W} | {N} changed the concrete mix after the tests | The site meeting is in {Pl} on {W} | Heavy rain delayed the work for a week | {N} and {N2} signed the {T} | Every calculation needs a safety factor
+Q: Has {N} checked the {T} | Can the beam take the extra load | When does the contractor start
+X: The bridge passed inspection | The council approved the design
+I: Check the {T} | Add the safety factor to every load | Send the {T} to the council | Book the site meeting | Update the material list | Sign off the inspection
+H: Scope | Design loads | Materials | Calculations | Safety | Drawings | Approvals
+P: Safety factor applied | Approved | Under review | Site delay | Within limits
+TERM: Load = the force a structure must carry | Safety factor = extra strength kept in reserve | Span = the distance between supports | Deflection = how much a beam bends
+FILE: load_calc | site_report | materials | inspection
+COL: beam_id | span_m | load_kn | deflection_mm
+TAB: Beam, Span, Load | B1, B2, B3, B4, B5 | dec, int
+QTY: design load | bending moment | deflection | stress | safety factor | shear force | load per metre | strain
+SRC: design specification | load calculation | technical memo | site report
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | For beam B{n}, the {Q} is | From the {S}:
+F: The council approved the design, so the construction spec is next | The site tests changed things, so a revised calculation is needed | The bridge passed, so the maintenance plan is due
+
+id: statsconsult
+tags: m text tab acad
+org: a statistics consulting unit | a Joburg survey company | a clinic research team | a market research firm
+boss: Dr Hassan | Ms Mokoena | Mr Lombard | Dr Pillay
+role: statistical consultant | survey statistician | research analyst
+doc: analysis report | survey write-up | sample size memo | results summary
+why: before the client meeting on {W} | for the funder's report in {M} | so the client can make a decision | before the ethics review
+staff: Kagiso | Leonie | Rashid | Ntombi | Marnus
+T: survey data | sample size | regression model | confidence interval | results summary | questionnaire | response rate | hypothesis test | client report | data cleaning
+D: client | survey team | field workers | analysts
+Pl: the client meeting | the field office | the analysis room | the online call
+S: The response rate was lower than planned | {N} cleaned the {T} over the weekend | The client wants the {T} by {W} | {N} suggested a larger sample | The effect is small but real | {N} and {N2} reran the {T} | The client meeting is in {Pl} on {W} | Most people answered every question
+Q: Is the sample big enough | Did {N} check the {T} | What does the client need first
+X: The client loved the report | The survey closed on time
+I: Clean the {T} | Work out the sample size | Fit the {T} | Write the results in plain words | Send the {T} to the client | Add a confidence interval for each result
+H: Background | Data | Methods | Results | Limitations | Recommendations | Appendix
+P: Statistically significant | Not significant | Small effect | Large sample | Response rate low
+TERM: Confidence interval = a range that likely holds the true value | Sample size = how many people were asked | Regression = a model that links one variable to others | Response rate = the share of people who answered
+FILE: survey_data | cleaned | model_out | results
+COL: resp_id | age_group | score | weight
+TAB: Group, Responses, Mean score | Students, Workers, Retired, Other | int, dec
+QTY: sample mean | sample variance | test statistic | confidence interval | regression line | standard error | sample size | correlation
+SRC: analysis report | survey write-up | sample size memo | results summary
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | For the client, the {Q} is | From the {S}:
+F: The client liked the report, so a second survey is planned | The funder asked for more detail, so a longer write-up is due | The results raised questions, so a follow-up analysis is next
+
+id: physicslab
+tags: m text tab
+org: the first-year physics lab | a Grade 12 science class | the PHY 114 practicals | the school science fair team
+boss: Kayla | Thabo | Ms Engelbrecht | Dr Mthethwa
+role: physics student | lab demonstrator | science teacher
+doc: lab report | practical write-up | science fair poster text | experiment worksheet
+why: before the practical on {W} | for marking on Monday | for the science fair in {M} | so the demonstrator can sign it
+staff: Jared | Amara | Wian | Zola | Shreya
+T: lab report | pendulum experiment | measurements | error analysis | graph | apparatus list | results table | conclusion | method section | practical test
+D: lab group | demonstrators | class | judges
+Pl: the physics lab | the science room | the school hall | the practical venue
+S: The pendulum swung {n} times in a minute | {N} took the measurements twice | The {T} is due on {W} | {N} forgot to note the units | Our value is close to the textbook value | {N} and {N2} drew the {T} | The practical is in {Pl} on {W} | Air resistance explains most of the error
+Q: Did {N} write down the units | Is our value close enough | Who has the {T}
+X: Our project won the science fair | Full marks for the lab report
+I: Repeat each measurement three times | Write the units in every column | Draw the {T} on graph paper | Work out the error | Write the conclusion | Hand in the {T} on {W}
+H: Aim | Apparatus | Method | Results | Error analysis | Conclusion | References
+P: Repeated three times | Within error | Units in metres | Measured by {N} | Close to theory
+TERM: Uncertainty = how far off a measurement could be | Apparatus = the equipment used | Gradient = the slope of the graph | Period = the time for one full swing
+FILE: lab_data | measurements | graph_points | results
+COL: trial | length_m | time_s | period_s
+TAB: Trial, Length, Time | Trial 1, Trial 2, Trial 3, Trial 4 | dec, dec
+QTY: period | acceleration | velocity | kinetic energy | gradient of the graph | uncertainty | force | wavelength
+SRC: lab report | practical write-up | experiment worksheet | method section
+LEAD: In the {S}, the {Q} is | From the {S}: | We measured the {Q} as | The {S} gives the {Q} as | For trial {n}, the {Q} is
+F: The lab report got full marks, so the next practical is due | The demonstrator wants a better error analysis, so a revision is needed | The project made the final, so the poster text is next
+
+id: pastpaper
+tags: m text
+org: the WTW 211 lecturers | the Grade 12 exam committee | the STK 210 course team | a school's maths department
+boss: Dr Steyn | Mr Mokoena | Ms Fourie | Dr Nkosi
+role: lecturer | exam committee chair | head of department
+doc: corrected past paper | past paper with fixes | errata sheet | revised exam paper
+why: before students use it for revision | so the old typos are gone | before it goes on the course page | for the revision week
+staff: Gift | Elmien | Haroon | Nolwazi | Bertus
+T: past paper | errata sheet | typo in question {n} | revised memo | course page | old scan | revision pack | wrong sign | missing bracket
+D: students | lecturers | tutors | class reps
+Pl: the course page | the department office | the revision lecture | the library
+S: The old paper had a wrong sign in question {n} | {N} retyped the {T} from a blurry scan | Students kept asking about the typo in question {n} | The {T} goes on the course page by {W} | {N} found a missing bracket in the {T} | The fixed version replaces the old scan | {N} and {N2} checked every question | The revision lecture is in {Pl} on {W}
+Q: Was the typo in question {n} fixed | Who retyped the {T} | Is the memo updated too
+X: The fixed paper is online | No more typos
+I: Retype the {T} from the scan | Fix the sign in question {n} | Add the missing bracket | Update the memo to match | Upload the {T} by {W} | Write an errata sheet
+H: Errata | Question {n} | Corrections | Original version | Fixed version | Notes for students
+P: Sign fixed | Bracket added | Retyped by {N} | Old version | Now correct
+TERM: Errata = a list of corrections | Scan = a photo copy of a page | Revision = going over work before an exam | Past paper = an old exam used for practice
+FILE: past_paper | errata | memo_fixed | scan
+COL: question | old_text | new_text | fixed_by
+TAB: Question, Problem, Fixed | Question 1, Question 2, Question 3, Question 4 | w:wrong sign/missing bracket/typo/wrong limit, w:yes/no
+QTY: corrected formula | fixed version of question {n} | right-hand side | correct limit | corrected answer | intended equation | fixed integral | correct sum
+SRC: past paper | errata sheet | revised exam paper | old scan
+LEAD: Question {n}, as it should read: | Corrected version of question {n}: | In the old {S}, this was wrong. It should be | Fixed: | Errata, question {n}:
+F: The fixed paper went online, so the next year's paper needs the same treatment | Students found another typo, so a second errata sheet is due | The memo is next to match the fixed paper
+
+id: marking
+tags: m text
+org: the WTW 114 tutor team | the actuarial tutor group | a Grade 12 class in Pretoria | an online tutoring service
+boss: Karabo | Musa | Ms Jacobs | Annika
+role: tutor | marker | teacher
+doc: marked script with corrections | feedback sheet | model correction | marking comments
+why: before scripts go back on {W} | so the student can see the right working | for the feedback session | before the moderation meeting
+staff: Lungelo | Tanya | Imraan | Dineo | Pieter
+T: student's script | feedback sheet | red pen comments | model correction | marks sheet | question {n} | working | final answer | wrong step | moderation sample
+D: students | markers | tutors | moderators
+Pl: the marking room | the tut room | the staff room | the feedback session
+S: The student had the right idea but dropped a sign | {N} wrote the right working next to the mistake | Most students forgot the bracket in question {n} | The {T} goes back on {W} | {N} gave half marks for the setup | The student's answer was correct but the working was messy | {N} and {N2} compared marks | Feedback is in {Pl} on {W}
+Q: Did the student lose marks for the sign | Can {N} check this script | Is half marks fair here
+X: All scripts marked | Great improvement, {N}
+I: Write the correct working next to the mistake | Circle the wrong step | Give half marks for the setup | Add a comment on the bracket | Record the mark | Return the {T} on {W}
+H: Feedback | Where it went wrong | Correct working | Marks | Comments | Next time
+P: Half marks | Sign error | Good setup | Missing bracket | Full marks
+TERM: Script = a student's answer booklet | Setup = the first step of a solution | Moderation = checking marks are fair | Feedback = comments to help the student improve
+FILE: marks | scripts | feedback | moderation
+COL: student_no | question | mark | comment
+TAB: Student, Mark, Comment | Student A, Student B, Student C, Student D | int, w:sign error/good/missing bracket/full marks
+QTY: correct working | right answer | corrected step | intended formula | correct expansion | right simplification | proper derivative | fixed sum
+SRC: student's script | feedback sheet | model correction | marking comments
+LEAD: The student wrote it wrong. It should read: | Correct working for question {n}: | On the script, this should be: | Model correction: | The right final line is:
+F: The student improved a lot, so the next script is easier to mark | The feedback session went well, so a common mistakes sheet is next | Moderation asked for more comments, so a fuller feedback sheet is due
+
+id: econ
+tags: m text tab acad
+org: an economics research unit | a policy think tank in Cape Town | the provincial treasury | a university economics department
+boss: Dr Molefe | Ms Davids | Prof Jansen | Mr Bhengu
+role: economist | policy analyst | research director
+doc: policy brief | economic outlook note | research note | budget analysis
+why: before the briefing on {W} | for the budget speech in {M} | so the minister's office can read it | before the press release
+staff: Sibusiso | Lize | Kevin | Mpumi | Ravi
+T: inflation forecast | growth outlook | interest rate | budget deficit | jobs data | policy brief | price index | household survey | model forecast | trade figures
+D: research team | policy team | treasury officials | journalists
+Pl: the briefing room | the treasury | the press conference | the research seminar
+S: Inflation came in lower than expected | {N} updated the {T} with the new data | The briefing is in {Pl} on {W} | Growth will stay slow this year | {N} wants the {T} in plain language | Food prices drove most of the change | {N} and {N2} checked the {T} | The model expects rates to fall in {M}
+Q: Will rates fall in {M} | Did {N} update the {T} | Is the forecast too optimistic
+X: The brief was quoted in the news | Forecast was spot on
+I: Update the {T} | Explain the forecast in plain words | Check the {T} against the latest data | Send the brief to the policy team | Add a chart of the price index | Shorten the summary
+H: Summary | Recent data | Forecast | Risks | Policy options | Conclusion | Data sources
+P: Lower than expected | Higher than expected | In line with forecast | Rate unchanged | Slow growth
+TERM: Inflation = the rise in prices over time | Deficit = spending above income | Forecast = a best guess about the future | Index = a number tracking prices over time
+FILE: cpi_data | forecast | gdp | survey
+COL: quarter | cpi_index | growth_rate | rate
+TAB: Quarter, Inflation, Growth | Q1, Q2, Q3, Q4 | rate, rate
+QTY: inflation rate | growth rate | price index | real interest rate | elasticity | forecast | deficit ratio | discount factor
+SRC: policy brief | outlook note | research note | budget analysis
+LEAD: In the {S}, the {Q} is | The {S} models the {Q} as | From the {S}: | For quarter {n}, the {Q} is
+F: The brief made the news, so a longer report is planned | The data changed, so a revised outlook is needed | The minister's office asked for more, so a second brief is due
+
+id: sportsstats
+tags: m text tab
+org: the Tuks rugby analytics team | a cricket club's stats desk | a school sports department | a netball league
+boss: Coach Mbeki | Liam | Coach Nel | Zanele
+role: performance analyst | team coach | stats volunteer
+doc: match analysis | season stats report | player ratings sheet | selection memo
+why: before Saturday's match | for the selection meeting on {W} | for the end-of-season awards | so the coaches can plan training
+staff: Tiaan | Sifiso | Rachel | Brendan | Lebo
+T: match stats | player ratings | season report | run rate | tackle count | win probability | selection memo | training plan | scoring chart | team sheet
+D: coaches | players | selectors | analysts
+Pl: the clubhouse | the stadium | the training field | the video room
+S: The team won {k} of the last six games | {N} worked out the {T} for every player | Selection is on {W} in {Pl} | {N} wants the {T} before training | Our run rate dropped in the last ten overs | {N} and {N2} watched the video again | The defence missed fewer tackles this week | The coach uses the {T} to pick the team
+Q: Did {N} update the {T} | Who is top of the {T} | Can we win the league from here
+X: We won the league | Player of the season, {N}
+I: Update the {T} after the match | Work out the run rate | Rank the players by rating | Send the {T} to the coaches | Plan training for {W} | Print the team sheet
+H: Match summary | Attack | Defence | Player ratings | Season so far | Selection | Next match
+P: Won by ten | Lost narrowly | Top scorer | Most tackles | Injured
+TERM: Run rate = runs scored per over | Win probability = the chance of winning from here | Rating = a score for a player's game | Selection = picking the team
+FILE: match_stats | ratings | season | tackles
+COL: player | runs | tackles | rating
+TAB: Player, Points, Rating | Tiaan, Sifiso, Rachel, Brendan, Lebo | int, dec
+QTY: win probability | run rate | average score | player rating | strike rate | expected points | scoring rate | success rate
+SRC: match analysis | season stats report | player ratings sheet | selection memo
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | After the match, the {Q} is | From the {S}:
+F: The team won, so the next match analysis is due | The selectors liked the report, so a season review is next | Awards night is coming, so the season stats are needed
+
+id: chessrating
+tags: m text tab
+org: the Tuks Chess Club | a Gauteng junior chess league | a school chess club | the provincial chess federation
+boss: Devon | Coach Sipho | Ms Ramsamy | Kabelo
+role: club executive member | chess coach | tournament director
+doc: rating handbook | tournament report | pairing rules note | club rankings sheet
+why: before the club championship on {W} | for the league in {M} | so new members understand ratings | before the interfaculty match
+staff: Ruan | Thandeka | Arjun | Mia | Lwazi
+T: rating list | Elo update | tournament report | pairing system | round results | tiebreak rule | club championship | blitz night | league table | time control
+D: club members | juniors | arbiters | executive committee
+Pl: the chess club room | the student centre | the tournament hall | the online server
+S: {N} gained {n} rating points at the weekend | The {T} goes up after every round | The club championship starts on {W} in {Pl} | {N} wants the {T} explained for new members | Ratings change more for new players | {N} and {N2} checked the {T} | The tiebreak uses the opponents' scores | Blitz night is every {W}
+Q: How many points did {N} gain | Who tops the {T} | Is the tiebreak rule fair
+X: We won the interfaculty match | New club record, {N}
+I: Update the {T} after each round | Explain the Elo formula simply | Post the pairings for round {n} | Book {Pl} for {W} | Send the {T} to the arbiters | Add the new members to the list
+H: How ratings work | Expected score | Rating changes | Tiebreaks | Club rankings | Rules | Fixtures
+P: Gained points | Lost points | New member | Unrated | Club champion
+TERM: Elo = the rating system used in chess | Expected score = the score a rating predicts | Tiebreak = the rule that splits equal scores | Arbiter = the official running a tournament
+FILE: rating_list | pairings | results | league_table
+COL: player | rating | score | games
+TAB: Player, Rating, Score | Ruan, Thandeka, Arjun, Mia, Lwazi | big, dec
+QTY: expected score | rating change | new rating | performance rating | K factor | win probability | rating gap | tournament score
+SRC: rating handbook | tournament report | pairing rules note | club rankings sheet
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | After round {n}, the {Q} is | From the {S}:
+F: The championship went well, so the league handbook is next | New members joined, so a simpler ratings guide is needed | The federation asked for the report, so a longer version is due
+
+id: datascience
+tags: m text tab acad
+org: a fintech's data science team | a retail analytics startup | a hospital data unit | a telecom churn team
+boss: Nikhil | Megan | Sanele | Chen
+role: data scientist | ML engineer | analytics lead
+doc: model card | model validation report | experiment write-up | analytics memo
+why: before the model goes live on {W} | for the model risk committee | so the business understands the model | before the quarterly review
+staff: Joshua | Palesa | Faheem | Anke | Tshiamo
+T: training data | model card | validation set | loss function | feature list | accuracy score | experiment log | dashboard | churn model | A/B test
+D: data team | business team | model risk | engineers
+Pl: the stand-up | the model risk committee | the data lab | the online demo
+S: The new model beats the old one on the validation set | {N} cleaned the {T} | The model goes live on {W} | {N} wants a simpler {T} | Most of the errors come from new customers | {N} and {N2} reran the {T} | The demo is in {Pl} on {W} | The model needs retraining every month
+Q: Is the model ready to go live | Did {N} check the {T} | Why did the accuracy drop
+X: Model is live | Best accuracy so far
+I: Retrain the model | Update the {T} | Check the {T} for leaks | Write the model card | Send the results to the business team | Add the new features
+H: Overview | Data | Model | Results | Limitations | Monitoring | Next steps
+P: Better than baseline | Retrain monthly | Live since {M} | Under review | Data leak fixed
+TERM: Model card = a short summary of what a model does | Validation set = data kept aside to test the model | Feature = an input the model uses | Overfitting = fitting noise instead of the pattern
+FILE: train_data | features | model_out | metrics
+COL: customer_id | score | label | churn_flag
+TAB: Model, Accuracy, Speed | Baseline, Tree, Forest, Boosted | rate, int
+QTY: loss function | gradient | update rule | prediction | logistic function | error term | weight update | regularised loss
+SRC: model card | validation report | experiment write-up | analytics memo
+LEAD: In the {S}, the {Q} is | The {S} defines the {Q} as | We train with the {Q} | From the {S}:
+F: The model went live, so the monitoring report is next | The business wants more detail, so a longer write-up is due | A new model is coming, so another model card is needed
+
+id: matricguide
+tags: m text
+org: a matric study guide publisher | a Soweto tutoring centre | a teacher's YouTube channel | a school's matric support programme
+boss: Mr Ntuli | Ms Bezuidenhout | Mr Kariuki | Mrs Mahomed
+role: maths teacher | tutor | study guide author
+doc: study guide chapter | exam tips sheet | worked examples booklet | final revision guide
+why: before the final exams in {M} | for the Saturday revision class | so learners can study at home | before the prelims
+staff: Kgomotso | Dewald | Nosipho | Rahul | Annemie
+T: study guide | worked example | exam tip | revision class | prelim paper | trick question | memo | revision timetable | summary box
+D: learners | parents | tutors | teachers
+Pl: the revision class | the community hall | the school library | the online lesson
+S: Learners lose most marks on the last question | {N} added a worked example for every topic | The revision class is on {W} in {Pl} | {N} wants an exam tip in every chapter | Practise one past paper every weekend | {N} and {N2} wrote the {T} | Read each question twice before you start | Show your working even for easy questions
+Q: Is the {T} ready for the revision class | Can {N} add more examples | When are the prelims
+X: Great results this year | Everyone passed maths
+I: Read the worked example first | Try the question yourself | Check against the memo | Do one past paper a week | Ask {N} about anything unclear | Bring the {T} to {Pl}
+H: Functions | Calculus | Sequences | Trigonometry | Probability | Exam tips | Worked examples
+P: Common in exams | Easy marks | Tricky | Learn this | Show working
+TERM: Prelims = the practice exams before finals | Memo = the worked answers | Function = a rule that gives one output for each input | Sequence = a list of numbers in a pattern
+FILE: study_guide | worked_examples | exam_tips | timetable
+COL: topic | marks | week | done
+TAB: Topic, Marks, Week | Functions, Calculus, Sequences, Trigonometry, Probability | int, int
+QTY: turning point | derivative | general term | sum to infinity | probability | gradient | area | solution
+SRC: study guide | worked examples booklet | exam tips sheet | prelim paper
+LEAD: Worked example {n}: | Exam tip: | From the {S}: | Try this: | In the {S}, the {Q} is
+F: The learners liked the guide, so the next chapter is due | The prelims showed gaps, so extra examples are needed | Results were great, so next year's edition is planned
+
+id: astronomy
+tags: m text
+org: the Pretoria astronomy club | a school astronomy society | a planetarium outreach team
+boss: Mr Pretorius | Thandiwe | Dr Mohamed
+role: club chair | outreach officer | astronomer
+doc: club newsletter | star party guide | talk handout | observing guide
+why: before the star party on {W} | for the public talk in {M} | so new members know what to look for | for the school visit
+staff: Danie | Noxolo | Keegan | Yasmin | Tebogo
+T: star party | observing list | telescope | moon phase | planet chart | public talk | meteor shower | orbit calculation | sky map
+D: members | visitors | school groups | volunteers
+Pl: the observatory | the dark-sky site | the planetarium | the school field
+S: The star party is on {W} at {Pl} | {N} brought the big telescope | Saturn was clear all night | {N} wants a simple {T} for visitors | The meteor shower peaks in {M} | {N} and {N2} worked out the {T} | Clouds cancelled last week's session | Every visitor gets a sky map
+Q: Is the sky clear on {W} | Who is bringing the telescope | When is the meteor shower
+X: Clear skies all night | Great turnout at the star party
+I: Check the weather for {W} | Print the {T} for visitors | Set up the telescopes early | Book {Pl} | Prepare the public talk | Send the newsletter
+H: This month's sky | Planets | Star party | Meteor showers | Members' corner | Upcoming events
+P: Clear skies | Cloudy | Best after dark | Visible to the eye | Telescope needed
+TERM: Orbit = the path of one body around another | Magnitude = a measure of brightness | Light year = the distance light travels in a year | Meteor shower = many shooting stars at once
+FILE: observing_list | orbits | sky_map | events
+COL: object | magnitude | rise_time | distance_au
+TAB: Object, Magnitude, Distance | Mars, Jupiter, Saturn, Venus | dec, dec
+QTY: orbital period | escape velocity | distance | gravitational force | brightness | orbital speed | angular size | travel time of light
+SRC: club newsletter | talk handout | observing guide | star party guide
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | From the {S}: | For tonight, the {Q} is
+F: The star party went well, so next month's guide is due | Visitors asked lots of questions, so a handout is needed | A school wants a visit, so a talk is planned
+
+id: quant
+tags: m text tab
+org: a Sandton trading desk | a hedge fund's quant team | a bank's derivatives desk | an options pricing startup
+boss: Shaun | Ayanda | Victor | Leila
+role: quant analyst | head of trading | derivatives quant
+doc: model note | pricing library note | risk summary | strategy write-up
+why: before the market opens on {W} | for the risk committee | so traders trust the model | before the audit of the models
+staff: Kyle | Naledi | Arif | Mariette | Tumi
+T: option price | volatility surface | pricing model | hedge ratio | backtest | risk limit | trade log | strategy | stress test | model note
+D: traders | quants | risk | compliance
+Pl: the trading floor | the risk meeting | the quant room | the morning meeting
+S: The model priced the option a little low | {N} recalibrated the {T} overnight | Volatility jumped after the news | {N} wants a clearer {T} | The backtest made money in most years | {N} and {N2} checked the {T} | The risk meeting is in {Pl} on {W} | The hedge needs rebalancing every day
+Q: Is the model priced correctly | Did {N} rerun the {T} | Why did volatility jump
+X: The strategy beat the market | Model passed validation
+I: Recalibrate the {T} | Rerun the {T} | Check the hedge ratio | Send the {T} to the traders | Add a stress test | Write up the model note
+H: Overview | Model | Calibration | Hedging | Backtest | Risks | Limits
+P: Within limits | Breach | Recalibrated | Profitable | Under review
+TERM: Option = a right to buy or sell later at a set price | Volatility = how much prices move | Hedge = a trade that offsets risk | Backtest = testing a strategy on past data
+FILE: prices | vol_surface | backtest | trades
+COL: strike | expiry | price | delta
+TAB: Strike, Price, Delta | 90, 95, 100, 105, 110 | dec, rate
+QTY: option price | hedge ratio | volatility | expected payoff | discount factor | drift | log return | present value
+SRC: model note | pricing library note | risk summary | strategy write-up
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | We price with the {Q} | From the {S}:
+F: The traders liked the note, so the next model is due | Validation asked questions, so a longer note is needed | The strategy worked, so a write-up for investors is next
+
+id: epidemiology
+tags: m text tab acad
+org: a district health research team | a clinic data unit | a university public health group
+boss: Dr Mashaba | Ms Levy | Dr Adeyemi
+role: epidemiologist | health data analyst | research lead
+doc: surveillance report | outbreak note | study protocol | data summary
+why: before the district meeting on {W} | for the health department in {M} | so clinics can plan staff | before the ethics committee
+staff: Precious | Johann | Zainab | Mzwandile | Elize
+T: case count | infection rate | vaccination data | clinic visits | weekly report | study protocol | sample size | outbreak curve | risk ratio
+D: clinics | field workers | analysts | health officials
+Pl: the district office | the clinic | the health department | the data unit
+S: Cases fell for the third week in a row | {N} cleaned the {T} from the clinics | The district meeting is on {W} in {Pl} | {N} wants the {T} in plain language | Most cases were in the younger group | {N} and {N2} checked the {T} | Vaccination rates went up this month | The model expects a peak in {M}
+Q: Are cases still falling | Did {N} update the {T} | When is the peak expected
+X: Cases are down | The report helped the clinics plan
+I: Update the {T} | Clean the data from the clinics | Explain the trend simply | Send the report to the health officials | Add the new risk ratio | Check the sample size
+H: Summary | Cases | Trends | Vaccination | Methods | Recommendations
+P: Falling | Rising | Stable | Younger group | Older group
+TERM: Incidence = new cases in a period | Risk ratio = how much more likely one group is | Surveillance = tracking cases over time | Protocol = the plan for a study
+FILE: case_data | clinic_visits | vax_rates | weekly
+COL: week | cases | clinic | rate
+TAB: Week, Cases, Rate | Week 1, Week 2, Week 3, Week 4 | int, rate
+QTY: infection rate | risk ratio | growth rate | expected cases | incidence | odds ratio | survival probability | reproduction number
+SRC: surveillance report | outbreak note | study protocol | data summary
+LEAD: In the {S}, the {Q} is | The {S} gives the {Q} as | This week, the {Q} is | From the {S}:
+F: The district liked the report, so a monthly version is planned | Cases rose again, so an urgent note is needed | The study was approved, so the protocol is next
+
+id: bakery
+tags: text
+org: Thandi's Bakes | Sweet Karoo Bakery | the Melville Bread Company | Ouma's Koekies
+boss: Thandi | Marlene | Nkosi | Zahra
+role: owner | head baker | manager
+doc: price list | market flyer | order form | weekly specials board
+why: before Saturday's market | for the school fete on {W} | so regulars can order ahead | for the new shop window
+staff: Palesa | Gert | Amina | Sizwe | Lientjie
+T: price list | order book | sourdough loaf | koeksister tray | milk tart | carrot cake | rusks | scones | delivery van | flour order | market stall | birthday cake order
+D: front counter | bakers | delivery team | market crew
+Pl: the Saturday market | the shop | the Rosebank market | the church fete | the school fete
+S: The {T} sold out by ten | {N} baked forty extra rusks for {W} | Prices go up slightly in {M} | {N} wants the {T} on one page | The market stall opens at seven on {W} | Regulars ask about the {T} every week | {N} and {N2} will run the stall at {Pl} | Gluten-free options are marked clearly
+Q: Did {N} order more flour | Is the {T} ready for {W} | Who is driving the van to {Pl}
+X: We sold out again | Thank you for supporting a local bakery
+I: Bake two trays of koeksisters | Order flour from the mill | Print the {T} | Load the van by six | Label the gluten-free items | Take cake orders for {W}
+H: Breads | Cakes | Tarts | Rusks | Specials | Orders | Market days
+P: Fresh daily | Order by {W} | Gluten-free | Sold out | Market special
+TERM: Sourdough = bread made with a natural starter | Koeksister = a plaited syrup-soaked doughnut | Rusk = twice-baked bread for dunking | Milk tart = a custard tart with cinnamon
+FILE: price_list | orders | stock_count | market_sales
+COL: item_name | unit_price | qty_sold | order_date
+TAB: Item, Price, Stock | Sourdough loaf, Milk tart, Koeksisters, Rusks, Scones | money, int
+F: The flyer worked, so the Christmas order form is next | Regulars loved the specials, so a bigger price list is needed | The market went well, so a second stall's menu is due
+
+id: wedding
+tags: text
+org: the Naidoo-Botha wedding | the Mokoena wedding | Ayanda and Riaan's wedding | the Smit family wedding
+boss: Ayanda | Riaan | Priya | Johan
+role: bride | groom | wedding planner | maid of honour
+doc: wedding programme | seating plan | guest information sheet | thank-you letter
+why: before the wedding in {M} | for printing on {W} | so guests know where to go | before the rehearsal dinner
+staff: Lerato | Hennie | Shanice | Bongani | Ruth
+T: programme | seating plan | first dance | ceremony | reception | speech | guest list | menu card | photo session | wine farm venue | shuttle bus
+D: bridal party | families | caterers | photographers | guests
+Pl: the wine farm | the chapel | the garden | the reception hall | the hotel
+S: The ceremony starts at three on {W} | {N} will give the first speech | The shuttle leaves {Pl} at two | {N} wants the {T} on cream paper | Guests can park behind {Pl} | {N} and {N2} are sorting the {T} | Dinner is served at six | Please let us know about allergies
+Q: Did {N} confirm the caterers | Who is sitting at table {n} | Is the {T} ready for printing
+X: We cannot wait to celebrate with you | Thank you for being part of our day
+I: Confirm the caterers | Print the {T} | Send the {T} to the guests | Book the shuttle bus | Collect the flowers on {W} | Arrange the photo session
+H: Ceremony | Reception | Order of events | Seating | Menu | Getting there | Thank you
+P: Smart casual | No children please | Dancing until late | Shuttle provided | Dinner at six
+TERM: Processional = the walk down the aisle | Reception = the party after the ceremony | Toast = a short speech raising a glass | Bridal party = the people standing with the couple
+FILE: guest_list | seating | menu | rsvp
+COL: guest_name | table_no | meal_choice | rsvp_status
+TAB: Guest, Table, Meal | Lerato, Hennie, Shanice, Bongani, Ruth | int, w:beef/fish/vegetarian
+F: The wedding was lovely, so the thank-you letters are next | The guest list grew, so a new seating plan is needed | The couple wants a photo book, so captions are due
+
+id: legal
+tags: text
+org: Mahlangu and Partners | a Pretoria law firm | Venter Attorneys | the legal aid clinic
+boss: Advocate Mahlangu | Ms Ferreira | Mr Govender | Ms Kotze
+role: attorney | candidate attorney | senior partner
+doc: legal memo | letter of demand | contract summary | client update
+why: before the court date on {W} | so the client understands their options | before the deadline in {M} | for the partners' meeting
+staff: Nadia | Sibusiso | Carel | Fiona | Tshepiso
+T: lease agreement | contract | court date | client file | affidavit | settlement offer | case law | notice period | legal opinion | deposit dispute
+D: partners | candidate attorneys | clients | paralegals
+Pl: the High Court | the client meeting | the firm's boardroom | the legal clinic
+S: The tenant gave notice in {M} | {N} drafted the {T} for the client | The court date is set for {W} | {N} wants the {T} in plain language | The landlord kept the deposit without reasons | {N} and {N2} reviewed the {T} | The notice period is one calendar month | The other side made a settlement offer
+Q: Has {N} filed the {T} | Does the client accept the offer | When is the court date
+X: The matter settled | The client is happy with the outcome
+I: Review the {T} | Draft a letter to the landlord | Check the notice period | Send the {T} to the client | Diarise the court date | Prepare the client file
+H: Background | Facts | The law | Analysis | Options | Recommendation | Next steps
+P: Without prejudice | Urgent | Settled | Pending | Confidential
+TERM: Affidavit = a written statement sworn to be true | Notice period = the time before a contract ends | Settlement = an agreement that ends a dispute | Deposit = money held to cover damage
+FILE: client_file | lease | case_notes | timeline
+COL: matter_no | client | due_date | status
+TAB: Matter, Status, Due | Smith lease, Dlamini estate, Patel contract, Naidoo dispute | w:open/settled/pending, w:Monday/Friday/next month
+F: The matter settled, so a closing letter is next | The other side replied, so a second letter is needed | The client has a new matter, so a new memo is due
+
+id: chessnews
+tags: text
+org: the Tuks Chess Club | the Pretoria Chess Club | a school chess society | the Northern Gauteng Chess Union
+boss: Devon | Kabelo | Ms Ramsamy | Ruan
+role: club secretary | newsletter editor | club captain
+doc: club newsletter | tournament flyer | AGM notice | match report
+why: before the club championship on {W} | for the AGM in {M} | so new members feel welcome | before the interfaculty match
+staff: Arjun | Thandeka | Mia | Lwazi | Pieter
+T: newsletter | club championship | blitz night | simul | tournament flyer | rating list | league match | puzzle of the week | coaching session | membership fee
+D: members | juniors | committee | arbiters
+Pl: the club room | the student centre | the tournament hall | the online server
+S: {N} won the blitz night on {W} | The club championship starts in {M} | {N} will give a simul for juniors | Membership fees are due by {W} | We beat Wits in the league match | {N} and {N2} set up the boards in {Pl} | The puzzle of the week is on the back page | Coaching is every {W} evening
+Q: Who won the blitz night | Is the club room booked for {W} | Has {N} paid the membership fee
+X: Congratulations to our league team | See you at the board
+I: Pay your membership fee | Sign up for the club championship | Bring a clock on {W} | Solve the puzzle of the week | Help set up the boards | Invite a friend to blitz night
+H: From the chair | Results | Upcoming events | Puzzle of the week | New members | Coaching | Club news
+P: Free for members | Bring a clock | Rated event | All welcome | Starts at six
+TERM: Blitz = a fast game with a few minutes each | Simul = one player against many at once | Arbiter = the official running a tournament | Rating = a number for playing strength
+FILE: members | results | fixtures | ratings
+COL: player | rating | score | paid
+TAB: Player, Rating, Points | Arjun, Thandeka, Mia, Lwazi, Pieter | big, dec
+F: The newsletter went down well, so next month's issue is due | The championship ended, so a match report is needed | The AGM is close, so the notice is next
+
+id: thesis
+tags: text acad
+org: a history MA thesis | an education PhD thesis | a sociology honours thesis | an English literature thesis
+boss: Amahle | Jacques | Nomvula | Sarah
+role: MA student | PhD candidate | honours student
+doc: thesis chapter | literature review | introduction chapter | conference abstract
+why: before the supervisor meeting on {W} | for the progress report in {M} | before final submission | for the conference deadline
+staff: Prof Mbatha | Dr Lewis | Tumi | Annelie | Karim
+T: chapter draft | interview notes | archive visit | supervisor feedback | reference list | ethics approval | research question | coding scheme | field notes | final draft
+D: supervisors | examiners | participants | research group
+Pl: the archive | the library | the supervisor's office | the postgrad seminar
+S: The supervisor wants the {T} by {W} | {N} said the argument needs to be sharper | The archive visit is booked for {M} | {N} suggested more recent sources | Most participants spoke openly in the interviews | {N} and {N2} read the {T} | The seminar is in {Pl} on {W} | The chapter ends with a short summary
+Q: Has the supervisor read the {T} | Is the argument clear enough | When is the {T} due
+X: The chapter was approved | Thesis submitted
+I: Finish the {T} by {W} | Add recent sources | Transcribe the interviews | Book the archive visit | Cut the chapter to twelve thousand words | Update the reference list
+H: Introduction | Background | Literature review | Methodology | Findings | Discussion | Conclusion
+P: First draft | Approved | Needs revision | Due in {M} | Final version
+TERM: Literature review = a survey of earlier work | Methodology = how the research was done | Archive = a collection of historical records | Ethics approval = permission to do research with people
+FILE: interviews | chapter_draft | references | field_notes
+COL: participant | interview_date | theme | notes
+TAB: Chapter, Words, Status | Introduction, Literature review, Methodology, Findings, Conclusion | big, w:drafted/revised/approved
+F: The chapter was approved, so the next chapter is due | The supervisor wants more detail, so a revision is needed | The thesis is done, so a conference paper is next
+
+id: church
+tags: text
+org: St Mary's Anglican Church | the Melville Methodist congregation | a Dutch Reformed church in Paarl | the Soweto community church
+boss: Reverend Dlamini | Dominee Louw | Pastor Mensah | Sister Agnes
+role: minister | parish secretary | church council chair
+doc: weekly notice sheet | service programme | fundraiser flyer | annual report
+why: for Sunday's service | before the fundraiser on {W} | so the congregation knows the dates | for the council meeting in {M}
+staff: Mrs Nel | Thabo | Grace | Willem | Nomsa
+T: notice sheet | Sunday service | soup kitchen | youth group | choir practice | bazaar | collection | prayer meeting | Christmas service | building fund
+D: congregation | choir | youth group | church council | volunteers
+Pl: the church hall | the vestry | the garden | the main church | the community centre
+S: The soup kitchen served {n} meals last week | Choir practice moves to {W} | {N} will lead the youth group | The bazaar is on {W} in {Pl} | {N} wants the {T} printed by Friday | Everyone is welcome at the prayer meeting | {N} and {N2} will count the collection | The building fund is close to its goal
+Q: Who is reading on Sunday | Is the hall free on {W} | Can {N} help at the soup kitchen
+X: Thank you to all our volunteers | All are welcome
+I: Bring tins for the soup kitchen | Sign up for the bazaar | Pray for those who are ill | Join choir practice on {W} | Help clean the hall | Give to the building fund
+H: This week | Notices | Services | Youth | Outreach | Prayer requests | Thank you
+P: All welcome | Tea after the service | Bring a plate | Every {W} | Free entry
+TERM: Vestry = the room where the minister prepares | Bazaar = a sale to raise money | Collection = the money given during a service | Council = the group that runs the church
+FILE: notices | rota | collections | members
+COL: week | service_time | reader | collection_amt
+TAB: Week, Attendance, Meals | Week 1, Week 2, Week 3, Week 4 | int, int
+F: The bazaar raised a lot, so a thank-you notice is next | Christmas is close, so the service programme is due | The council wants a report, so the annual report is needed
+
+id: school
+tags: text
+org: Sunnyside Primary | Hoerskool Waterkloof | a Durban high school | Rondebosch Prep
+boss: Mrs Pillay | Mr Bezuidenhout | Ms Khoza | Mr Adams
+role: principal | deputy principal | grade head
+doc: parent newsletter | sports day programme | term calendar | school trip letter
+why: before the end of term | for the parents' evening on {W} | so parents can plan | before the trip in {M}
+staff: Ms Joubert | Mr Zulu | Mrs Fourie | Ms Patel | Mr Ndlovu
+T: newsletter | sports day | school trip | term calendar | parents' evening | civvies day | prize giving | tuck shop | homework diary | school concert
+D: parents | learners | teachers | governing body
+Pl: the school hall | the sports field | the staff room | the library | the school gate
+S: Sports day is on {W} on the field | {N} will collect money for the trip | School closes early on {W} | {N} wants the {T} sent home on Friday | Civvies day costs ten rand | The concert is in {Pl} in {M} | {N} and {N2} organised the {T} | Please label all school clothes
+Q: Has {N} paid for the trip | Is sports day still on {W} | Who is running the tuck shop
+X: Well done to all our athletes | Have a lovely holiday
+I: Pay for the trip by {W} | Sign the permission slip | Send a packed lunch | Label all clothing | Bring civvies money | Come to the parents' evening
+H: From the principal | Dates to remember | Sport | Culture | Academics | Reminders | Well done
+P: Early closing | Civvies day | Permission slip | Bring a hat | Ten rand
+TERM: Civvies day = a day without school uniform | Governing body = the parents and staff who run the school | Prize giving = the awards ceremony | Tuck shop = the school snack shop
+FILE: learners | trip_payments | calendar | marks
+COL: learner | grade | paid | slip_signed
+TAB: Grade, Learners, Paid | Grade 4, Grade 5, Grade 6, Grade 7 | int, int
+F: The trip went well, so a thank-you letter is next | Next term is close, so the calendar is due | Parents asked for more detail, so a longer newsletter is needed
+
+id: restaurant
+tags: text
+org: the Braai Shack | Mama Afrika's Kitchen | a Stellenbosch bistro | the Durban Curry House
+boss: Sipho | Chef Annette | Rashid | Mpho
+role: owner | head chef | manager
+doc: menu | specials board | function menu | supplier order sheet
+why: before the weekend rush | for the year-end function on {W} | so waiters know the specials | before the new season in {M}
+staff: Bheki | Carmen | Dumisani | Lindi | Marius
+T: menu | boerewors roll | lamb chops | bunny chow | pap and wors | chakalaka | peri-peri chicken | malva pudding | wine list | supplier order | table booking
+D: kitchen | waiters | bar | suppliers
+Pl: the kitchen | the patio | the bar | the function room | the front of house
+S: The {T} sold out on Friday | {N} wants a vegetarian option on the {T} | Prices go up in {M} | The function room is booked for {W} | {N} and {N2} will run the kitchen tonight | The lamb comes from a farm in the Karoo | Bookings are full for {W} | The chef changes the specials every week
+Q: Did {N} order more meat | Is the patio open on {W} | Who is on the bar tonight
+X: Full house again | Thank you for dining with us
+I: Order meat from the butcher | Print the new {T} | Prep the chakalaka | Set up the function room | Train the new waiters | Update the specials board
+H: Starters | Mains | From the braai | Sides | Desserts | Drinks | Specials
+P: Chef's special | Vegetarian | Spicy | Serves two | Seasonal
+TERM: Braai = a South African barbecue | Chakalaka = a spicy vegetable relish | Bunny chow = curry in a hollowed loaf | Malva pudding = a sweet sponge pudding
+FILE: menu | orders | bookings | stock
+COL: dish | price | portions | supplier
+TAB: Dish, Price, Portions | Boerewors roll, Lamb chops, Bunny chow, Peri-peri chicken, Malva pudding | money, int
+F: The menu was a hit, so the winter menu is next | A big function is booked, so a function menu is needed | Suppliers changed prices, so a new order sheet is due
+
+id: rugbyclub
+tags: text
+org: the Tuks Rugby Club | the Pirates Rugby Club | a Bloemfontein rugby club | a school rugby team
+boss: Coach Venter | Siya | Mr Olivier | Lunga
+role: club chair | team manager | coach
+doc: AGM report | fixture list | match day programme | sponsor letter
+why: before the AGM on {W} | for the season opener in {M} | so sponsors see what they support | before Saturday's derby
+staff: Francois | Mthunzi | Kobus | Andile | Grant
+T: fixture list | match programme | season report | kit order | sponsor | training session | clubhouse | team sheet | injury list | fundraiser braai
+D: players | coaches | committee | supporters | sponsors
+Pl: the clubhouse | the main field | the gym | the away ground
+S: The first team won {k} games this season | {N} sorted the new kit | The derby is on {W} at {Pl} | {N} wants the {T} done before the AGM | Training is on {W} at five | {N} and {N2} will run the braai | The juniors had their best season yet | The new sponsor paid for the kit
+Q: Has {N} sent the {T} | Who is on the team sheet | Is the clubhouse booked for {W}
+X: Champions again | Thank you to our sponsors
+I: Pay your club fees | Come to training on {W} | Help at the fundraiser braai | Collect your new kit | Thank the sponsors | Book {Pl} for the AGM
+H: Chair's report | First team | Juniors | Sponsors | Finances | Fixtures | Thank you
+P: Home game | Away game | Kick-off at three | Juniors first | Braai after
+TERM: Fixture = a scheduled match | Derby = a match between local rivals | Team sheet = the list of players picked | AGM = the yearly general meeting
+FILE: fixtures | players | kit_orders | results
+COL: match_date | opponent | venue | result
+TAB: Opponent, Venue, Result | Pirates, Wits, Maties, Ikeys | w:home/away, w:won/lost/drew
+F: The season ended well, so the AGM report is next | A new sponsor joined, so a thank-you letter is needed | The new season starts, so the fixture list is due
+
+id: municipal
+tags: text
+org: the City of Tshwane | the Stellenbosch municipality | a ward councillor's office | the local water department
+boss: Cllr Mathebula | Mr Jansen | Ms Mkhize | Cllr Petersen
+role: ward councillor | communications officer | service manager
+doc: public notice | water outage notice | community meeting agenda | ward newsletter
+why: before the outage on {W} | for the community meeting in {M} | so residents can plan | before the rates increase
+staff: Kgosi | Elsabe | Lindokuhle | Faiez | Mariaan
+T: water outage | road repair | electricity tariff | refuse collection | pothole | community meeting | rates account | street light | park clean-up | building plan
+D: residents | ward committee | contractors | officials
+Pl: the community hall | the civic centre | the library | the ward office
+S: Water will be off on {W} from eight to four | {N} reported the pothole on Main Road | Refuse collection moves to {W} | The community meeting is in {Pl} in {M} | {N} wants the {T} posted everywhere | Rates go up slightly next year | {N} and {N2} checked the repair work | Please store water before the outage
+Q: When will the water be back | Has {N} logged the street light fault | Is the meeting still on {W}
+X: Thank you for your patience | Repairs are done
+I: Store water before {W} | Report potholes to the ward office | Put bins out by seven | Come to the community meeting | Pay your rates account | Join the park clean-up
+H: Notice | Water | Electricity | Roads | Refuse | Community meeting | Contacts
+P: Planned outage | Urgent | Repairs underway | Free to attend | From eight to four
+TERM: Ward = a voting area of a city | Rates = a property tax paid to the city | Refuse = rubbish collected by the city | Tariff = the price set for a service
+FILE: complaints | outages | meeting_minutes | repairs
+COL: ref_no | street | fault_type | logged_date
+TAB: Area, Date, Hours | Hatfield, Brooklyn, Arcadia, Sunnyside | w:Monday/Tuesday/Wednesday/Thursday, int
+F: The repairs are done, so a thank-you notice is next | The meeting raised issues, so minutes are needed | Another outage is planned, so a new notice is due
+
+id: estateagent
+tags: text
+org: Coastline Properties | a Cape Town estate agency | Highveld Homes | a Durban rental agency
+boss: Charmaine | Kevin | Nonhlanhla | Andre
+role: estate agent | rental manager | principal agent
+doc: property listing | rental advert | show house flyer | landlord report
+why: for the show day on {W} | before the listing goes online | so the landlord sees the interest | for the new season in {M}
+staff: Zukiswa | Barend | Tamsin | Lungi | Yaseen
+T: listing | show house | three-bedroom house | flat | garden cottage | swimming pool | rental deposit | offer to purchase | lease | landlord | valuation
+D: buyers | tenants | landlords | agents
+Pl: the show house | the agency office | the complex | the beachfront
+S: The house has three bedrooms and a big garden | {N} showed the flat to four buyers | The show day is on {W} | {N} wants better photos for the {T} | The landlord wants a tenant by {M} | Pets are welcome in the garden cottage | {N} and {N2} valued the {T} | The flat is close to schools and shops
+Q: Has anyone made an offer | Can {N} show the flat on {W} | Is the deposit two months
+X: Sold above asking | The tenants moved in happily
+I: Take new photos of the {T} | Book the show day | Send the {T} to the landlord | Check the lease | Collect the deposit | Put up the boards
+H: Features | Location | Rooms | Garden | Price | Viewing | Contact
+P: Pet friendly | Sea views | Close to schools | Available now | Secure parking
+TERM: Offer to purchase = a written offer to buy a property | Show house = an open house for viewing | Valuation = an estimate of what a property is worth | Lease = a rental agreement
+FILE: listings | viewings | leases | offers
+COL: property_id | suburb | price | bedrooms
+TAB: Property, Bedrooms, Price | Garden cottage, Beach flat, Family home, Townhouse | int, money
+F: The house sold, so the next listing is due | The landlord wants a report, so a summary is needed | Many people viewed it, so a waiting list letter is next
+
+id: bookclub
+tags: text
+org: the Parkhurst Book Club | a library reading circle | the Tuesday book group | an online book club
+boss: Lindiwe | Margaret | Faith | Hendrik
+role: book club host | organiser | librarian
+doc: reading list | meeting notes | book review | discussion guide
+why: before the meeting on {W} | for next year's reading list | so new members can catch up | for the library display
+staff: Anne | Zodwa | Paul | Mbali | Esther
+T: reading list | novel | discussion guide | book review | meeting | author talk | library copy | short story collection | poetry anthology | memoir
+D: members | readers | library staff
+Pl: the library | the coffee shop | someone's lounge | the online call
+S: Everyone loved the ending of this month's novel | {N} suggested a memoir for next month | The meeting is on {W} at {Pl} | {N} wants shorter books in winter | The author will visit in {M} | {N} and {N2} disagreed about the main character | The library has three copies of the {T} | Bring a snack to share
+Q: Has everyone finished the {T} | Who is hosting on {W} | What are we reading in {M}
+X: What a great discussion | Happy reading, everyone
+I: Finish the {T} by {W} | Bring a snack | Suggest a book for {M} | Write a short review | Return the library copy | Invite a friend
+H: This month's book | Discussion questions | Next month | Reviews | Members' picks | Author talk
+P: Highly recommended | Short read | Book of the year | Library copy | Optional
+TERM: Memoir = a book about the author's own life | Anthology = a collection of works by several writers | Protagonist = the main character | Plot = the events of a story
+FILE: reading_list | members | reviews | loans
+COL: title | author | month | rating
+TAB: Book, Month, Rating | The Promise, Born a Crime, Cry the Beloved Country, Disgrace | w:January/February/March/April, int
+F: The club loved the book, so next month's guide is due | New members joined, so a welcome list is needed | The year ended, so a best-of list is next
+
+id: hiking
+tags: text
+org: the Magaliesberg hiking club | a Drakensberg tour group | a trail running club | the university mountain club
+boss: Ruan | Nokwanda | Grant | Leila
+role: trip leader | club chair | route planner
+doc: trip plan | packing list | safety brief | club newsletter
+why: before the hike on {W} | for the trip in {M} | so everyone packs the right gear | before the safety check
+staff: Jaco | Thembi | Mark | Aisha | Sizwe
+T: trip plan | packing list | trail | water bottle | first aid kit | campsite | permit | weather forecast | head torch | route map
+D: hikers | leaders | members | drivers
+Pl: the trailhead | the campsite | the summit | the hut | the car park
+S: The hike starts at six on {W} | {N} will carry the first aid kit | The trail is about fourteen kilometres | {N} wants everyone to bring three litres of water | The permit is booked for {M} | {N} and {N2} checked the route | Storms are possible after lunch | Meet at {Pl} at half five
+Q: Did {N} book the permit | Is the weather clear for {W} | Who is driving to {Pl}
+X: What a view from the top | Everyone made it back safely
+I: Bring three litres of water | Pack a warm jacket | Charge your head torch | Meet at {Pl} on {W} | Pay for the permit | Tell someone your route
+H: Route | Meeting point | What to bring | Safety | Weather | Permits | Contacts
+P: Moderate | Hard | Fourteen kilometres | Start at six | Permit needed
+TERM: Trailhead = where a hiking trail starts | Summit = the top of a mountain | Permit = permission to use a trail | Contour path = a path at one height around a slope
+FILE: hikers | routes | permits | gear
+COL: hiker | phone | emergency_contact | paid
+TAB: Section, Distance, Time | Trailhead to hut, Hut to summit, Summit to camp, Camp to car park | dec, w:two hours/three hours/one hour
+F: The hike was great, so the next trip plan is due | The weather was bad, so a new date is needed | New members joined, so a safety brief is next
+
+id: ngo
+tags: text
+org: the Ubuntu Food Garden project | a Khayelitsha literacy NGO | the Animal Rescue shelter | a youth coding charity
+boss: Nomsa | Dr Hart | Sipho | Michelle
+role: director | fundraising manager | volunteer coordinator
+doc: annual report | funding proposal | donor update | volunteer handbook
+why: before the funder's deadline in {M} | for the donors' evening on {W} | so volunteers know what to do | before the board meeting
+staff: Tumi | Brendon | Ayesha | Lungelo | Rachel
+T: annual report | funding proposal | food garden | reading programme | volunteer roster | donor | grant | community event | fundraiser | shelter
+D: volunteers | donors | board | community
+Pl: the community hall | the garden | the shelter | the office | the school
+S: The garden fed {n} families this year | {N} wrote the {T} for the funder | The fundraiser is on {W} at {Pl} | {N} wants photos in the {T} | Volunteers gave over a thousand hours | {N} and {N2} met the new donor | The grant runs out in {M} | Every rand goes to the programme
+Q: Did the grant come through | Who is on the roster for {W} | Can {N} send the {T}
+X: Thank you to every volunteer | We could not do this without you
+I: Send the {T} to the funder | Plan the fundraiser | Update the volunteer roster | Take photos of the garden | Thank the donors | Report to the board
+H: Our year | Impact | Programmes | Finances | Volunteers | Thank you | Looking ahead
+P: Fully funded | Needs volunteers | New this year | Thanks to our donors | Grant pending
+TERM: Grant = money given for a project | Donor = a person or company that gives money | Roster = a list of who works when | Impact = the difference a programme makes
+FILE: donors | volunteers | grants | impact
+COL: donor | amount | date | project
+TAB: Programme, People helped, Volunteers | Food garden, Reading, Shelter, Coding | big, int
+F: The funder said yes, so the first progress report is next | The year ended, so the annual report is due | A new programme starts, so a volunteer handbook is needed
+
+id: startup
+tags: text
+org: a Cape Town fintech startup | a Joburg delivery app | an agritech startup in Limpopo | an edtech startup
+boss: Thabo | Kirsten | Mandla | Zainab
+role: founder | CEO | product lead
+doc: pitch deck notes | investor update | product launch email | one-page summary
+why: before the investor meeting on {W} | for the launch in {M} | so the team agrees on the plan | before the board call
+staff: Jason | Refilwe | Tariq | Elize | Bongani
+T: investor update | pitch | product launch | app | user growth | runway | funding round | roadmap | beta test | pricing plan | customer feedback
+D: investors | engineers | customers | board
+Pl: the office | the investor meeting | the co-working space | the launch event
+S: Users grew by a third this quarter | {N} fixed the biggest bug before launch | The launch is on {W} | {N} wants the {T} to fit on one page | We have runway until {M} | {N} and {N2} met three investors | Customers love the new feature | The beta test starts next week
+Q: Did investors reply | Is the app ready for launch | How much runway do we have
+X: We closed the round | Launch day went perfectly
+I: Send the {T} to investors | Fix the login bug | Plan the launch event | Update the roadmap | Call ten customers | Set the pricing plan
+H: Summary | Traction | Product | Team | Finances | Ask | Next steps
+P: On track | Behind plan | Raising now | Launched | Beta
+TERM: Runway = how long the money will last | Round = a batch of investment | Beta = an early test version | Roadmap = the plan for future features
+FILE: users | metrics | roadmap | investors
+COL: month | active_users | revenue | churn
+TAB: Month, Users, Revenue | January, February, March, April | big, money
+F: The round closed, so the first investor update is due | The launch went well, so a growth plan is next | Investors asked for numbers, so a metrics summary is needed
+
+id: helpdesk
+tags: text
+org: the university IT help desk | a company's IT support team | a school's computer lab | a small business IT service
+boss: Gerhard | Precious | Ravi | Tanya
+role: IT manager | support lead | systems admin
+doc: how-to guide | outage notice | password policy note | new staff setup guide
+why: before the system upgrade on {W} | so staff can fix it themselves | for new staff starting in {M} | before the audit
+staff: Kagiso | Ilse | Mohammed | Thando | Dirk
+T: password reset | laptop | Wi-Fi | printer | email account | VPN | software update | backup | help desk ticket | shared drive | new staff setup
+D: staff | students | support team | managers
+Pl: the help desk | the server room | the computer lab | the main office
+S: The Wi-Fi will be down on {W} night | {N} fixed the printer on the second floor | Passwords must change every ninety days | {N} wants the {T} in simple steps | Most tickets are about the VPN | {N} and {N2} set up the new laptops | Backups run every night | The upgrade is planned for {M}
+Q: Is the Wi-Fi back | Has {N} closed the ticket | When is the upgrade
+X: All systems are running | Thanks for your patience
+I: Restart your laptop first | Log a ticket at the help desk | Change your password | Connect to the VPN | Save files to the shared drive | Install the update by {W}
+H: Before you start | Step by step | Common problems | Passwords | Getting help | Known issues
+P: Planned downtime | Fixed | In progress | Restart first | Log a ticket
+TERM: VPN = a secure link to the office network | Ticket = a logged request for help | Backup = a saved copy of files | Shared drive = a folder everyone can reach
+FILE: tickets | laptops | users | backups
+COL: ticket_id | user | issue | status
+TAB: Issue, Tickets, Fixed | Wi-Fi, Printer, VPN, Email, Passwords | int, int
+F: The upgrade went smoothly, so a new guide is due | Staff asked lots of questions, so a FAQ is needed | New staff are starting, so the setup guide is next
+
+id: travel
+tags: text
+org: a Kruger safari company | a Garden Route tour operator | a school tour planner | a family trip to Mozambique
+boss: Mpho | Danielle | Hennie | Ama
+role: tour guide | travel agent | trip organiser
+doc: travel itinerary | packing list | tour brochure | booking confirmation summary
+why: before the trip in {M} | so the group knows the plan | for the deposit deadline on {W} | before the bus leaves
+staff: Zanele | Riaan | Kamal | Liezel | Sibu
+T: itinerary | game drive | lodge | bus | border crossing | passport | malaria tablets | packing list | campsite | day trip | flight
+D: travellers | guides | drivers | lodges
+Pl: the lodge | the main gate | the airport | the campsite | the border post
+S: The bus leaves at six on {W} | {N} booked the lodge for three nights | The game drive starts before sunrise | {N} wants everyone to bring a hat and sunscreen | We cross the border in the morning | {N} and {N2} checked the passports | Lunch is at a farm stall on the way | The deposit is due by {W}
+Q: Has everyone got a passport | Is the lodge confirmed | Who is driving the second car
+X: What a trip | We saw the big five
+I: Pack a hat and sunscreen | Bring your passport | Pay the deposit by {W} | Meet at {Pl} at six | Charge your camera | Bring snacks for the drive
+H: Day 1 | Day 2 | Day 3 | What to pack | Getting there | Bookings | Contacts
+P: Early start | Long drive | Passport needed | Meals included | Free afternoon
+TERM: Game drive = a trip to see wild animals | Itinerary = the day-by-day plan | Lodge = a guest house in a reserve | Border post = where you cross into another country
+FILE: travellers | bookings | itinerary | payments
+COL: traveller | passport_no | room | paid
+TAB: Day, Place, Drive | Day 1, Day 2, Day 3, Day 4 | w:Skukuza/Satara/Olifants/Letaba, w:two hours/four hours/one hour
+F: The trip was a hit, so the next tour's itinerary is due | Bookings changed, so a new plan is needed | Everyone loved it, so a photo summary is next
+
+id: farm
+tags: text
+org: a Free State farmers' co-op | a Limpopo citrus farm | a Karoo sheep farm | a Western Cape wine farm
+boss: Oom Koos | Ms Mabaso | Mr Visser | Annelize
+role: farm manager | co-op chair | owner
+doc: harvest report | co-op newsletter | buyer price sheet | season plan
+why: before the harvest in {M} | for the co-op meeting on {W} | so buyers know the prices | before the rains
+staff: Lucas | Thandeka | Piet | Mmabatho | Johannes
+T: harvest | maize crop | citrus | wool clip | grape harvest | tractor | irrigation | rainfall | fertiliser | market price | co-op meeting
+D: farm workers | buyers | co-op members | suppliers
+Pl: the packhouse | the farm office | the co-op hall | the cellar | the main dam
+S: Rainfall was better than last year | {N} fixed the irrigation on the east block | The harvest starts in {M} | {N} wants the {T} for the co-op | Prices for maize went up this month | {N} and {N2} checked the crop | The co-op meets on {W} in {Pl} | The dam is almost full
+Q: Is the harvest on track | Did {N} order the fertiliser | What are buyers paying
+X: Best harvest in years | Thanks to the whole team
+I: Check the irrigation | Order fertiliser | Service the tractor | Send prices to the buyers | Count the crates | Book the co-op hall for {W}
+H: Season summary | Rainfall | Crops | Prices | Workers | Equipment | Next season
+P: Good rains | Dry spell | Prices up | On track | Harvest done
+TERM: Co-op = farmers working together to buy and sell | Irrigation = watering crops with pipes | Wool clip = the wool shorn in one season | Packhouse = where fruit is sorted and packed
+FILE: harvest | rainfall | prices | workers
+COL: block | crop | tons | harvest_date
+TAB: Crop, Tons, Price | Maize, Citrus, Wool, Grapes | big, money
+F: The harvest went well, so the buyer price sheet is next | The co-op wants a summary, so a report is needed | Next season starts, so a plan is due
+
+id: choir
+tags: text
+org: the Soweto Gospel Youth Choir | a university choir | the Cape Town Philharmonic friends | a school choir
+boss: Mr Mokoena | Ms Steyn | Thabang | Ms Adams
+role: choir master | conductor | choir manager
+doc: concert programme | rehearsal schedule | tour letter | programme notes
+why: before the concert on {W} | for the tour in {M} | so parents know the dates | for the competition
+staff: Lebo | Christiaan | Nandi | Kyle | Grace
+T: concert | rehearsal | solo | programme | hymn | anthem | uniform | tour | competition | sheet music
+D: singers | sopranos | altos | tenors | basses | parents
+Pl: the city hall | the school hall | the cathedral | the music room
+S: Rehearsal moves to {W} at five | {N} will sing the solo in the second half | The concert is at {Pl} in {M} | {N} wants everyone to learn the words | Uniforms must be ironed for the concert | {N} and {N2} will hand out the programmes | Tickets cost fifty rand | The tour bus leaves at seven
+Q: Has everyone got the sheet music | Who is singing the solo | Is rehearsal on {W}
+X: What a performance | Thank you to our audience
+I: Learn the words by {W} | Iron your uniform | Come to every rehearsal | Sell ten tickets each | Bring water | Collect your sheet music
+H: First half | Interval | Second half | Soloists | Thank you | About the choir
+P: Tickets at the door | Interval twenty minutes | Encore | Solo by {N} | Free for children
+TERM: Interval = the break in the middle of a concert | Soloist = a singer who sings alone | Encore = an extra song at the end | Alto = the lower female voice
+FILE: singers | rehearsals | tickets | repertoire
+COL: singer | voice_part | attended | ticket_sales
+TAB: Voice part, Singers, Present | Sopranos, Altos, Tenors, Basses | int, int
+F: The concert went well, so the tour letter is next | The competition is close, so the schedule is due | Parents asked for dates, so a calendar is needed
+
+id: conference
+tags: text acad
+org: the SA Statistical Association conference | a tech meetup in Joburg | a teachers' conference | an actuarial convention
+boss: Dr Molefe | Ashley | Mr Swanepoel | Ms Naidu
+role: organiser | programme chair | event manager
+doc: conference programme | call for papers | speaker brief | attendee guide
+why: before the conference in {M} | for the abstract deadline on {W} | so speakers know their slots | before registration closes
+staff: Thato | Lisa | Imran | Nolwazi | Pieter
+T: programme | keynote | workshop | abstract | registration | venue | coffee break | poster session | speaker | dinner
+D: speakers | attendees | sponsors | volunteers
+Pl: the main hall | the conference centre | breakout room B | the hotel
+S: Registration opens at eight on {W} | {N} will give the keynote | Abstracts are due by {M} | {N} wants every talk to be twenty minutes | The poster session is after lunch | {N} and {N2} reviewed the abstracts | The dinner is at {Pl} | Wi-Fi details are at the front desk
+Q: Has {N} sent the slides | Is the keynote confirmed | When do abstracts close
+X: Thank you for joining us | See you next year
+I: Submit your abstract by {W} | Register online | Send your slides by {W} | Bring your name badge | Book the hotel early | Fill in the feedback form
+H: Welcome | Day 1 | Day 2 | Keynotes | Workshops | Posters | Practical information
+P: Twenty minutes | Keynote | Workshop | Coffee break | Lunch provided
+TERM: Keynote = the main talk of a conference | Abstract = a short summary of a talk | Poster session = a time to view research posters | Breakout = a smaller parallel session
+FILE: speakers | abstracts | registrations | schedule
+COL: speaker | talk_title | slot | room
+TAB: Time, Talk, Room | Nine, Ten, Eleven, Two | w:Keynote/Workshop/Panel/Posters, w:Main hall/Room B/Room C
+F: The conference went well, so next year's call for papers is due | Speakers asked questions, so a speaker brief is needed | Attendees want slides, so a summary is next
+
+id: hrpolicy
+tags: text
+org: a mid-size Joburg firm | a call centre in Durban | a mining company's HR team | a retail chain's head office
+boss: Ms Mahlaba | Mr Steenkamp | Ms Reddy | Mr Ntuli
+role: HR manager | people lead | head of HR
+doc: leave policy | staff handbook section | onboarding checklist | staff notice
+why: before the new year | so staff know the rules | for new staff starting in {M} | before the union meeting on {W}
+staff: Busisiwe | Carel | Ayanda | Sharon | Lungile
+T: leave policy | annual leave | sick leave | remote work | payslip | performance review | probation | staff handbook | training day | year-end function
+D: staff | managers | new staff | union reps
+Pl: the HR office | the boardroom | the canteen | the training room
+S: Staff get fifteen working days of annual leave | {N} updated the {T} this month | Remote work is allowed two days a week | {N} wants the {T} in plain language | Probation lasts three months | {N} and {N2} met the union reps | Performance reviews happen in {M} | The training day is on {W} in {Pl}
+Q: How many leave days are left | Has {N} approved the leave | When are performance reviews
+X: Welcome to the team | Thank you for a great year
+I: Apply for leave a week ahead | Read the staff handbook | Sign your contract | Book your training day | Submit your timesheet | Update your bank details with HR
+H: Purpose | Who this applies to | Annual leave | Sick leave | Remote work | Questions | Changes
+P: Effective from {M} | Approved by management | Two days a week | Fifteen days | Ask HR
+TERM: Probation = a trial period for new staff | Annual leave = paid days off each year | Payslip = the monthly salary statement | Performance review = a talk about how work is going
+FILE: staff | leave | reviews | training
+COL: staff_no | department | leave_days | start_date
+TAB: Leave type, Days, Notice | Annual, Sick, Family, Study | int, w:one week/same day/two days
+F: The policy was approved, so the handbook section is next | New staff are starting, so the onboarding checklist is due | Staff asked questions, so a FAQ is needed
+
+id: coffeeshop
+tags: text
+org: Bean There Coffee | a Maboneng coffee roastery | the campus coffee cart | a Durban beach cafe
+boss: Sibu | Jess | Kamogelo | Faheem
+role: owner | barista | manager
+doc: menu board | loyalty card text | supplier order | staff roster
+why: before the morning rush | for the new season in {M} | so baristas know the specials | before the weekend market
+staff: Ntando | Megan | Rudi | Ayabonga | Lucy
+T: menu | flat white | cappuccino | rooibos latte | muffin | loyalty card | coffee beans | milk order | espresso machine | roster
+D: baristas | customers | suppliers
+Pl: the counter | the roastery | the cart | the patio
+S: The rooibos latte is our best seller | {N} roasted a new batch of beans on {W} | Prices change in {M} | {N} wants oat milk on the {T} | The espresso machine needs a service | {N} and {N2} open the shop at six | Every tenth coffee is free | The muffins sell out by nine
+Q: Did {N} order the milk | Who is on the roster for {W} | Is the machine fixed
+X: Thanks for choosing local | See you tomorrow
+I: Order milk and beans | Clean the espresso machine | Update the {T} | Stamp loyalty cards | Bake the muffins | Check the roster for {W}
+H: Coffee | Tea | Cold drinks | Food | Specials | Loyalty | Opening hours
+P: Oat milk available | Freshly roasted | Every tenth free | Opens at six | Seasonal special
+TERM: Flat white = espresso with velvety milk | Roastery = where coffee beans are roasted | Barista = a person who makes coffee | Rooibos = a South African red bush tea
+FILE: menu | stock | roster | sales
+COL: item | price | cups_sold | day
+TAB: Drink, Price, Sold | Flat white, Cappuccino, Rooibos latte, Espresso | money, int
+F: The new menu worked, so a winter menu is next | The shop got busier, so a bigger roster is needed | Suppliers changed, so a new order sheet is due
+
+id: theatre
+tags: text
+org: the Market Theatre youth company | a school drama club | an amateur dramatic society | the Grahamstown festival team
+boss: Ms Hlongwane | Mr du Toit | Zara | Lindo
+role: director | stage manager | producer
+doc: theatre programme | rehearsal schedule | cast list | press release
+why: before opening night on {W} | for the festival in {M} | so the cast knows the schedule | before ticket sales open
+staff: Kgothatso | Marike | Junaid | Palesa | Ben
+T: opening night | rehearsal | script | cast list | costume | set design | lighting | ticket sales | dress rehearsal | programme
+D: cast | crew | audience | sponsors
+Pl: the main stage | the rehearsal room | the foyer | the festival venue
+S: Opening night is on {W} | {N} plays the lead role | The dress rehearsal is in {Pl} | {N} wants the {T} printed on glossy paper | Tickets are selling fast | {N} and {N2} built the set | Costumes must be ready by {M} | The show runs for two hours with one interval
+Q: Is the set finished | Has {N} learned the lines | When does ticket sales open
+X: Standing ovation on opening night | Break a leg, everyone
+I: Learn your lines by {W} | Come to the dress rehearsal | Collect your costume | Sell tickets to friends | Help paint the set | Arrive an hour before curtain
+H: Cast | Crew | Director's note | Acts | Thank you | About the company
+P: Opening night | Sold out | Two acts | Interval | Matinee
+TERM: Matinee = an afternoon performance | Dress rehearsal = the final full practice in costume | Curtain call = the bow at the end | Stage manager = the person running the show backstage
+FILE: cast | schedule | tickets | props
+COL: actor | role | scene | call_time
+TAB: Role, Actor, Scenes | Lead, Narrator, Villain, Friend | w:Kgothatso/Marike/Junaid/Palesa, int
+F: Opening night went well, so the festival programme is next | The show sold out, so an extra date's press release is needed | The season ended, so a thank-you letter is due
+
+id: mechanic
+tags: text
+org: Joe's Auto Repairs | a Pretoria tyre centre | a mobile mechanic service | a car dealership's service desk
+boss: Joe | Mpumelelo | Hannes | Shireen
+role: workshop owner | service manager | head mechanic
+doc: service quote | job card summary | customer notice | price list
+why: before the customer collects on {W} | so the customer can approve the work | for the new price list in {M} | before the end of the month
+staff: Bongani | Riaan | Sipho | Wayne | Thuli
+T: service | brake pads | oil change | tyres | battery | quote | job card | roadworthy test | wheel alignment | spare parts
+D: mechanics | customers | parts suppliers
+Pl: the workshop | the front desk | the parts store | the test lane
+S: The car needs new brake pads | {N} did the oil change this morning | The quote is ready for the customer | {N} wants the {T} approved before work starts | Parts arrive on {W} | {N} and {N2} test drove the car | The roadworthy test is on {W} | Prices go up in {M}
+Q: Did the customer approve the quote | Are the parts in | When can the car be collected
+X: Your car is ready | Thanks for your business
+I: Replace the brake pads | Check the tyre pressure | Send the quote to the customer | Order the spare parts | Book the roadworthy test | Wash the car before collection
+H: Work done | Parts | Labour | Total | Notes | Next service
+P: Approved | Waiting for parts | Ready for collection | Under warranty | Urgent
+TERM: Roadworthy = a test that a car is safe to drive | Job card = the record of work on a car | Alignment = setting the wheels straight | Labour = the cost of the mechanic's time
+FILE: job_cards | parts | quotes | customers
+COL: reg_no | job | parts_cost | status
+TAB: Job, Parts, Labour | Oil change, Brake pads, Battery, Alignment | money, money
+F: The customer approved, so the invoice summary is next | The car came back, so a warranty note is needed | Prices changed, so a new price list is due
+
+id: library
+tags: text
+org: the Johannesburg City Library | a school library | a community library in Mamelodi | the university law library
+boss: Mrs Sithole | Mr Coetzee | Ms Moodley | Ms Bosman
+role: librarian | branch manager | library assistant
+doc: library notice | new books list | holiday programme | user guide
+why: before the holidays | for the reading challenge in {M} | so members know the new hours | before the renovation on {W}
+staff: Lindiwe | Etienne | Neha | Mandla | Sue
+T: new books | reading challenge | holiday programme | library card | late fees | study room | computer booking | story time | book donation | opening hours
+D: members | children | students | staff
+Pl: the children's section | the study room | the front desk | the reading room
+S: Story time is every {W} at ten | {N} catalogued forty new books | The library closes early on {W} | {N} wants the {T} on the front door | Late fees are waived this month | {N} and {N2} run the reading challenge | Study rooms can be booked a week ahead | The renovation starts in {M}
+Q: Is the study room free on {W} | Has {N} returned the books | When does the reading challenge start
+X: Happy reading | Thank you for your donations
+I: Return books by the due date | Book a study room | Join the reading challenge | Bring your library card | Donate old books | Sign up for story time
+H: New this month | Opening hours | Children | Study rooms | Events | Donations
+P: Free to join | Late fees waived | Every {W} | Book ahead | Closed for renovation
+TERM: Catalogue = the list of all books in a library | Overdue = returned after the due date | Reference book = a book that cannot be taken home | Interlibrary loan = borrowing from another library
+FILE: loans | members | catalogue | events
+COL: barcode | title | due_date | member_id
+TAB: Day, Opens, Closes | Monday, Wednesday, Friday, Saturday | w:eight/nine/ten, w:five/six/one
+F: The challenge went well, so the winners' list is next | The renovation is done, so a reopening notice is needed | New books arrived, so another list is due
+
+id: festival
+tags: text
+org: a Joburg music festival | the Oppikoppi-style weekend | a jazz festival in Cape Town | a school market day
+boss: Kagiso | Nicole | Themba | Liezl
+role: festival director | event organiser | stage manager
+doc: line-up poster text | festival guide | vendor information sheet | volunteer brief
+why: before tickets go on sale | for the festival in {M} | so vendors know the rules | before gates open on {W}
+staff: Sello | Bianca | Andile | Corne | Zama
+T: line-up | main stage | headline act | food truck | ticket | camping area | gate | sound check | volunteer shift | wristband
+D: artists | vendors | volunteers | festival-goers
+Pl: the main stage | the camping area | the food court | the main gate
+S: Gates open at noon on {W} | {N} booked the headline act | The sound check is at ten | {N} wants the {T} to fit on a poster | Food trucks set up from eight | {N} and {N2} run the main gate | Camping tickets are sold out | No glass is allowed inside
+Q: Has the headline act confirmed | Who is on the gate on {W} | Are camping tickets still available
+X: What a weekend | See you next year
+I: Collect your wristband at the gate | Bring sunscreen | Arrive for your volunteer shift | Set up your stall by eight | Recycle your cups | Check the line-up
+H: Line-up | Main stage | Food | Camping | Getting there | Rules | Volunteers
+P: Sold out | No glass | Gates at noon | Free water | All ages
+TERM: Line-up = the list of artists playing | Headliner = the main act | Sound check = testing the speakers before a show | Wristband = the band that shows you paid
+FILE: lineup | vendors | volunteers | tickets
+COL: artist | stage | set_time | fee
+TAB: Artist, Stage, Time | Headliner, Opening act, Local band, DJ set | w:Main/Second/Tent, w:eight/nine/ten/eleven
+F: The festival was a hit, so next year's poster is next | Vendors asked questions, so an information sheet is needed | Volunteers want details, so a brief is due
+
+id: gym
+tags: text
+org: a Centurion CrossFit box | a community gym in Soweto | a university fitness centre | a yoga studio in Durban
+boss: Coach Thabo | Riana | Lwazi | Kim
+role: gym owner | head coach | studio manager
+doc: class timetable | membership notice | challenge rules | newsletter
+why: before the new term | for the challenge in {M} | so members know the new times | before the holiday hours
+staff: Nathan | Lerato | Juan | Zinhle | Megan
+T: class timetable | spin class | yoga class | membership | personal training | fitness challenge | locker | water fountain | weights room | holiday hours
+D: members | coaches | front desk
+Pl: the weights room | the studio | the pool | the front desk
+S: The spin class moves to {W} at six | {N} will run the fitness challenge | Membership fees change in {M} | {N} wants the {T} on the website | The pool closes for repairs on {W} | {N} and {N2} teach the yoga class | Lockers need your own lock | Holiday hours start next week
+Q: Is the spin class still at six | Has {N} paid the membership | When does the challenge start
+X: Great effort, everyone | See you at the gym
+I: Book your class online | Bring a towel | Pay your membership by {W} | Sign up for the challenge | Wipe down the machines | Bring your own lock
+H: Timetable | Classes | Coaches | Membership | Challenge | Holiday hours
+P: Book ahead | Beginners welcome | Bring a towel | Members only | Free trial
+TERM: Spin class = an indoor cycling class | Personal trainer = a coach who trains one person | Membership = the monthly fee to use the gym | Rep = one repeat of an exercise
+FILE: members | classes | bookings | payments
+COL: member | class | time | paid
+TAB: Class, Day, Time | Spin, Yoga, Boxing, Pilates | w:Monday/Tuesday/Thursday/Saturday, w:six/seven/eight
+F: The challenge ended, so the results newsletter is next | Members asked for more classes, so a new timetable is needed | Holiday hours are coming, so a notice is due
+`;
+const W = RAW.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
+  const o = {};
+  b.split('\n').forEach(l => { const i = l.indexOf(':'); if (i < 0) return; const k = l.slice(0, i).trim(), v = l.slice(i + 1).trim(); o[k] = (k === 'id' || k === 'TAB') ? v : v.split('|').map(x => x.trim()).filter(Boolean); });
+  o.tags = o.tags ? o.tags.join(' ').split(/\s+/) : [];
+  if (o.TAB) { const [h, r, k] = o.TAB.split('|').map(x => x.trim()); o.TAB = { head: h.split(',').map(x => x.trim()), rows: r.split(',').map(x => x.trim()), kinds: k.split(',').map(x => x.trim()) }; }
+  return o;
+});
+if (typeof module !== 'undefined' && module.exports) module.exports = W; else G.TexWorlds = W;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 // Skill tiers, lessons and randomised job generators.
 (function (G) {
 'use strict';
@@ -2910,6 +4279,50 @@ function fresh(key, n) {
 }
 const pickT = (key, a) => a[fresh(key, a.length)];
 const cap = w => w[0].toUpperCase() + w.slice(1);
+
+// ---- client worlds: each job belongs to one client, one document and one setting (see worlds.js) ----
+const WORLDS = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./worlds.js') : (G.TexWorlds || []);
+const STORY = (() => {
+  const P = a => a[Math.floor(Math.random() * a.length)];
+  const ACTIVE = []; let cur = null, on = true;
+  const MATH = new Set(['m1', 'm2', 'm3', 'm4', 'al', 'mx']);
+  const has = t => WORLDS.filter(w => w.tags.includes(t));
+  const bare = d => d.replace(/^(a|an|the) /, '');
+  function poolFor(id) {
+    if (MATH.has(id)) return has('m');
+    if (id === 'act') return Math.random() < 0.7 ? has('act') : has('m');
+    if ((id === 'ref' || id === 'thesis' || id === 'bib') && Math.random() < 0.6) return has('acad');
+    return WORLDS;
+  }
+  // pick the client for the next job: a returning one now and then, else someone new
+  function choose(id) {
+    if (!WORLDS.length) { cur = null; return null; }
+    const pool = poolFor(id), back = ACTIVE.filter(c => pool.includes(c.w));
+    if (back.length && Math.random() < 0.35) { const c = P(back); c.stage++; c.back = true; cur = c; return c; }
+    const w = P(pool), c = { w, org: P(w.org), boss: P(w.boss), role: P(w.role), doc: bare(P(w.doc)), why: P(w.why), stage: 0, back: false };
+    ACTIVE.push(c); while (ACTIVE.length > 6) ACTIVE.shift();
+    cur = c; return c;
+  }
+  const fillF = s => (typeof VX !== 'undefined' ? VX.fill(s) : s);
+  function line(c) {
+    c = c || cur; if (!c) return '';
+    if (!c.back) return fillF(`${c.boss}, ${c.role} at ${c.org}, needs their ${c.doc} ${c.why}.`);
+    const f = c.w.F[(c.stage - 1) % c.w.F.length];
+    return fillF(`${c.boss} from ${c.org} is back. ${f}.`);
+  }
+  // a world pool, or null when there is no client or the dice say "use the general pool"
+  const pool = (k, p) => (on && cur && cur.w[k] && cur.w[k].length && Math.random() < (p == null ? 0.85 : p)) ? cur.w[k] : null;
+  // text pieces (sentences, items, headings, phrases) are not reused while still fresh, so a returning client
+  // does not repeat itself; when every piece is fresh the general pool steps in (it still uses this client's words)
+  const TXT = new Set(['S', 'Q', 'X', 'I', 'H', 'P', 'LEAD']), RECS = [], RECSET = new Set();
+  const get = (k, p) => {
+    const a = pool(k, p); if (!a) return null;
+    if (!TXT.has(k)) return P(a);
+    for (let i = 0; i < 6; i++) { const v = P(a), key = cur.w.id + '|' + v; if (!RECSET.has(key)) { RECS.push(key); RECSET.add(key); if (RECS.length > 400) RECSET.delete(RECS.shift()); return v; } }
+    return null;
+  };
+  return { choose, line, pool, get, get cur() { return cur; }, off: f => { on = !f; }, set: c => { cur = c; }, WORLDS };
+})();
 
 const CLIENTS = ['Umoya Life', 'Sable Re', 'Kloof Assurance', 'Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure'];
 const NAMES = ['thandi', 'pieter', 'devon', 'lerato', 'sipho', 'anika', 'kabelo', 'mia', 'naledi', 'johan', 'ayesha', 'tumi'];
@@ -5227,13 +6640,15 @@ const PG = (() => {
   const SRC = ['tutorial sheet', 'lecture handout', 'pricing memo', 'model note', 'exam paper', 'board pack', 'textbook', 'reserving report', 'project brief', 'spreadsheet', 'assignment', 'research paper', 'study guide', 'slide deck', 'valuation report', 'worked solution', 'class test', 'methods section', 'appendix', 'tutor\'s email', 'formula sheet', 'past paper', 'team wiki'];
   const WHO = ['Thandi', 'Pieter', 'Lerato', 'Sipho', 'Anika', 'Kabelo', 'Naledi', 'Johan', 'Ayesha', 'Ruan', 'Priya', 'Bongani', 'Fatima', 'Yusuf', 'Marco', 'Nikhil', 'Zanele', 'Wei', 'Karabo', 'Elena'];
   const OPEN = [
-    () => `In the ${pick(SRC)}, the ${pick(QTY)} is`, () => `The ${pick(SRC)} gives the ${pick(QTY)} as`, () => `From the ${pick(SRC)}:`, () => `${pick(WHO)} wrote the ${pick(QTY)} like this:`,
-    () => `Question ${int(1, 12)}${pick(['', '(a)', '(b)', '(c)'])} uses`, () => `On slide ${int(2, 40)}, the ${pick(QTY)} is defined by`, () => `${pick(WHO)}'s ${pick(SRC)} says`, () => `For the ${pick(QTY)}, we use`,
-    () => `Step ${int(2, 6)} of the ${pick(SRC)}:`, () => `The ${pick(QTY)} satisfies`, () => `${pick(WHO)} asked for this line in the ${pick(SRC)}:`, () => `Equation ${int(1, 9)} in the ${pick(SRC)} is`,
-    () => `After simplifying, the ${pick(QTY)} becomes`, () => `We estimate the ${pick(QTY)} with`, () => `The ${pick(SRC)} defines`, () => `Please typeset the ${pick(QTY)} from the ${pick(SRC)}:`,
-    () => `Under the new basis, the ${pick(QTY)} is`, () => `In section ${int(2, 7)}, the ${pick(QTY)} is written`, () => `${pick(WHO)} checked the ${pick(QTY)}:`, () => `The ${pick(QTY)} works out as`
+    () => `In the ${wS()}, the ${wQ()} is`, () => `The ${wS()} gives the ${wQ()} as`, () => `From the ${wS()}:`, () => `${wW()} wrote the ${wQ()} like this:`,
+    () => `Question ${int(1, 12)}${pick(['', '(a)', '(b)', '(c)'])} uses`, () => `On slide ${int(2, 40)}, the ${wQ()} is defined by`, () => `${wW()}'s ${wS()} says`, () => `For the ${wQ()}, we use`,
+    () => `Step ${int(2, 6)} of the ${wS()}:`, () => `The ${wQ()} satisfies`, () => `${wW()} asked for this line in the ${wS()}:`, () => `Equation ${int(1, 9)} in the ${wS()} is`,
+    () => `After simplifying, the ${wQ()} becomes`, () => `We estimate the ${wQ()} with`, () => `The ${wS()} defines`, () => `Please typeset the ${wQ()} from the ${wS()}:`,
+    () => `Under the new basis, the ${wQ()} is`, () => `In section ${int(2, 7)}, the ${wQ()} is written`, () => `${wW()} checked the ${wQ()}:`, () => `The ${wQ()} works out as`
   ];
-  const lead = () => pick(OPEN)(), NUMW3 = ['a few', 'some', 'the main', 'the key'];
+  const wQ = () => STORY.get('QTY') || pick(QTY), wS = () => STORY.get('SRC') || pick(SRC), wW = () => STORY.get('staff', 0.75) || pick(WHO);
+  const wLead = () => { const l = STORY.get('LEAD', 0.45); return l ? VX.fill(l) : null; };
+  const lead = () => wLead() || pick(OPEN)(), NUMW3 = ['a few', 'some', 'the main', 'the key'];
   // each skill forces at least one of its own features into the formula
   const OWN = { m1: ['pow', 'sub', 'plain'], m2: ['frac', 'frac', 'sqrt', 'pow', 'binom'], m3: ['greek', 'rel', 'fn', 'pm', 'cdot', 'times', 'int', 'set', 'logic', 'bold', 'partial', 'dist', 'cdots', 'op'], m4: ['sumop', 'sumop', 'lr', 'bar', 'floor', 'int', 'lim', 'angle', 'iint', 'brace2', 'substack'] };
   function forced(L, id) {
@@ -5312,7 +6727,7 @@ const PG = (() => {
       const r = Math.random() < 0.12 ? dots() : Math.random() < 0.6 ? forced(4, pick(['m2', 'm3', 'm4'])) : ex(4, 2);
       rows.push({ l: mode === 'chain' ? (i ? N('', '') : chainL) : l, r, note: mode !== 'gather*' && Math.random() < 0.2 ? pick(['by definition', 'from above', 'see note 2', 'using the data', 'rounded', 'by symmetry', 'per year', 'at 5% interest'].filter(s => !rows.some(q => q.note === s))) : '' });
     }
-    const ld = pick([() => `The working for question ${int(1, 12)}:`, () => `${cap(pick(NUMW3))} definitions from the ${pick(SRC)}:`, () => `${pick(WHO)}'s derivation, step by step:`, () => `The model in the ${pick(SRC)} has these parts:`, () => `Line these up for the ${pick(SRC)}:`, () => `The ${pick(QTY)} and what it depends on:`, () => `From the ${pick(SRC)}, the set-up is:`, () => `${pick(WHO)} needs this block in the ${pick(SRC)}:`, () => `The steps behind the ${pick(QTY)}:`])();
+    const ld = pick([() => `The working for question ${int(1, 12)}:`, () => `${cap(pick(NUMW3))} definitions from the ${wS()}:`, () => `${wW()}'s derivation, step by step:`, () => `The model in the ${wS()} has these parts:`, () => `Line these up for the ${wS()}:`, () => `The ${wQ()} and what it depends on:`, () => `From the ${wS()}, the set-up is:`, () => `${wW()} needs this block in the ${wS()}:`, () => `The steps behind the ${wQ()}:`])();
     const tx = s => s.replace(/%/g, '\\%'), note = r => r.note ? ` \\quad \\text{(${tx(r.note)})}` : '';
     const w = Math.max(...rows.map(r => r.l.p.length)), skip = int(0, n - 1), lab = pick(['*', '1a', 'A', '2.1', '\\dagger', 'R']);
     const plain = rows.map((r, i) => `${mode === 'chain' && i ? ' '.repeat(chainL.p.length) : r.l.p.padEnd(w)} = ${r.r.p}${r.note ? '   (' + r.note + ')' : ''}${mode === 'notag' && i === skip ? '   [no number on this line]' : ''}`).join('\n');
@@ -5348,7 +6763,7 @@ const PG = (() => {
       hint: '\\begin{cases} value & condition \\\\ ... \\end{cases}: & before each condition, \\\\ between the cases; <= is \\leq, >= is \\geq. ' + hintOf(tg(...pieces.map(p => p[0])))
     };
   }
-  const mlead = () => pick([() => `From the ${pick(SRC)}:`, () => `${pick(WHO)} needs this in the ${pick(SRC)}:`, () => `Question ${int(1, 12)}${pick(['', '(a)', '(b)'])}:`, () => `For the ${pick(SRC)}, please typeset:`, () => `Step ${int(2, 6)} of the ${pick(SRC)} uses`, () => `The ${pick(SRC)} has this line:`, () => `${pick(WHO)} wrote:`])();
+  const mlead = () => wLead() || pick([() => `From the ${wS()}:`, () => `${wW()} needs this in the ${wS()}:`, () => `Question ${int(1, 12)}${pick(['', '(a)', '(b)'])}:`, () => `For the ${wS()}, please typeset:`, () => `Step ${int(2, 6)} of the ${wS()} uses`, () => `The ${wS()} has this line:`, () => `${wW()} wrote:`])();
   // a general m by n matrix with dots
   function genMx() {
     const a = pick(['a', 'x', 'b', 'w']), m = pick(['m', 'n', 'k']), n = pick(['n', 'p', 'q'].filter(v => v !== m)), name = pick(['A', 'X', 'M']), env = pick(['pmatrix', 'bmatrix']);
@@ -5417,7 +6832,7 @@ const PG = (() => {
       () => [`\\bar{A}_{${x}}`, `A-bar x with x=${x}`, f4(0.1, 0.7)]
     ];
     const picked = sample(sym, int(2, 3)).map(f => f());
-    const ld = pick([`At ${pick(['4%', '5%', '6%', '3.5%', '4.5%'])} interest, the table gives`, 'The valuation basis gives', 'From the life table:', 'The spreadsheet shows', 'For this policyholder,', 'The pricing run gives', `${pick(WHO)} looked up`, 'The exam data sheet lists', 'The model output has']);
+    const ld = pick([`At ${pick(['4%', '5%', '6%', '3.5%', '4.5%'])} interest, the table gives`, 'The valuation basis gives', 'From the life table:', 'The spreadsheet shows', 'For this policyholder,', 'The pricing run gives', `${wW()} looked up`, 'The exam data sheet lists', 'The model output has']);
     const inline = Math.random() < 0.5, last = picked.length - 1;
     return {
       brief: inline ? 'Write the values inline, one $...$ each, in one sentence like the target.' : 'Line the values up on = with align*.',
@@ -5427,23 +6842,47 @@ const PG = (() => {
     };
   }
   // tab: a table with fresh columns, rows, alignment and rules
+  function wTab() {
+    const c = STORY.cur, tb = c && c.w.TAB; if (!tb) return null;
+    const val = k => {
+      if (k.startsWith('w:')) return pick(k.slice(2).split('/'));
+      switch (k) {
+        case 'money': return 'R' + (Math.random() < 0.5 ? int(5, 99) : int(100, 2500));
+        case 'int': return String(int(1, 60));
+        case 'big': return String(int(100, 9999));
+        case 'dec': return (int(10, 999) / 10).toFixed(1);
+        case 'rate': case 'pct': return `${int(1, 40)}\\%`;
+        default: return String(int(1, 99));
+      }
+    };
+    const vcols = tb.head.slice(1).map((h, i) => [h, tb.kinds[i]]);
+    const keep = vcols.length > 1 && Math.random() < 0.3 ? sample(vcols, vcols.length - 1).sort((x, y) => vcols.indexOf(x) - vcols.indexOf(y)) : vcols;
+    const nr = Math.min(tb.rows.length, int(2, 4)), at = int(0, tb.rows.length - nr), lab = tb.rows.slice(at, at + nr);
+    const cols = [[tb.head[0], null, 'l'], ...keep.map(([h, k]) => [h, k, k.startsWith('w:') ? 'l' : 'r'])];
+    const rows = lab.map(l => [l, ...keep.map(([, k]) => val(k))]);
+    const ld = VX.fill(pick([`From the {T} for ${c.org}:`, '{N} sent these figures:', `For the ${c.doc}:`, 'Please make this a table:', `The table for the ${c.doc}:`, '{N} wants this as a table:', 'Figures from the {T}:']));
+    const capt = pick([`${tb.head[1]} by ${tb.head[0].toLowerCase()}`, cap(VX.fill('{T}')), `${tb.head[0]} summary`, `${tb.head[1]} for ${c.org}`]).replace(/[^A-Za-z0-9 ,'\-]/g, '');
+    return { cols, rows, ld, capt, pct: keep.some(([, k]) => k === 'rate' || k === 'pct') };
+  }
   function tabJob() {
+    const WT = Math.random() < 0.75 ? wTab() : null;
     const COLS = [['Year', () => String(int(2012, 2026)), 'r'], ['Age band', () => { const a = int(2, 7) * 10; return `${a}--${a + 9}`; }, 'l'], ['Claims', () => String(int(10, 999)), 'r'], ['Premium', () => String(int(100, 9999)), 'r'], ['Rate', () => (Math.random() * 0.2).toFixed(3), 'r'], ['Lapses', () => String(int(0, 80)), 'r'], ['Region', () => pick(['Gauteng', 'Western Cape', 'KZN', 'Free State', 'Limpopo', 'North West', 'Eastern Cape', 'Mpumalanga']), 'l'], ['Product', () => pick(['Funeral', 'Life', 'Motor', 'Home', 'Disability', 'Annuity', 'Credit life', 'Gap cover']), 'l'], ['A/E', () => (0.7 + Math.random() * 0.6).toFixed(2), 'r'], ['Reserve (R m)', () => String(int(10, 900)), 'r'], ['Policies', () => String(int(50, 5000)), 'r'], ['Score', () => String(int(40, 99)), 'r'], ['Status', () => pick(['Open', 'Closed', 'Pending', 'Paid', 'Declined']), 'l'], ['Growth', () => `${int(1, 25)}\\%`, 'r'], ['Team', () => pick(['Pricing', 'Claims', 'Finance', 'Risk', 'Data', 'Audit']), 'l'], ['Month', () => pick(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']), 'l'], ['Name', () => pick(WHO), 'l']];
-    const nc = int(2, 4), cols = sample(COLS, nc), nr = int(2, 4);
-    const rows = Array.from({ length: nr }, () => cols.map(c => c[1]()));
+    let nc = int(2, 4), cols = sample(COLS, nc), nr = int(2, 4);
+    let rows = Array.from({ length: nr }, () => cols.map(c => c[1]()));
+    if (WT) { cols = WT.cols; rows = WT.rows; nc = cols.length; nr = rows.length; }
     const al = cols.map(c => Math.random() < 0.15 ? 'c' : c[2]).join('');
     const booktabs = Math.random() < 0.55, bold = Math.random() < 0.3, vlines = !booktabs && Math.random() < 0.3;
     const spec = vlines ? '|' + al.split('').join('|') + '|' : al;
     const top = booktabs ? '\\toprule' : '\\hline', mid = booktabs ? '\\midrule' : '\\hline', bot = booktabs ? '\\bottomrule' : '\\hline';
     const plain = s => s.replace(/\\%/g, '%').replace(/--/g, '-');
     const where = { l: 'left', r: 'right', c: 'centred' };
-    const ld = pick(['Please make this a table:', 'Table for the report:', `${pick(WHO)} sent these figures:`, 'The summary table:', 'Turn this into a proper table:', 'Figures for the appendix:', 'Here is the extract:', 'From the spreadsheet:']);
-    const float = Math.random() < 0.3, capt = pick([`${pick(cols)[0]} by ${pick(['year', 'region', 'product', 'team', 'month'])}`, `Summary of the ${pick(SRC)} figures`, `${pick(['Claims', 'Lapse', 'Premium', 'Exposure', 'Survey'])} results`, `Data from ${pick(WHO)}`, `${pick(['First', 'Second', 'Final', 'Draft'])} extract`]);
+    const ld = WT ? WT.ld : pick(['Please make this a table:', 'Table for the report:', `${wW()} sent these figures:`, 'The summary table:', 'Turn this into a proper table:', 'Figures for the appendix:', 'Here is the extract:', 'From the spreadsheet:']);
+    const float = Math.random() < 0.3, capt = WT ? WT.capt : pick([`${pick(cols)[0]} by ${pick(['year', 'region', 'product', 'team', 'month'])}`, `Summary of the ${wS()} figures`, `${pick(['Claims', 'Lapse', 'Premium', 'Exposure', 'Survey'])} results`, `Data from ${wW()}`, `${pick(['First', 'Second', 'Final', 'Draft'])} extract`]);
     return {
       brief: (float ? `A table float, centred, with the caption "${capt}" under the table. Inside it, a` : 'A') + ` ${nr}-row table with ${nc} columns, ${al.split('').map(a => where[a]).join(', ')} aligned.${booktabs ? ' Use booktabs rules (\\toprule, \\midrule, \\bottomrule).' : vlines ? ' \\hline rules and vertical lines between the columns.' : ' Use \\hline for the rules.'}${bold ? ' Headings in bold.' : ''}`,
       start: `${ld}\n` + [cols.map(c => c[0]).join(' | '), ...rows.map(r => r.map(plain).join(' | '))].join('\n'),
       target: `${ld}\n\n${float ? `\\begin{table}[h]\n\\centering\n` : ''}\\begin{tabular}{${spec}}\n${top}\n${cols.map(c => bold ? `\\textbf{${c[0]}}` : c[0]).join(' & ')} \\\\\n${mid}\n` + rows.map(r => r.join(' & ') + ' \\\\').join('\n') + `\n${bot}\n\\end{tabular}${float ? `\n\\caption{${capt}}\n\\end{table}` : ''}`,
-      hint: `\\begin{tabular}{${spec}}: one letter per column (l, c, r)${vlines ? ', | for a vertical line' : ''}. & between cells, \\\\ at the end of each row.${booktabs ? ' \\toprule, \\midrule and \\bottomrule come from booktabs.' : ' \\hline draws a rule.'}${cols.some(c => c[0] === 'Age band') ? ' An age range uses an en dash: 20--29.' : ''}${cols.some(c => c[0] === 'Growth') ? ' % is \\%.' : ''}${bold ? ' \\textbf{...} for each heading.' : ''}${float ? ' Wrap it in \\begin{table}[h], \\centering, then the tabular, then \\caption{...}, and \\end{table}.' : ''}`
+      hint: `\\begin{tabular}{${spec}}: one letter per column (l, c, r)${vlines ? ', | for a vertical line' : ''}. & between cells, \\\\ at the end of each row.${booktabs ? ' \\toprule, \\midrule and \\bottomrule come from booktabs.' : ' \\hline draws a rule.'}${cols.some(c => c[0] === 'Age band') ? ' An age range uses an en dash: 20--29.' : ''}${cols.some(c => c[0] === 'Growth') || (WT && WT.pct) ? ' % is \\%.' : ''}${bold ? ' \\textbf{...} for each heading.' : ''}${float ? ' Wrap it in \\begin{table}[h], \\centering, then the tabular, then \\caption{...}, and \\end{table}.' : ''}`
     };
   }
   // ---- text skills: sentences, headings and lists assembled from parts ----
@@ -5453,8 +6892,8 @@ const PG = (() => {
     amp: () => ['&', '\\&', 'amp'],
     usd: () => { const n = Math.random() < 0.5 ? String(int(2, 999)) : `${int(1, 99)}.${int(10, 99)}`; return [`$${n}`, `\\$${n}`, 'usd']; },
     hash: () => { const n = String(int(10, 99999)); return [`#${n}`, `\\#${n}`, 'hash']; },
-    file: () => { const f = pick(['claims', 'lapses', 'premiums', 'reserves', 'exposure', 'deaths', 'quotes', 'members', 'payments', 'survey', 'rates', 'model_out', 'run_log', 'tables', 'scores']), y = String(int(2015, 2026)), e = pick(['csv', 'csv', 'xlsx', 'txt', 'R', 'py', 'tex']); return [`${f}_${y}.${e}`, `\\texttt{${f.replace(/_/g, '\\_')}\\_${y}.${e}}`, 'file']; },
-    col: () => { const c = pick(['claim_amt', 'sum_assured', 'policy_id', 'date_of_birth', 'lapse_flag', 'issue_age', 'paid_to_date', 'exposure_yrs', 'gross_prem', 'risk_class', 'death_date', 'agent_code', 'region_id', 'cover_type']); return [c, `\\texttt{${c.replace(/_/g, '\\_')}}`, 'col']; },
+    file: () => { const f = STORY.get('FILE', 0.75) || pick(['claims', 'lapses', 'premiums', 'reserves', 'exposure', 'deaths', 'quotes', 'members', 'payments', 'survey', 'rates', 'model_out', 'run_log', 'tables', 'scores']), y = String(int(2015, 2026)), e = pick(['csv', 'csv', 'xlsx', 'txt', 'R', 'py', 'tex']); return [`${f}_${y}.${e}`, `\\texttt{${f.replace(/_/g, '\\_')}\\_${y}.${e}}`, 'file']; },
+    col: () => { const c = STORY.get('COL', 0.75) || pick(['claim_amt', 'sum_assured', 'policy_id', 'date_of_birth', 'lapse_flag', 'issue_age', 'paid_to_date', 'exposure_yrs', 'gross_prem', 'risk_class', 'death_date', 'agent_code', 'region_id', 'cover_type']); return [c, `\\texttt{${c.replace(/_/g, '\\_')}}`, 'col']; },
     set: () => { const s = pick(['active, lapsed, dead', 'healthy, sick, dead', 'open, settled', 'low, medium, high', 'single, married, widowed', 'A, B, C', 'yes, no', 'red, amber, green', '0, 1', 'male, female']); return [`{${s}}`, `\\{${s}\\}`, 'braces']; }
   };
   const ESCC = [
@@ -5534,7 +6973,8 @@ const PG = (() => {
     const kind = pick(['itemize', 'enumerate', 'itemize', 'enumerate', 'description', 'nest', 'nest']);
     const ld = F2(pick(['To do for the {T}:', 'Things to check in the {T}:', 'For the {D} team:', 'Before {W}:', '{N}\'s list for {C}:', 'Agenda for {W}:', 'Steps for the {T}:', 'Open points on the {T}:', 'Reminders from {N}:', 'Plan for {M}:']));
     if (kind === 'description') {
-      const terms = sample([['Basis', 'the set of assumptions'], ['Reserve', 'money set aside for future claims'], ['Lapse', 'a policy that stops before its term'], ['Exposure', 'time at risk'], ['Loading', 'an extra charge on the premium'], ['Retention', 'the risk kept after reinsurance'], ['Surplus', 'assets above liabilities'], ['Deductible', 'the part of a claim the client pays'], ['Owner', '{N}'], ['Deadline', '{W}'], ['Client', '{C}'], ['Status', '{A}'], ['Venue', '{Pl}'], ['Topic', 'the {T}']], int(2, 4)).map(([a, b]) => [a, F2(b)]);
+      const wt = STORY.pool('TERM', 0.75);
+      const terms = wt ? sample(wt, int(3, 4)).map(x => x.split(' = ')) : sample([['Basis', 'the set of assumptions'], ['Reserve', 'money set aside for future claims'], ['Lapse', 'a policy that stops before its term'], ['Exposure', 'time at risk'], ['Loading', 'an extra charge on the premium'], ['Retention', 'the risk kept after reinsurance'], ['Surplus', 'assets above liabilities'], ['Deductible', 'the part of a claim the client pays'], ['Owner', '{N}'], ['Deadline', '{W}'], ['Client', '{C}'], ['Status', '{A}'], ['Venue', '{Pl}'], ['Topic', 'the {T}']], int(2, 4)).map(([a, b]) => [a, F2(b)]);
       return { brief: 'A list of terms and what they mean: the description list.', start: `${ld}\n` + terms.map(t => `${t[0]}: ${t[1]}`).join('\n'), target: `${ld}\n\\begin{description}\n` + terms.map(t => `  \\item[${t[0]}] ${t[1]}`).join('\n') + '\n\\end{description}', hint: '\\begin{description} with \\item[Term] meaning: the term goes in square brackets and prints in bold.' };
     }
     const outer = kind === 'nest' ? pick(['itemize', 'enumerate']) : kind, inner = kind === 'nest' ? pick(['itemize', 'enumerate']) : null;
@@ -5608,7 +7048,7 @@ const PG = (() => {
     mac: macJob, ref: refJob, thesis: thesisJob,
     al: alJob, mx: () => finish(Math.random() < 0.4 ? casesJob() : matrixJob()), act: actJob, tab: tabJob
   };
-  const RATE = { thesis: 0.3, mac: 0.3, ref: 0.3, esc: 0.35, sec: 0.3, emph: 0.35, list: 0.35, m1: 0.45, m2: 0.5, m3: 0.5, m4: 0.5, al: 0.5, mx: 0.45, act: 0.3, tab: 0.35 };
+  const RATE = { thesis: 0.4, mac: 0.4, ref: 0.4, esc: 0.5, sec: 0.5, emph: 0.5, list: 0.5, m1: 0.5, m2: 0.55, m3: 0.55, m4: 0.55, al: 0.55, mx: 0.5, act: 0.4, tab: 0.55 };
   return { MAKE, RATE, formula, ex };
 })();
 
@@ -5639,10 +7079,10 @@ const RECENTJ = [], RECENTS = new Set(), jobKey = j => { try { return [].concat(
 const seenJob = j => RECENTS.has(jobKey(j));
 const markJob = j => { const k = jobKey(j); if (RECENTS.has(k)) return; RECENTJ.push(k); RECENTS.add(k); if (RECENTJ.length > 600) RECENTS.delete(RECENTJ.shift()); };
 const T = (id, name, gen, lesson) => {
-  const t = { id, name, lesson, base: () => natJob(PG.MAKE[id] && Math.random() < PG.RATE[id] ? PG.MAKE[id]() : gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => bossJob(id) } : null };
+  const t = { id, name, lesson, base: () => natJob(PG.MAKE[id] && Math.random() < PG.RATE[id] ? PG.MAKE[id]() : gen()), boss: BOSS[id] ? { title: BOSS[id].title, make: () => { const cl = STORY.choose(id); const j = bossJob(id); if (cl && j) { j.client = cl.org; j.story = STORY.line(cl); } return j; } } : null };
   // never show the exact same job twice in a long stretch: try again when this text came up recently
   // (a job that brings a topic the player still needs is always fine, so the boss never waits on this)
-  t.gen = want => { const k = TIERS.indexOf(t); let j; for (let i = 0; i < 10; i++) { j = VX.vary(topicGen(k, want)); if (!seenJob(j)) break; if (want && want.length) { let tp = []; try { tp = jobTopics(k, pieceSrc(j) || ''); } catch (e) { } if (tp.some(x => want.includes(x))) break; } } markJob(j); return j; };
+  t.gen = want => { const k = TIERS.indexOf(t); let j; const cl = STORY.choose(id); for (let i = 0; i < 10; i++) { j = VX.vary(topicGen(k, want)); if (!seenJob(j)) break; if (want && want.length) { let tp = []; try { tp = jobTopics(k, pieceSrc(j) || ''); } catch (e) { } if (tp.some(x => want.includes(x))) break; } } markJob(j); if (cl && j) { j.client = cl.org; j.story = STORY.line(cl); j.world = cl.w.id; } return j; };
   return t;
 };
 const TIERS = [
@@ -5773,18 +7213,21 @@ const VX = (() => {
   function fill(t) {
     const used = {};
     const one = (k, f) => { let v; for (let i = 0; i < 8; i++) { v = f(); if (!Object.values(used).includes(v)) break; } used[k] = v; return v; };
-    return t.replace(/\{(N2|N|C|D|T2|T|W|M|Y|n|k|Pl|A|obj)\}/g, (m, k) => {
+    const wg = (k, p) => STORY.get(k, p);
+    return t.replace(/\{(N2|N|C|D|T2|T|W|M|Y|n|k|Pl|A|obj|S|Q)\}/g, (m, k) => {
       switch (k) {
-        case 'N': case 'N2': return used[k] || one(k, () => pk(FIRST));
-        case 'C': return used.C || one('C', () => pk(PRE) + ' ' + pk(SUF));
-        case 'D': return used.D || one('D', () => pk(DEPT));
-        case 'T': case 'T2': return used[k] || one(k, () => pk(TOPIC));
+        case 'N': case 'N2': return used[k] || one(k, () => wg('staff', 0.75) || pk(FIRST));
+        case 'C': return used.C || one('C', () => (STORY.cur && Math.random() < 0.85 ? STORY.cur.org : pk(PRE) + ' ' + pk(SUF)));
+        case 'S': return used.S || one('S', () => wg('SRC', 1) || 'notes');
+        case 'Q': return used.Q || one('Q', () => wg('QTY', 1) || 'result');
+        case 'D': return used.D || one('D', () => wg('D', 0.8) || pk(DEPT));
+        case 'T': case 'T2': return used[k] || one(k, () => wg('T') || pk(TOPIC));
         case 'W': return pk(DAYS);
         case 'M': return pk(MONTHS);
         case 'Y': return String(2018 + ri(9));
         case 'n': return String(2 + ri(38));
         case 'k': return pk(NUMW);
-        case 'Pl': return pk(PLACE);
+        case 'Pl': return wg('Pl', 0.8) || pk(PLACE);
         case 'A': return pk(ADJ);
         default: return '';
       }
@@ -5796,7 +7239,7 @@ const VX = (() => {
   const XCORE = ['The {T} is finally done', 'Well done on the {T}, {N}', '{C} loved the {T}', 'We beat the deadline for the {T}', 'Welcome to the team, {N}', 'Happy birthday, {N}', 'Thanks for the help with the {T}, {N}'];
   const STAIL = [', so {N} will follow up on {W}', ' and {N} is happy with it', ', which {C} was glad to hear', ' before the {M} deadline', ' after a long discussion with {N}', ' while {N} was on leave', ', according to {N}', ' and the {D} team agrees', ' for the second time this year', ', but the {T} still needs work', ' in {Pl}', ' because the {T} changed', ' as {N} suggested', ' after the {D} team asked twice', ', so the {T} can go ahead'];
   function sentence(words, end) {
-    const pool = end === '?' ? QCORE : end === '!' ? XCORE : CORE;
+    const wp = STORY.get(end === '?' ? 'Q' : end === '!' ? 'X' : 'S', 0.55), pool = wp ? [wp] : (end === '?' ? QCORE : end === '!' ? XCORE : CORE);
     let best = null, bd = 1e9;
     for (let i = 0; i < 24; i++) {
       let s = fill(pk(pool));
@@ -5808,15 +7251,16 @@ const VX = (() => {
   }
   function item(words, dot) {
     let best = null, bd = 1e9;
+    const wi = STORY.get('I', 0.6);
     for (let i = 0; i < 16; i++) {
-      const s = pk(VERB) + ' the ' + fill(pk(['{T}', '{A} {T}', '{T} for {C}', '{D} {T}'])) + (Math.random() < 0.75 ? ' ' + fill(pk(TAIL)) : '');
+      const s = wi ? fill(wi) + (Math.random() < 0.35 ? ' ' + fill(pk(TAIL)) : '') : pk(VERB) + ' the ' + fill(pk(['{T}', '{A} {T}', '{T} for {C}', '{D} {T}'])) + (Math.random() < 0.75 ? ' ' + fill(pk(TAIL)) : '');
       const d = Math.abs(s.split(' ').length - words);
       if (d < bd) { best = s; bd = d; if (d <= 1) break; }
     }
     return best + (dot ? '.' : '');
   }
   const HEADF = ['{T}', '{A} {T}', '{T} for {C}', '{D} update', 'Notes on the {T}', '{M} {Y} review', '{T} by region', '{T} by product', 'Next steps for the {T}', 'Feedback from {C}', '{D} matters', 'Open questions', 'Results for {Y}', 'The {T} in brief', '{D} and {T}', 'Lessons from the {T}', 'Background to the {T}', 'Plans for {M}', 'Risks to the {T}', 'Actions from {W}'];
-  const head = () => { const s = fill(pk(HEADF)); return cp(s); };
+  const head = () => { const s = fill(STORY.get('H', 0.6) || pk(HEADF)); return cp(s); };
   const LEADV = ['Recall that', 'We have', 'This gives', 'Note that', 'Remember that', 'It follows that', 'We get', 'So we get', 'From the lecture, recall that', '{N} points out that', '{N}\'s notes say that', 'The {M} memo states that', 'As {N} showed on {W},', 'In tutorial {n} we saw that', 'The textbook says that', 'Under the {Y} basis, we have', 'For the {C} portfolio, we have', 'The client writes', '{N} writes', 'The exam memo says', 'In class, {N} wrote', 'The {D} team uses', '{C} quotes', 'The formula is', 'The {T} uses', 'As a reminder,', 'For the {Y} exam, recall that', '{N} asked why'];
   const LEADC = ['From the notes:', 'In the report:', 'From {N}\'s email:', 'In the {M} report:', 'From the {C} file:', 'On the whiteboard:', 'In the board pack:', 'From the exam memo:', 'On slide {n}:', 'From last {W}\'s meeting:', 'In the appendix:', 'From the {D} team:', 'In {N}\'s notes:', 'From the {T}:', 'In tutorial {n}:', 'Question {n}:'];
   const CAPQ = [' for {C}', ' ({Y})', ', {M} {Y}', ' at {C}', ' ({D} team)', ', {Y} study', ' from the {T}', ', as at {M} {Y}', ' for the {Y} valuation', ' ({C})'];
@@ -5846,7 +7290,8 @@ const VX = (() => {
   const PHRASE = ['{A} figures from {C}', 'In line with the {T}', 'Higher than in {Y}', 'Lower than last {M}', 'Waiting for {N}', 'Checked by the {D} team', 'Mostly in {Pl}', 'Same as the {A} {T}', 'Up on last year, mostly in {M}', 'Down slightly after the {T}', 'Flat since {M} {Y}', 'Still open with {C}', 'Done, signed by {N}', 'Due on {W}', 'Moved to {M}', 'Needs a second check', 'Only for {C}', 'See the {A} {T}', 'Agreed with {N} on {W}', 'Too early to tell', 'Better than planned', 'Worse than the {T} suggested', 'Under review by {N2}', 'Ready for the board', 'Linked to the {T}', 'Based on {k} years of data', 'Taken from the {T}', 'Owned by the {D} team', 'Expected by {M}', 'Not needed this year', 'Small change from {Y}', 'Big jump in {M}', 'Stable across regions', 'Varies by product', 'Lower for new business', 'Higher for older policies', 'Mostly debit order clients', 'From {C} only', 'Excluding the {T}', 'Including the {A} {T}', 'Up {k} points', 'Down {k} points', 'About the same', 'A bit higher in {Pl}', 'Hard to measure', 'Easy to check', 'Rounded to the nearest unit', 'Rerun on {W}', 'After the {M} update', 'Before the {M} update', 'As at {M} {Y}', 'From the {Y} study', 'With the {D} adjustment', 'Without the {D} adjustment', 'Pending sign-off from {N}', 'Sent to {C} on {W}', 'Shared with the {D} team', 'Kept from last year', 'New this year', 'Dropped after review', 'Merged with the {T}'];
   function phrase(words) {
     let best = null, bd = 1e9;
-    for (let i = 0; i < 20; i++) { const s = fill(pk(PHRASE)); const d = Math.abs(s.split(' ').length - words); if (d < bd) { best = s; bd = d; if (d <= 1) break; } }
+    const wph = STORY.get('P', 0.55);
+    for (let i = 0; i < 20; i++) { const s = fill(wph || pk(PHRASE)); const d = Math.abs(s.split(' ').length - words); if (d < bd) { best = s; bd = d; if (d <= 1) break; } }
     return best;
   }
   // pieces of plain text that can be swapped, found in the target
@@ -5897,8 +7342,8 @@ const VX = (() => {
     // people, firms, days and months
     const all = TEXTK.map(k => j[k]).flat().filter(x => typeof x === 'string').join('\n');
     const usedN = new Set();
-    for (const nm of OLDN) if (new RegExp(`\\b${nm}\\b`).test(all)) { let v; do v = pk(FIRST); while (usedN.has(v) || all.includes(v)); usedN.add(v); map.set(nm, v); if (new RegExp(`\\b${nm.toLowerCase()}\\b`).test(all)) map.set(nm.toLowerCase(), v.toLowerCase()); }
-    for (const c of OLDC) if (all.includes(c)) map.set(c, pk(PRE) + ' ' + pk(SUF));
+    for (const nm of OLDN) if (new RegExp(`\\b${nm}\\b`).test(all)) { let v, g = 0; do { const w = STORY.get('staff', 0.7); v = w && /^[A-Z][a-z]+$/.test(w) && g < 6 ? w : pk(FIRST); g++; } while (usedN.has(v) || all.includes(v)); usedN.add(v); map.set(nm, v); if (new RegExp(`\\b${nm.toLowerCase()}\\b`).test(all)) map.set(nm.toLowerCase(), v.toLowerCase()); }
+    for (const c of OLDC) if (all.includes(c)) map.set(c, STORY.cur && /^[A-Z]/.test(STORY.cur.org) && Math.random() < 0.85 ? STORY.cur.org : pk(PRE) + ' ' + pk(SUF));
     const dd = DAYS.filter(d => new RegExp(`\\b${d}\\b`).test(all)), dm = MONTHS.filter(d => new RegExp(`\\b${d}\\b`).test(all));
     const perm = (src, pool) => { const free = pool.slice().sort(() => Math.random() - 0.5); src.forEach((d, i) => map.set(d, free[i])); };
     if (dd.length) perm(dd, DAYS); if (dm.length) perm(dm, MONTHS);
@@ -6346,7 +7791,7 @@ function newJob(k, want) {
   }
   if (j.style === 'combo' && !j.payMult) j.payMult = Math.round(j.parts * 0.8 * 10) / 10;
   if (payTier != null) j.payTier = payTier;
-  j.tier = k; j.client = C.pick(['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure', 'a thesis student', 'the CFO\'s office']);
+  j.tier = k; j.client = j.client || C.pick(['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure', 'a thesis student', 'the CFO\'s office']);
   S.job = { j, src: '', t0: Date.now(), attempts: 0, hintUsed: false, revealed: false };
   if (!j.ev && j.kind !== 'boss') maybeEvent();
   showJob(); save();
@@ -6403,11 +7848,11 @@ function evJobDone(ok, extra, note) {
 function showJob() {
   const sj = S.job; job = sj.j; attempts = sj.attempts; hintUsed = sj.hintUsed; revealed = sj.revealed; passed = false;
   jobStart = Date.now() - Math.min(Date.now() - sj.t0, 10 * 60 * 1000);
-  $('client').textContent = job.client.replace(/^a /, 'A ').replace(/^the /, 'The ');
+  $('client').textContent = job.client.replace(/^./, c => c.toUpperCase());
   $('tierlab').textContent = '· ' + C.TIERS[job.tier].name;
   modebar();
   const notes = (job.notes || []).map((n, i) => n ? `<li><b>Part ${i + 1}:</b> ${E.esc(n)}</li>` : '').join('');
-  $('brief').innerHTML = (job.chip ? `<span class="stylechip">${E.esc(job.chip)}</span> ` : '') + E.esc(job.kind === 'boss' && !notes ? job.brief.replace(/ The client's notes for each part:$/, '') : job.brief) + (notes ? `<ol class="notes">${notes}</ol>` : '');
+  $('brief').innerHTML = (job.story ? `<div class="story${/ is back\. /.test(job.story) ? ' back' : ''}">${E.esc(job.story.replace(/^(.+?) is back\. /, '$1 is back. '))}</div>` : '') + (job.chip ? `<span class="stylechip">${E.esc(job.chip)}</span> ` : '') + E.esc(job.kind === 'boss' && !notes ? job.brief.replace(/ The client's notes for each part:$/, '') : job.brief) + (notes ? `<ol class="notes">${notes}</ol>` : '');
   evBanner();
   $('srclab').innerHTML = job.mode === 'bib' ? 'Your BibTeX entry' : 'Your LaTeX';
   $('draftlab').textContent = job.drafthead ? job.drafthead + ' (type it all yourself)' : job.mode === 'bib' ? 'The reference they want in BibTeX' : 'What the client sent (type it all yourself)';
