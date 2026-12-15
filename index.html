@@ -54,6 +54,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .specwait { color: var(--muted, #667); font-style: italic; margin: 8px 0; }
 .paylab { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .paylab b { color: var(--ink); }
+.speed { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.speed[hidden] { display: none; }
+.splab { font-weight: 700; white-space: nowrap; }
+.sptime { white-space: nowrap; color: var(--muted); min-width: 5.5em; text-align: right; }
+.spbar { flex: 1; height: 10px; border-radius: 999px; background: light-dark(#dbe4f2, #1b2643); border: 1px solid var(--line); overflow: hidden; }
+.spfill { height: 100%; width: 100%; border-radius: 999px; background: #2fae6b; transition: width .25s linear, background-color .4s; }
+.speed.ok .splab { color: light-dark(#1f8a52, #4fd18e); }
+.speed.warn .spfill { background: #e0a100; }
+.speed.warn .splab { color: light-dark(#a87400, #f0b72f); }
+.speed.hot .spfill { background: #d93a2f; animation: sppulse .5s ease-in-out infinite alternate; }
+.speed.hot .splab, .speed.hot .sptime { color: light-dark(#c0261c, #ff6b5f); font-weight: 700; }
+.speed.gone .spfill { width: 0 !important; }
+.speed.gone .splab { color: var(--muted); font-weight: 600; text-decoration: line-through; }
+.speed.banked .spfill { background: #2fae6b; }
+.speed.banked .splab { color: light-dark(#1f8a52, #4fd18e); }
+@keyframes sppulse { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .speed.hot .spfill { animation: none; } .spfill { transition: none; } }
 .ind { color: #b6b0a2; } .draft .ind { color: var(--muted); opacity: .55; }
 .fb .msg.near { border-left: 4px solid #e0a100; background: light-dark(#fff6dc, #3a3016); }
 .lab { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
@@ -311,6 +328,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   #ovcard { flex: 1; min-height: 0; overflow: auto; }
   #jobcard { flex: 1; min-height: 430px; display: flex; flex-direction: column; }
   .jobhead { flex: none; }
+  .speed { flex: none; margin: 4px 0 8px; }
   .client { font-size: 17px; }
   .jobgrid { flex: 1; min-height: 0; grid-template-columns: minmax(220px, .78fr) minmax(0, 1.1fr) minmax(0, 1.12fr); grid-template-areas: "info ed papers"; grid-template-rows: minmax(0, 1fr); gap: 10px; }
   .infocol { display: flex; flex-direction: column; min-height: 0; overflow: auto; padding-right: 2px; }
@@ -361,6 +379,113 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
     .infocol .draft { flex: 0 1 auto; }
   }
 }
+
+/* ---------- colour pass: same blue family, more depth and contrast between parts ---------- */
+:root {
+  --desk: light-dark(#d6e2f3, #070d1b);
+  --panel: light-dark(#f7faff, #0f1a31);
+  --panel2: light-dark(#e6effb, #16243f);
+  --line: light-dark(#bccfeb, #253a63);
+  --ink: light-dark(#0c1830, #e8eefb);
+  --muted: light-dark(#475a7a, #9db0d0);
+  --accent: light-dark(#1858d6, #6fa8ff);
+  --accentbg: light-dark(#1b5fe0, #2f6ff0);
+  --accent2: light-dark(#0b8fb3, #3fd0f0);
+  --gold: light-dark(#a06c00, #f2c14e);
+  --green: light-dark(#1d7f4b, #4fd18e);
+  --red: light-dark(#c4241b, #ff6f63);
+  --editor: light-dark(#ffffff, #081022);
+  --glow: light-dark(rgba(27, 95, 224, .22), rgba(80, 150, 255, .28));
+  --shadow: light-dark(0 1px 2px rgba(18, 45, 100, .08), 0 1px 2px rgba(0, 0, 0, .5)), light-dark(0 6px 20px rgba(18, 45, 100, .10), 0 8px 26px rgba(0, 0, 0, .35));
+}
+body { background: radial-gradient(1200px 520px at 15% -10%, light-dark(rgba(60, 120, 230, .18), rgba(40, 90, 200, .22)), transparent 70%), radial-gradient(900px 460px at 100% 0%, light-dark(rgba(20, 170, 210, .12), rgba(30, 170, 220, .12)), transparent 70%), var(--desk); background-attachment: fixed; }
+.top { background: linear-gradient(100deg, #0d2a6b 0%, #1a4fbf 55%, #127fb8 100%); border-bottom: 1px solid rgba(120, 180, 255, .35); box-shadow: 0 4px 18px rgba(8, 25, 70, .35); }
+.brand i { color: #7fe3ff; }
+.money { color: #ffe082; text-shadow: 0 0 14px rgba(255, 210, 90, .35); }
+.money.bump { animation: moneybump .45s ease-out; }
+@keyframes moneybump { 0% { transform: scale(1); } 30% { transform: scale(1.12); color: #fff3c4; } 100% { transform: scale(1); } }
+.rate { color: #a9f0c8; }
+.stars { color: #ffe9a8; }
+.iconbtn { border-color: rgba(190, 220, 255, .5); background: rgba(255, 255, 255, .1); transition: background .15s, transform .1s; }
+.iconbtn:hover { background: rgba(255, 255, 255, .24); }
+.iconbtn:active { transform: translateY(1px); }
+.card { border: 1px solid var(--line); border-top: 0; box-shadow: var(--shadow); position: relative; background: linear-gradient(180deg, light-dark(rgba(255,255,255,.9), rgba(255,255,255,.035)), transparent 120px), var(--panel); }
+.card::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; border-radius: 12px 12px 0 0; background: linear-gradient(90deg, var(--accentbg), var(--accent2)); }
+.client { color: var(--ink); }
+.tierlab { color: var(--accent); font-weight: 600; }
+.banner { background: linear-gradient(90deg, light-dark(#e3edfd, #142650), var(--panel2) 70%); border-color: var(--line); border-left: 4px solid var(--accentbg); box-shadow: var(--shadow); }
+.banner.ev { background: linear-gradient(90deg, light-dark(#fff1cf, #3a2a0c), var(--panel2) 75%); border-left-color: #f0a500; }
+/* the client's side: soft tinted panel */
+.infocol .brief { color: var(--ink); }
+.draft { background: light-dark(#eef4fe, #121f3a); border: 1px dashed light-dark(#a9c1e6, #34507e); color: light-dark(#3c5072, #a9bcdc); }
+.lab { letter-spacing: .2px; }
+#draftlab { color: var(--accent2); }
+/* the editor: a proper code box that lights up when you type */
+textarea { background: var(--editor); border: 1px solid light-dark(#a9c1e6, #2b4373); box-shadow: inset 0 1px 3px light-dark(rgba(20, 50, 110, .08), rgba(0, 0, 0, .45)); caret-color: var(--accent2); transition: border-color .15s, box-shadow .15s; }
+textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow), inset 0 1px 3px light-dark(rgba(20, 50, 110, .08), rgba(0, 0, 0, .45)); }
+#srclab { color: var(--accent); }
+/* the two pages: target in amber, yours in blue */
+.tgcol > .lab, .mncol > .lab { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; border-radius: 999px; padding: 1px 10px; font-size: 12.5px; }
+.tgcol > .lab { color: light-dark(#7a4f00, #ffd277); background: light-dark(#fff0c9, #3b2c0e); border: 1px solid light-dark(#efcd7d, #6b5220); }
+.mncol > .lab { color: light-dark(#164aa8, #a9ccff); background: light-dark(#e1ecff, #16295a); border: 1px solid light-dark(#a9c4f2, #2f4f93); }
+.tgcol > .lab::before { content: "🎯"; font-size: 12px; }
+.mncol > .lab::before { content: "🖨"; font-size: 12px; }
+.paper { box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 8px 22px light-dark(rgba(20, 45, 100, .14), rgba(0, 0, 0, .45)); }
+#target { border-top: 4px solid #f0b232; }
+#mine { border-top: 4px solid #4d8dff; }
+.paper.ok { outline: 3px solid #2fae6b; box-shadow: 0 0 0 6px rgba(47, 174, 107, .18), 0 8px 22px rgba(0, 0, 0, .2); }
+/* buttons: each kind has its own colour */
+.btn { background: var(--panel2); border-color: var(--line); transition: background .15s, border-color .15s, box-shadow .15s, transform .08s; }
+.btn:not(:disabled):hover { border-color: var(--accent); background: light-dark(#dce8fb, #1d3158); }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.btn.primary { background: linear-gradient(180deg, light-dark(#3a7bf0, #4a86ff), var(--accentbg)); border-color: var(--accentbg); box-shadow: 0 2px 10px var(--glow); }
+.btn.primary:not(:disabled):hover { background: linear-gradient(180deg, light-dark(#4d8af5, #619aff), light-dark(#2468e8, #3a7bff)); box-shadow: 0 4px 16px var(--glow); }
+.btn.primary .kbd { opacity: .85; }
+#check { color: light-dark(#086f8c, #7fe3ff); border-color: light-dark(#8fd3e6, #1f6f88); background: light-dark(#e3f6fb, #0f2d3c); }
+#check:not(:disabled):hover { background: light-dark(#cdeef8, #144257); border-color: var(--accent2); }
+#hint { color: light-dark(#8a5a00, #ffd277); border-color: light-dark(#ebcd85, #6b5220); background: light-dark(#fff5dc, #2f250f); }
+#hint:not(:disabled):hover { background: light-dark(#ffecc0, #3e3114); border-color: #f0b232; }
+#answer { color: light-dark(#a3271f, #ff9a91); border-color: light-dark(#efb7b1, #6e2c28); background: light-dark(#fdeeec, #2e1719); }
+#answer:not(:disabled):hover { background: light-dark(#fbdcd8, #3d1d20); border-color: var(--red); }
+.btn.danger { background: linear-gradient(180deg, #e0463c, #c4241b); }
+/* feedback boxes */
+.fb .msg { background: light-dark(#fde8e5, #3a1d20); border-left-color: var(--red); box-shadow: var(--shadow); }
+.fb .msg.good { background: light-dark(#e1f5e9, #12321f); border-left-color: var(--green); }
+.fb .msg.near { background: light-dark(#fff3d3, #3a2c0e); border-left-color: #f0a500; }
+.fb .tip { background: light-dark(#e6eefe, #16264a); border-left-color: var(--accent); }
+.fb .tip.perf, .fb .tip.trophy { background: light-dark(#fff4d6, #352a10); border-left-color: var(--gold); }
+.fb .where .ptr { background: var(--editor); border-color: light-dark(#a9c1e6, #2b4373); transition: border-color .15s, background .15s; }
+.fb .where .ptr:hover { border-color: var(--accent2); background: light-dark(#eef7ff, #0d1e38); }
+.stylechip { background: linear-gradient(90deg, var(--accentbg), var(--accent2)); color: #fff; }
+/* side panel and strip */
+.tab { transition: background .15s, border-color .15s, color .15s; }
+.tab:hover { border-color: var(--accent); background: light-dark(#e3ecfc, #1a2b50); }
+.tab[aria-selected="true"] { background: linear-gradient(90deg, var(--accentbg), light-dark(#1a86c8, #2a9fd6)); border-color: transparent; box-shadow: 0 2px 8px var(--glow); }
+.row { transition: background .15s; }
+.row.cur { background: linear-gradient(90deg, light-dark(rgba(27, 95, 224, .08), rgba(80, 150, 255, .10)), transparent); border-radius: 8px; padding-left: 8px; padding-right: 8px; margin: 0 -8px; }
+.row.cur .nm { color: var(--accent); }
+.bar { background: light-dark(#d8e3f4, #1a2848); height: 6px; }
+.bar > i { background: linear-gradient(90deg, var(--accentbg), var(--accent2)); }
+.pip { border-color: var(--gold); }
+.pip.on { background: var(--gold); box-shadow: 0 0 6px light-dark(rgba(200, 140, 0, .4), rgba(242, 193, 78, .55)); }
+.rl { transition: border-color .15s, background .15s, color .15s, transform .08s; box-shadow: var(--shadow); }
+.rl:hover { border-color: var(--accent2); color: var(--ink); background: light-dark(#e8f1ff, #172a4f); }
+.rl:active { transform: translateY(1px); }
+.rl[aria-pressed="true"] { background: linear-gradient(180deg, light-dark(#3a7bf0, #3b7cff), var(--accentbg)); border-color: transparent; box-shadow: 0 3px 12px var(--glow); }
+.rl .dot { background: #ffc93c; box-shadow: 0 0 0 2px var(--panel), 0 0 8px rgba(255, 201, 60, .8); }
+.sbtn { border-color: var(--accent); background: light-dark(#e3ecfc, #18305e); }
+.sbtn:hover { background: linear-gradient(180deg, light-dark(#3a7bf0, #4a86ff), var(--accentbg)); }
+.chip.boss { box-shadow: 0 0 10px light-dark(rgba(220, 150, 30, .25), rgba(255, 180, 60, .25)); }
+.bossjob { box-shadow: 0 0 0 2px light-dark(#f0c37a, #8a6420), 0 0 24px light-dark(rgba(240, 170, 50, .25), rgba(255, 180, 60, .18)); }
+.toast { background: linear-gradient(90deg, #12357f, #1a6fb8); box-shadow: 0 8px 26px rgba(8, 25, 70, .45); }
+#tourbox, #confirmbox, #savesbox { box-shadow: 0 16px 44px rgba(0, 0, 0, .45); }
+.ovitem pre, .ex pre { background: var(--editor); }
+/* the speed bar sits in a slim track with a soft glow */
+.spbar { background: light-dark(#d8e3f4, #18233f); border-color: light-dark(#bccfeb, #2a3d66); height: 11px; box-shadow: inset 0 1px 2px light-dark(rgba(20, 50, 110, .12), rgba(0, 0, 0, .5)); }
+.speed.ok .spfill, .speed.banked .spfill { background: linear-gradient(90deg, #22a463, #4fd18e); box-shadow: 0 0 10px rgba(79, 209, 142, .45); }
+.speed.warn .spfill { background: linear-gradient(90deg, #e09400, #ffc23d); box-shadow: 0 0 10px rgba(255, 194, 61, .45); }
+.speed.hot .spfill { background: linear-gradient(90deg, #d0261c, #ff5f52); box-shadow: 0 0 12px rgba(255, 95, 82, .6); }
+@media (prefers-reduced-motion: reduce) { .money.bump { animation: none; } }
 </style>
 </head>
 <body>
@@ -387,6 +512,11 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
       <div class="jobhead">
         <div><span class="client" id="client"></span> <span class="tierlab" id="tierlab"></span></div>
         <div class="paylab" id="paylab"></div>
+      </div>
+      <div class="speed" id="speed" hidden title="Hand in a correct answer before the bar runs out for 50% more pay">
+        <span class="splab" id="splab"></span>
+        <div class="spbar"><div class="spfill" id="spfill"></div></div>
+        <span class="sptime" id="sptime"></span>
       </div>
       <div class="jobgrid">
         <div class="infocol" id="infocol">
@@ -5445,11 +5575,28 @@ function paylab() {
   if (!job) return;
   const el = (Date.now() - jobStart) / 1000, pr = par(job);
   const fast = el <= pr;
+  speedUI();
   if (revealed) { $('paylab').innerHTML = 'Answer shown, so this one pays nothing'; return; }
   if (passed) return;
   const boss = job.kind === 'boss', base = boss ? (S.boss[job.tier] ? C.BOSS_AGAIN * basePay(job.tier) : bossReward(job.tier)) : currentPay() * (fast ? 1.5 : 1);
   const evn = job.ev && S.ev.active && S.ev.active.id === job.ev ? { rush: ' · ⏱ double if first try', picky: ' · 🧐 triple if perfect, half if not', deadline: ' · ⏰ 3× if first try in time', old: ' · 📁 paid at your current rate', bundle: ' · 📦 four jobs\' worth' }[job.ev] || '' : '';
-  $('paylab').innerHTML = `Pays <b>${fmt(base)}</b>${boss ? '' : ` · ${fast ? 'speed bonus for ' + fmtT(pr - el) : 'no speed bonus'}${S.streak ? ' · streak ' + S.streak : ''}`}${evn}`;
+  $('paylab').innerHTML = `Pays <b>${fmt(base)}</b>${boss ? '' : `${fast ? ' with the speed bonus' : ''}${S.streak ? ' · streak ' + S.streak : ''}`}${evn}`;
+}
+// the speed bonus bar: drains from full to empty over the job's par time
+function speedUI() {
+  const w = $('speed'); if (!w) return;
+  if (!job || job.kind === 'boss' || revealed) { w.hidden = true; return; }
+  w.hidden = false;
+  const pr = par(job), el = passed && S.job.passEl != null ? S.job.passEl : (Date.now() - jobStart) / 1000;
+  const left = Math.max(0, pr - el), f = left / pr;
+  const dl = job.ev === 'deadline' && S.ev.active && S.ev.active.id === 'deadline' && attempts <= (passed ? 1 : 0);
+  const bonus = currentPay() * (dl ? 2 : 0.5);
+  let cls = left <= 0 ? 'gone' : (f <= 0.15 || left <= 10) ? 'hot' : f <= 0.4 ? 'warn' : 'ok';
+  if (passed) cls = left > 0 ? 'banked' : 'gone';
+  w.className = 'speed ' + cls;
+  $('spfill').style.width = (f * 100).toFixed(1) + '%';
+  $('splab').textContent = passed && left > 0 ? `⏱ Speed bonus earned: +${fmt(bonus)}` : left > 0 ? `⏱ Speed bonus +${fmt(bonus)}` : `⏱ Speed bonus +${fmt(bonus)}`;
+  $('sptime').textContent = passed ? (left > 0 ? 'done in ' + fmtT(el) : 'ran out') : left > 0 ? fmtT(left) + ' left' : 'ran out';
 }
 function updatePreview() {
   clearTimeout(previewTimer);
@@ -5493,6 +5640,7 @@ function submit() {
       S.streak = 0;
     } else {
       const el = (Date.now() - jobStart) / 1000, fast = el <= par(job);
+      S.job.passEl = el;
       if (attempts === 1) S.streak++; else S.streak = 0;
       S.best = Math.max(S.best, S.streak);
       const before = stars(job.tier);
@@ -5510,6 +5658,7 @@ function submit() {
         evNote = evJobDone(ok, extra, note);
       }
       S.m += pay; S.earned += pay; if (!spent) S.done[k]++, S.jobsDone++;
+      if (pay > 0) { const mo = $('money'); mo.classList.remove('bump'); void mo.offsetWidth; mo.classList.add('bump'); }
       if (firstBoss) S.boss[k] = 1;
       const add = sf * (isBoss ? 3 : evWeight);
       if (perfect) S.pj[k]++, S.pw[k] += add;
@@ -5739,7 +5888,7 @@ const tourSteps = () => {
     { el: '#src', title: 'Your LaTeX', text: 'Type your LaTeX here. Tab indents (select several lines to indent them all), Shift+Tab takes it back, and Enter keeps the indent of the line you were on.' },
     { el: '#mine', title: 'Your preview', text: 'This updates as you type, right under the target and at the same width, so you can compare them line by line before you hand it in. Check is free: it looks for broken LaTeX and small typos in ordinary text, like the where the client has The, but never says whether your LaTeX matches. It turns green when your version passes.' },
     { el: '#submit', title: 'Hand it in', text: 'Press this or Ctrl+Enter. If it matches, you get paid and can move to the next job. If not, it tells you what\'s different. Wrong tries cost nothing, apart from breaking your streak.' },
-    { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Finish within the time shown for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more. If the only thing wrong is a small typo in ordinary text, you get one free fix that doesn\'t count against you.' },
+    { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Hand in a correct answer before the bar under it runs out for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more. If the only thing wrong is a small typo in ordinary text, you get one free fix that doesn\'t count against you.' },
     { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
     { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long document that uses everything in that skill plus some earlier ones, with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill. Every attempt is a new version, and you get ${C.BOSS_TRIES} hand-ins per version. The first win pays ${C.BOSS_JOBS} jobs' worth and a trophy. You never need a boss to move on.` },
     { el: '#ovbtn', title: 'Skill overview', text: 'Every skill has an overview of all the commands its jobs use, each with what you type and how it prints. It\'s offered when you start a skill, and this button opens it again.' },
