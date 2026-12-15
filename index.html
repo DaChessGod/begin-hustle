@@ -242,6 +242,9 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
 .ovitem .num { color: var(--muted); font: 12px var(--mono); margin-right: 6px; }
 .ov .uses { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 @media (max-width: 700px) { .ovitem { grid-template-columns: 1fr; } }
+.banner.ev { border-left-color: #e0a100; }
+.brief ol.notes { margin: 6px 0 0; padding-left: 1.4em; font-size: 14px; color: var(--muted); }
+.brief ol.notes li { margin: 2px 0; list-style: none; margin-left: -1.4em; }
 .banner .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 #tourveil { position: fixed; inset: 0; z-index: 50; }
 #tourveil.dim { background: rgba(10, 12, 16, .62); }
@@ -282,7 +285,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
 <header class="top">
   <div class="brand">Typeset <i>&amp;</i> Co.</div>
   <div class="money" id="money">R 0</div>
-  <div class="rate" id="rate">R 0 per second</div>
+  <div class="rate" id="rate">Retainers R 0 a minute</div>
   <div class="stars" id="stars"></div>
   <div class="sp"></div>
   <button class="iconbtn" id="tourbtn" title="Take the tour again">Tour</button>
@@ -294,6 +297,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
   <section>
     <div id="touroffer" class="banner hidden"></div>
     <div id="away" class="banner hidden"></div>
+    <div id="evbanner" class="banner ev hidden"></div>
     <div id="newtier" class="banner hidden"></div>
     <div id="ovoffer" class="banner hidden"></div>
     <div class="card ov hidden" id="ovcard"></div>
@@ -327,7 +331,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
       </div>
       <div class="btns">
         <button class="btn primary" id="submit">Hand it in <span class="kbd">Ctrl+Enter</span></button>
-        <button class="btn" id="check" title="Free. Looks for broken LaTeX only, not whether it matches.">Check LaTeX</button>
+        <button class="btn" id="check" title="Free. Looks for broken LaTeX and small typos in ordinary text, not whether your LaTeX matches.">Check</button>
         <button class="btn" id="hint">Hint</button>
         <button class="btn" id="reset">Clear</button>
         <button class="btn" id="answer">Show answer</button>
@@ -342,8 +346,8 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="skills" aria-selected="true">Skills</button>
         <button class="tab" role="tab" data-tab="manual" aria-selected="false">Manual</button>
-        <button class="tab" role="tab" data-tab="hire" aria-selected="false">Hire</button>
         <button class="tab" role="tab" data-tab="shop" aria-selected="false">Upgrades</button>
+        <button class="tab" role="tab" data-tab="events" aria-selected="false">Events</button>
         <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
       </div>
       <div id="pane"></div>
@@ -2083,6 +2087,132 @@ function syntaxCheck(src, job) {
   return { ok: true, msgs: [], tips: [...r.warnings, ...lint(src).filter(t => !/\$\$/.test(t))], ptrs };
 }
 
+// ---------- plain-text typo scan (for Check) ----------
+// Pulls the ordinary words and full stops/commas out of LaTeX source, skipping commands, their
+// keys and options, maths, code and typewriter text. Target and yours go through the same steps,
+// so only words that are plain text on both sides can ever be compared.
+const TS_SKIP = { begin: 1, end: 1, label: 1, ref: 1, eqref: 1, pageref: 1, autoref: 1, cref: 1, Cref: 1, cite: 1, citep: 1, citet: 1, nocite: 1, url: 1, href: 1, texttt: 1, path: 1, includegraphics: 1, input: 1, include: 1, usepackage: 1, documentclass: 1, bibliographystyle: 1, bibliography: 1, hspace: 1, vspace: 1, setlength: 2, addtolength: 2, setcounter: 2, color: 1, textcolor: 1, colorbox: 1, fcolorbox: 2, pagecolor: 1, cellcolor: 1, rowcolor: 1, columncolor: 1, definecolor: 3, bibitem: 1, newcommand: 2, renewcommand: 2, providecommand: 2, DeclareMathOperator: 2, newtheorem: 2, newenvironment: 3, renewenvironment: 3, theoremstyle: 1, hypersetup: 1, lstset: 1, multicolumn: 2, multirow: 2, rule: 2, raisebox: 1, resizebox: 2, scalebox: 1, makebox: 0, fontsize: 2, pagestyle: 1, thispagestyle: 1, pagenumbering: 1, geometry: 1, graphicspath: 1, captionsetup: 1, setlist: 1, numberwithin: 2, counterwithin: 2, stepcounter: 1, addcontentsline: 2, mbox: 0, linespread: 1, selectfont: 0 };
+const TS_ENVARGS = { tabular: 1, 'tabular*': 2, tabularx: 2, array: 1, minipage: 1, subfigure: 1, wrapfigure: 2, thebibliography: 1, multicols: 1, longtable: 1, tcolorbox: 0, lstlisting: 0 };
+const TS_RAW = /^(verbatim\*?|lstlisting|Verbatim|minted|equation\*?|align\*?|gather\*?|multline\*?|eqnarray\*?|displaymath|math|tikzpicture|comment|alignat\*?|flalign\*?)$/;
+function textWords(src) {
+  const out = [], n = src.length;
+  let i = 0;
+  const skipSpace = () => { while (i < n && /[ \t\n]/.test(src[i])) i++; };
+  const skipGroup = (open, close) => { // i at open
+    let d = 0;
+    for (; i < n; i++) { const c = src[i]; if (c === '\\') { i++; continue; } if (c === open) d++; else if (c === close && --d === 0) { i++; return; } }
+  };
+  const skipOpt = () => { const j = i; skipSpace(); if (src[i] === '[') skipGroup('[', ']'); else i = j; };
+  const skipArg = () => { const j = i; skipSpace(); if (src[i] === '{') skipGroup('{', '}'); else if (src[i] === '\\') { i++; while (i < n && /[A-Za-z]/.test(src[i])) i++; } else if (i < n && src[i] !== '}') i++; else i = j; };
+  const readArg = () => { skipSpace(); if (src[i] !== '{') return ''; const s = i; skipGroup('{', '}'); return src.slice(s + 1, i - 1).trim(); };
+  while (i < n) {
+    const c = src[i];
+    if (c === '%') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '\\') {
+      const m = /^\\([A-Za-z]+)\*?|^\\(.)/.exec(src.slice(i, i + 40));
+      if (!m) { i++; continue; }
+      i += m[0].length;
+      if (m[2] != null) { // \( \[ \\ \% and friends
+        if (/[0-9.,;:!?]/.test(m[2])) { i--; continue; } // a stray backslash before a digit or full stop: leave the character to be read as text
+        if (m[2] === '(' || m[2] === '[') { const close = m[2] === '(' ? '\\)' : '\\]'; const j = src.indexOf(close, i); i = j < 0 ? n : j + 2; }
+        else if (m[2] === '\\') skipOpt();
+        continue;
+      }
+      const name = m[1];
+      if (name === 'verb' || name === 'lstinline') { skipOpt(); const d = src[i]; if (d === '{') skipGroup('{', '}'); else { const j = src.indexOf(d, i + 1); i = j < 0 ? n : j + 1; } continue; }
+      if (name === 'begin') {
+        const env = readArg();
+        if (TS_RAW.test(env)) { const end = '\\end{' + env + '}'; const j = src.indexOf(end, i); i = j < 0 ? n : j + end.length; continue; }
+        skipOpt(); for (let k = 0; k < (TS_ENVARGS[env] || 0); k++) { skipOpt(); skipArg(); } skipOpt();
+        continue;
+      }
+      if (name === 'end') { readArg(); continue; }
+      skipOpt();
+      const k = TS_SKIP[name];
+      if (k) for (let a = 0; a < k; a++) { skipArg(); skipOpt(); }
+      continue;
+    }
+    if (c === '$') { const dbl = src[i + 1] === '$'; i += dbl ? 2 : 1; while (i < n && !(src[i] === '$' && src[i - 1] !== '\\')) i++; i += dbl ? 2 : 1; continue; }
+    if (/[A-Za-z0-9]/.test(c)) {
+      const s = i;
+      while (i < n && (/[A-Za-z0-9]/.test(src[i]) || (src[i] === "'" && /[A-Za-z]/.test(src[i - 1] || '') && /[A-Za-z]/.test(src[i + 1] || '')))) i++;
+      out.push({ w: src.slice(s, i), at: s, end: i });
+      continue;
+    }
+    if (/[.,;:!?]/.test(c)) { out.push({ w: c, at: i, end: i + 1, p: 1 }); i++; continue; }
+    i++;
+  }
+  return out;
+}
+function tsDist(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j), pp = null;
+  for (let x = 1; x <= a.length; x++) {
+    const cur = [x];
+    for (let y = 1; y <= b.length; y++) {
+      let v = Math.min(prev[y] + 1, cur[y - 1] + 1, prev[y - 1] + (a[x - 1] === b[y - 1] ? 0 : 1));
+      if (pp && x > 1 && y > 1 && a[x - 1] === b[y - 2] && a[x - 2] === b[y - 1]) v = Math.min(v, pp[y - 2] + 1); // swapped letters
+      cur.push(v);
+    }
+    pp = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+// longest common subsequence over tokens, returned as matched index pairs
+function wordLcs(A, B) {
+  const n = A.length, m = B.length;
+  if (n * m > 9e6) return null;
+  const W = m + 1, L = new Uint16Array((n + 1) * W);
+  for (let x = n - 1; x >= 0; x--) for (let y = m - 1; y >= 0; y--)
+    L[x * W + y] = A[x].w === B[y].w ? L[(x + 1) * W + y + 1] + 1 : Math.max(L[(x + 1) * W + y], L[x * W + y + 1]);
+  const pairs = []; let x = 0, y = 0;
+  while (x < n && y < m) { if (A[x].w === B[y].w) { pairs.push([x, y]); x++; y++; } else if (L[(x + 1) * W + y] >= L[x * W + y + 1]) x++; else y++; }
+  return { pairs, score: L[0] };
+}
+const PNAME = { '.': 'full stop', ',': 'comma', ';': 'semicolon', ':': 'colon', '!': 'exclamation mark', '?': 'question mark' };
+// small slips in ordinary text: a wrong capital, one or two letters off, a missing or extra full stop or comma
+function typoScan(src, job) {
+  if (!job || job.mode === 'bib') return [];
+  const U = textWords(src); if (!U.length) return [];
+  let best = null;
+  for (const t of [].concat(job.answer || job.target)) {
+    if (typeof t !== 'string') continue;
+    const T = textWords(t), r = wordLcs(T, U);
+    if (r && (!best || r.score > best.r.score)) best = { T, r, ts: t };
+  }
+  if (!best) return [];
+  const { T, r, ts } = best, lineOf = p => src.slice(0, p).split('\n').length, q = s => '“' + s + '”';
+  const found = [], anchors = [[-1, -1], ...r.pairs, [T.length, U.length]];
+  for (let a = 0; a + 1 < anchors.length; a++) {
+    const [t0, u0] = anchors[a], [t1, u1] = anchors[a + 1];
+    const tg = T.slice(t0 + 1, t1), ug = U.slice(u0 + 1, u1);
+    if (!tg.length && !ug.length) continue;
+    const prevU = u0 >= 0 ? U[u0] : null, nextU = u1 < U.length ? U[u1] : null;
+    // one punctuation mark missing, extra or swapped, between words that match
+    if (tg.length + ug.length <= 2 && tg.every(x => x.p) && ug.every(x => x.p) && tg.length <= 1 && ug.length <= 1) {
+      // if LaTeX sits right there (a backslash, a comment, maths), the slip is a LaTeX one: say nothing
+      if (ug.length && (src[ug[0].at - 1] === '\\' || /^\s*\]/.test(src.slice(ug[0].end, ug[0].end + 4)))) continue;
+      if (!ug.length && prevU && /[\\%${]/.test(src.slice(prevU.end, nextU ? nextU.at : src.length).split('\n')[0])) continue;
+      const plainGap = (str, a, b) => /^[\s}]*$/.test(str.slice(a, b));
+      if (tg.length && !(t0 >= 0 && plainGap(ts, T[t0].end, tg[0].at))) continue; // the client's mark must follow a word directly
+      if (ug.length && prevU && !plainGap(src, prevU.end, ug[0].at) && !(nextU && /^[\s{]*$/.test(src.slice(ug[0].end, nextU.at)))) continue;
+      if (tg.length && !ug.length && prevU && !prevU.p) found.push({ line: lineOf(prevU.end), at: prevU.end, msg: `a ${PNAME[tg[0].w]} is missing after ${q(prevU.w)}` });
+      else if (!tg.length && ug.length && prevU && !prevU.p) found.push({ line: lineOf(ug[0].at), at: ug[0].at, len: 1, msg: `there's an extra ${PNAME[ug[0].w]} after ${q(prevU.w)}` });
+      else if (!tg.length && ug.length && nextU && !nextU.p) found.push({ line: lineOf(ug[0].at), at: ug[0].at, len: 1, msg: `there's an extra ${PNAME[ug[0].w]} before ${q(nextU.w)}` });
+      else if (tg.length && ug.length) found.push({ line: lineOf(ug[0].at), at: ug[0].at, len: 1, msg: `the ${PNAME[ug[0].w]} after ${prevU ? q(prevU.w) : 'the start'} should be a ${PNAME[tg[0].w]}` });
+      continue;
+    }
+    // the same number of words on both sides, each pair either equal or a near spelling
+    const tw = tg.filter(x => !x.p), uw = ug.filter(x => !x.p);
+    if (!tw.length || tw.length !== uw.length || tw.length > 3 || tg.length - tw.length !== ug.length - uw.length) continue;
+    const pairs = tw.map((x, k) => [x, uw[k]]);
+    const close = ([x, y]) => x.w === y.w || x.w.toLowerCase() === y.w.toLowerCase() || (Math.min(x.w.length, y.w.length) >= 3 && tsDist(x.w.toLowerCase(), y.w.toLowerCase(), 2) <= (Math.max(x.w.length, y.w.length) >= 7 ? 2 : 1));
+    if (!pairs.every(close)) continue;
+    for (const [x, y] of pairs) if (x.w !== y.w) found.push({ line: lineOf(y.at), at: y.at, len: y.w.length, msg: `you have ${q(y.w)} where the client has ${q(x.w)}` });
+  }
+  return found;
+}
+
 // ---------- checking ----------
 const targetCache = new Map();
 function compileTarget(src, opts) {
@@ -2349,7 +2479,7 @@ function pointers(src, job) {
   return [...new Set(out)].slice(0, 3);
 }
 
-const API = { markDiff, pointers, syntaxCheck, indentUnit, compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
+const API = { markDiff, pointers, syntaxCheck, typoScan, textWords, indentUnit, compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexEngine = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -3508,9 +3638,128 @@ Table~\\ref{tab:prem} and Equation~\\eqref{eq:prem} give the rates used in Secti
     bib: true,
     requires: [req('\\\\ref\\s*\\{', 'Use \\ref for the numbers.', 2), req('\\\\eqref\\s*\\{', 'Use \\eqref for the equation.'), req('\\\\cite\\s*\\{', 'Use \\cite for the reference.')] }
 };
+// ---------- putting several jobs into one document: combo jobs and bosses ----------
+// What a piece of LaTeX "uses": environments, commands, escapes and typing tricks.
+function texTokens(src) {
+  const out = new Set(), s = String(src);
+  for (const m of s.matchAll(/\\begin\s*\{([^}]+)\}/g)) out.add('env:' + m[1]);
+  for (const m of s.matchAll(/\\([A-Za-z]+\*?)/g)) if (!/^(begin|end)$/.test(m[1])) out.add('\\' + m[1]);
+  for (const m of s.matchAll(/\\([%&$#_{}])/g)) out.add('\\' + m[1]);
+  if (/\\\[/.test(s)) out.add('\\[');
+  if (/(?<!\\)\$/.test(s)) out.add('$');
+  if (/(?<!-)---(?!-)/.test(s)) out.add('---'); else if (/(?<!-)--(?!-)/.test(s)) out.add('--');
+  if (/``/.test(s)) out.add('``');
+  if (/(?<!\\)~/.test(s)) out.add('~');
+  if (/\\\\/.test(s)) out.add('\\\\');
+  return out;
+}
+const pieceSrc = j => [].concat(j.answer || j.target)[0];
+// a job that can sit inside a bigger document
+const pieceOK = j => j && j.mode !== 'bib' && !Array.isArray(j.target) && !j.spec && !/The log says/.test(j.brief || '') && !/\\documentclass|\\begin\{document\}/.test(pieceSrc(j));
+// every way a skill makes jobs, and how often each one uses each command (sampled once, then kept)
+const SRCIDX = {};
+function sources(k) {
+  if (SRCIDX[k]) return SRCIDX[k];
+  const t = TIERS[k], pools = MORE[t.id] || {}, list = [{ f: t.base, n: 120 }];
+  for (const st of ['g', 'q']) for (const f of pools[st] || []) list.push({ f: () => natJob(f()), n: 5 });
+  const toks = new Set(), out = [];
+  for (const s of list) {
+    const fr = new Map(); let ok = 0;
+    for (let i = 0; i < s.n; i++) { let j; try { j = s.f(); } catch (e) { continue; } if (!pieceOK(j)) continue; ok++; for (const x of texTokens(pieceSrc(j))) fr.set(x, (fr.get(x) || 0) + 1); }
+    if (ok) { for (const [x, n] of fr) { fr.set(x, n / ok); toks.add(x); } out.push({ f: s.f, fr }); }
+  }
+  SRCIDX[k] = { list: out, toks };
+  return SRCIDX[k];
+}
+// what a skill teaches: one entry per overview item, holding the commands that item brings in (ones no earlier overview has)
+const OWNIDX = {};
+const ovItems = k => { const O = (typeof window !== 'undefined' && window.TexOverview) || (typeof require === 'function' ? require('./overview.js') : null); return O && O.OV[k] ? O.OV[k].items : []; };
+function ownItems(k) {
+  if (OWNIDX[k]) return OWNIDX[k];
+  const before = new Set(); for (let i = 0; i < k; i++) for (const it of ovItems(i)) for (const x of texTokens(it[0])) before.add(x);
+  const can = sources(k).toks, items = [], seen = new Set();
+  for (const it of ovItems(k)) {
+    const own = [...texTokens(it[0])].filter(x => !before.has(x) && can.has(x));
+    const key = own.slice().sort().join(' ');
+    if (own.length && !seen.has(key)) { seen.add(key); items.push(new Set(own)); }
+    for (const x of texTokens(it[0])) before.add(x); // a later item that only repeats these adds nothing new
+  }
+  OWNIDX[k] = items;
+  return items;
+}
+const labelsOf = s => [...String(s).matchAll(/\\label\s*\{([^}]*)\}/g)].map(m => m[1]);
+const defsOf = s => [...String(s).matchAll(/\\(?:re)?newcommand\s*\{?\s*(\\[A-Za-z]+)|\\DeclareMathOperator\*?\s*\{?\s*(\\[A-Za-z]+)|\\newtheorem\s*\{([^}]+)\}|\\newenvironment\s*\{([^}]+)\}/g)].map(m => m[1] || m[2] || m[3] || m[4]);
+const fits = (j, parts) => {
+  const s = pieceSrc(j), L = new Set(parts.flatMap(p => labelsOf(pieceSrc(p)))), D = new Set(parts.flatMap(p => defsOf(pieceSrc(p))));
+  return !labelsOf(s).some(x => L.has(x)) && !defsOf(s).some(x => D.has(x)) && !parts.some(p => p.start === j.start);
+};
+// put the parts into one document; parts that refer to numbers go first so the client's numbers still line up
+function combine(parts, extra) {
+  const refy = p => /\\(ref|eqref|cite\w*)\s*\{/.test(pieceSrc(p)) ? 1 : 0;
+  parts = parts.slice().sort((a, b) => refy(b) - refy(a));
+  const many = parts.length > 1;
+  const j = Object.assign({
+    start: parts.map((p, i) => (many ? `── part ${i + 1} ──\n` : '') + p.start).join('\n\n'),
+    target: parts.map(p => p.target).join('\n\n'),
+    requires: [].concat(...parts.map(p => p.requires || [])),
+    forbids: [].concat(...parts.map(p => p.forbids || [])),
+    hint: parts.map(p => firstLine(p.hint || '')).filter(Boolean).join(' Then: '),
+    notes: parts.map(p => (extra && extra.boss && !(p.requires || []).length && !(p.forbids || []).length) ? '' : (p.brief || '').replace(/\s+/g, ' ').trim()),
+    parts: parts.length
+  }, extra || {});
+  if (parts.some(p => p.answer)) j.answer = parts.map(p => p.answer || p.target).join('\n\n');
+  if (parts.some(p => p.bib)) j.bib = libEntries();
+  return j;
+}
+// a combo job: two or three different things from the same skill in one document
+function comboJob(id) {
+  const k = TIERS.findIndex(t => t.id === id); if (k < 0) return null;
+  const parts = [], n = Math.random() < 0.3 ? 3 : 2;
+  for (let tries = 0; tries < 12 && parts.length < n; tries++) {
+    const j = natJob(TIERS[k].base()); if (!pieceOK(j) || !fits(j, parts)) continue;
+    const used = new Set(parts.flatMap(p => [...texTokens(pieceSrc(p))]));
+    const own = [...texTokens(pieceSrc(j))].filter(x => ownItems(k).some(it => it.has(x)));
+    if (parts.length && own.length && own.every(x => used.has(x)) && tries < 8) continue; // want something new in each part
+    parts.push(j);
+  }
+  if (parts.length < 2) return null;
+  return combine(parts, { style: 'combo', chip: STYLE.combo.chip, drafthead: STYLE.combo.head, brief: `${parts.length} pieces for one client, in one document. Do them in this order.` });
+}
+// a bundle (office event): one piece each from three skills you know, newest first
+function bundleJob(maxK) {
+  const ks = [maxK].concat(TIERS.slice(0, maxK).map((t, i) => i).sort(() => Math.random() - 0.5).slice(0, 2)), parts = [];
+  for (const k of ks) for (let tries = 0; tries < 8; tries++) { const j = natJob(TIERS[k].base()); if (pieceOK(j) && fits(j, parts)) { parts.push(j); break; } }
+  if (parts.length < 2) return null;
+  return combine(parts, { style: 'bundle', chip: '📦 Bundle', drafthead: STYLE.combo.head, brief: `Bundle job: ${parts.length} pieces from different skills, in one document. Do them in this order.` });
+}
+// a boss: a fresh document every time that touches every item in the skill's overview, plus some earlier skills
 function bossJob(id) {
-  const b = BOSS[id]; if (!b) return null;
-  return { boss: true, title: b.title, brief: `Boss job: ${b.title}. One long, tricky document with no hints. Take your time.`, start: b.start, target: b.target, requires: b.requires || [], bib: b.bib ? libEntries() : undefined, hint: '' };
+  const k = TIERS.findIndex(t => t.id === id), b = BOSS[id]; if (k < 0 || !b) return null;
+  const items = ownItems(k), src = sources(k).list, parts = [];
+  let left = items.slice();
+  const covers = (toks, it) => [...it].some(x => toks.has(x));
+  for (let tries = 0; tries < 36 && left.length && parts.length < 13; tries++) {
+    const scored = src.map(s => ({ s, v: left.reduce((a, it) => a + Math.max(0, ...[...it].map(x => s.fr.get(x) || 0)), 0) * (0.85 + Math.random() * 0.3) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+    if (!scored.length) break;
+    const pickS = scored[Math.floor(Math.random() * Math.min(2, scored.length))].s;
+    // make a few from that source and keep the one that covers the most of what's left (shorter wins a tie)
+    let best = null, bestN = 0;
+    for (let g = 0; g < 14; g++) {
+      let j; try { j = pickS.f(); } catch (e) { continue; }
+      if (!pieceOK(j) || !fits(j, parts)) continue;
+      const tk = texTokens(pieceSrc(j)), n = left.filter(it => covers(tk, it)).length;
+      if (n > bestN || (n === bestN && n && pieceSrc(j).length < pieceSrc(best).length)) { best = j; bestN = n; }
+    }
+    if (!best) continue;
+    const tk = texTokens(pieceSrc(best));
+    parts.push(best); left = left.filter(it => !covers(tk, it));
+  }
+  for (let g = 0; g < 30 && parts.length < 4; g++) { const j = natJob(TIERS[k].base()); if (pieceOK(j) && fits(j, parts)) parts.push(j); }
+  // one or two pieces from earlier skills
+  const earlier = TIERS.slice(0, k).map((t, i) => i).sort(() => Math.random() - 0.5).slice(0, k > 2 ? 2 : k);
+  for (const e of earlier) for (let tries = 0; tries < 6; tries++) { const j = natJob(TIERS[e].base()); if (pieceOK(j) && fits(j, parts)) { parts.push(j); break; } }
+  const mixed = parts.sort(() => Math.random() - 0.5);
+  return combine(mixed, { boss: true, title: b.title, drafthead: 'The client\'s draft (the ── part ── lines only mark where each part starts; don\'t type them)', brief: `Boss job: ${b.title}. One long document in ${mixed.length} parts that uses everything in this skill, plus some earlier skills. No hints and no answer, and every attempt is a new version. The client's notes for each part:`, hint: '', covers: items.length - left.length, of: items.length });
 }
 
 // ---------- more job types: edge cases, spec-only jobs and one-offs for every skill ----------
@@ -4049,7 +4298,8 @@ const STYLE = {
   s: { chip: '📋 Spec only', head: 'The spec' },
   mix: { chip: '🔀 Mixed', head: 'The draft' },
   q: { chip: '✨ One-off', head: null },
-  g: { chip: '⚠ Edge case', head: null }
+  g: { chip: '⚠ Edge case', head: null },
+  combo: { chip: '🧩 Combo', head: 'The draft (the ── part ── lines only mark the parts; don\'t type them)' }
 };
 function bugJob(job, kind) {
   const b = plantBug(job, kind); if (!b) return null;
@@ -4293,7 +4543,7 @@ const BOOKJOBS = {
 };
 for (const id in BOOKJOBS) for (const st in BOOKJOBS[id]) { MORE[id] = MORE[id] || {}; MORE[id][st] = (MORE[id][st] || []).concat(BOOKJOBS[id][st]); }
 
-const DECK = ['base', 'base', 'base', 'base', 'base', 'g', 'g', 'g', 'fix', 'spot', 's', 'q', 'mix'];
+const DECK = ['base', 'base', 'base', 'base', 'combo', 'combo', 'g', 'g', 'g', 'fix', 'spot', 's', 'q', 'mix'];
 function styledGen(id, base, tiers) {
   const pools = MORE[id] || {};
   for (let tries = 0; tries < 4; tries++) {
@@ -4304,6 +4554,7 @@ function styledGen(id, base, tiers) {
       const j = natJob(pickT(`more:${id}:${st}`, arr)());
       return Object.assign(j, { style: st, chip: STYLE[st].chip, drafthead: j.drafthead || STYLE[st].head });
     }
+    if (st === 'combo') { const j = comboJob(id); if (j) return j; continue; }
     const b = base();
     const j = st === 'mix' ? (id === 'esc' ? null : mixJob(id, b, tiers)) : bugJob(b, st);
     if (j) return j;
@@ -4389,36 +4640,41 @@ const TIERS = [
 
 // ---------- economy ----------
 // base pay for one job in each tier, and what unlocking the next tier costs
-const PAY = [3, 6, 10, 16, 26, 42, 66, 104, 160, 245, 375, 570, 860, 1300, 1950, 3200];
-const UNLOCK = [0, 90, 260, 620, 1400, 3000, 6200, 12500, 25000, 50000, 98000, 190000, 370000, 720000, 1400000, 2800000];
+// pay per job (before stars and upgrades) and the price of each skill. Tuned with a pacing model:
+// about 4 hours of steady play to reach thesis mode, held back by practice more than money.
+const PAY = [36, 72, 120, 192, 312, 504, 792, 1248, 1920, 2940, 4500, 6840, 10320, 15600, 23400, 38400];
+const UNLOCK = [0, 320, 670, 1600, 2800, 5700, 9900, 16000, 33000, 54000, 92000, 160000, 270000, 430000, 720000, 1200000];
 const NEED = [0, 8, 8, 10, 10, 12, 12, 12, 14, 14, 14, 15, 15, 15, 15, 15]; // correct jobs in the previous tier
 const STARS = [5, 15, 30, 60]; // correct jobs for each mastery star
-// one-off reward for the first win against each skill's boss: half the next skill's price.
-// Skills are held back by practice counts more than money, so this can't skip practice.
-const BOSS_PAY = UNLOCK.map((u, k) => { const v = (k < UNLOCK.length - 1 ? UNLOCK[k + 1] : UNLOCK[k] * 2) * 0.5; const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; });
-const HELPERS = [
-  { id: 'coffee', name: 'Coffee machine', rate: 0.15, cost: 20, tier: 0, note: 'Keeps everyone typing.' },
-  { id: 'intern', name: 'Intern', rate: 0.75, cost: 150, tier: 1, note: 'Fixes stray % signs all day.' },
-  { id: 'proof', name: 'Proofreader', rate: 3.5, cost: 1300, tier: 3, note: 'Catches typos in lists and headings.' },
-  { id: 'setter', name: 'Typesetter', rate: 17.5, cost: 12000, tier: 5, note: 'Turns ASCII maths into real maths.' },
-  { id: 'templ', name: 'Template library', rate: 85, cost: 110000, tier: 8, note: 'Reusable preambles for every client.' },
-  { id: 'farm', name: 'Compile server', rate: 425, cost: 1000000, tier: 11, note: 'Builds PDFs around the clock.' },
-  { id: 'journal', name: 'Journal contract', rate: 2100, cost: 9000000, tier: 14, note: 'A standing deal with an actuarial journal.' }
+// the first win against a skill's boss pays this many jobs' worth (at that skill's pay right now); later wins pay BOSS_AGAIN
+const BOSS_JOBS = 30, BOSS_AGAIN = 6, BOSS_TRIES = 3;
+// retainers: a job passed perfectly (first hand-in, no hint) earns RET of its skill's pay every second, scaled by speed,
+// and the total fades by half every RET_HALF seconds unless you keep adding perfect jobs
+const RET = 0.01 / 60, RET_HALF = 3600;
+// upgrades: small steps, more of them open as you learn skills. Each level opens at a skill and costs a share of the next skill's price.
+const SHOP = [
+  { id: 'kbd', name: 'Better keyboard', eff: 'pay', sc: 0.3, unit: '% more pay for every job', lv: [[0, .05], [2, .06], [4, .07], [6, .08], [8, .09], [10, .1], [12, .11], [14, .12]] },
+  { id: 'care', name: 'Client care', eff: 'ret', sc: 0.25, unit: '% more from retainers', lv: [[1, .1], [3, .1], [5, .1], [7, .1], [9, .1], [11, .1], [13, .1]] },
+  { id: 'file', name: 'Filing system', eff: 'fade', sc: 0.2, unit: '% slower fading for retainers', lv: [[2, .2], [5, .2], [8, .2], [11, .2], [14, .2]] },
+  { id: 'mon', name: 'Second monitor', eff: 'par', sc: 0.2, unit: '% more time for the speed bonus', lv: [[3, .1], [7, .1], [11, .1]] },
+  { id: 'mentor', name: 'Senior mentor', eff: 'hint', sc: 0.15, unit: ' points less pay lost to a hint', lv: [[4, .1], [8, .1], [12, .05]] },
+  { id: 'night', name: 'Night shift', eff: 'away', sc: 0.15, unit: ' points more of your retainers while you\'re away', lv: [[5, .1], [10, .1]] },
+  { id: 'ref', name: 'Referral network', eff: 'streak', sc: 0.25, unit: ' points higher cap on the streak bonus', lv: [[6, .15], [12, .15]] }
 ];
-const UPGRADES = [
-  { id: 'kbd', name: 'Mechanical keyboard', cost: 60, tier: 0, desc: 'Jobs pay 25% more.', pay: 1.25 },
-  { id: 'mug', name: 'Bigger coffee mug', cost: 400, tier: 1, desc: 'Helpers and perfect jobs earn twice as much.', help: 2 },
-  { id: 'mon', name: 'Second monitor', cost: 2500, tier: 3, desc: 'Par times 20% longer, so speed bonuses are easier.', par: 1.2 },
-  { id: 'mentor', name: 'Senior mentor', cost: 9000, tier: 5, desc: 'Hints only cut pay by 25% instead of 50%.', hint: 0.75 },
-  { id: 'style', name: 'House style guide', cost: 40000, tier: 7, desc: 'Jobs pay 50% more.', pay: 1.5 },
-  { id: 'ergo', name: 'Standing desk', cost: 150000, tier: 9, desc: 'Helpers and perfect jobs earn three times as much.', help: 3 },
-  { id: 'rep', name: 'Industry reputation', cost: 900000, tier: 12, desc: 'Jobs pay double.', pay: 2 },
-  { id: 'night', name: 'Night shift', cost: 5000000, tier: 14, desc: 'Away earnings capped at 6 hours instead of 2.', away: 6 }
+const lvCost = (line, i) => { const t = line.lv[i][0], u = t < UNLOCK.length - 1 ? UNLOCK[t + 1] : UNLOCK[t] * 2, v = line.sc * u; const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return Math.round(v / p) * p; };
+// office events: one at a time, between jobs, from the third skill on, a few minutes of play apart
+const EVENTS = [
+  { id: 'rush', name: 'Rush order', icon: '⏱', from: 2, text: 'A client needs three jobs back to back. Each one you pass on the first hand-in pays double.', jobs: 3 },
+  { id: 'old', name: 'An old client is back', icon: '📁', from: 2, text: 'A client from an earlier skill wants another job: {skill}. It pays like your current skill and counts toward that skill\'s stars.', jobs: 1 },
+  { id: 'picky', name: 'Picky editor', icon: '🧐', from: 3, text: 'The next job pays triple and counts as two perfect jobs if you get it perfect (first hand-in, no hint). Any mistake and it pays half.', jobs: 1 },
+  { id: 'deadline', name: 'Tight deadline', icon: '⏰', from: 3, text: 'Finish the next job inside its speed-bonus time on the first hand-in and it pays 3× instead of 1.5×.', jobs: 1 },
+  { id: 'bundle', name: 'Bundle job', icon: '📦', from: 4, text: 'One document with pieces from three skills you know. It pays four jobs\' worth.', jobs: 1 }
 ];
-
-// a job passed on the first hand-in, with no hint, keeps earning this share of its skill's pay every second
-const JOB_PASSIVE = 0.06;
-const API = { TIERS, PAY, UNLOCK, NEED, STARS, BOSS_PAY, BOSS_AFTER: 5, JOB_PASSIVE, HELPERS, UPGRADES, LIB: libEntries(), int, pick, MORE, STYLE, plantBug };
+const EVENT_GAP = [360, 600]; // seconds of play between events
+// the old helpers and upgrades, kept only to refund saves from before they were removed
+const OLD_HELPERS = { coffee: 20, intern: 150, proof: 1300, setter: 12000, templ: 110000, farm: 1000000, journal: 9000000 };
+const OLD_UPGRADES = { kbd: 60, mug: 400, mon: 2500, mentor: 9000, style: 40000, ergo: 150000, rep: 900000, night: 5000000 };
+const API = { _own: k => ownItems(k), TIERS, PAY, UNLOCK, NEED, STARS, BOSS_JOBS, BOSS_AGAIN, BOSS_TRIES, BOSS_AFTER: 5, RET, RET_HALF, SHOP, lvCost, EVENTS, EVENT_GAP, OLD_HELPERS, OLD_UPGRADES, combine, pieceOK, fits, bundleJob, LIB: libEntries(), int, pick, MORE, STYLE, plantBug };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexContent = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4713,10 +4969,9 @@ function slotInfo() {
 function setSlotInfo(x) { try { localStorage.setItem(SLOTS, JSON.stringify(x)); } catch (e) { } }
 let SAVE = slotKey(slotInfo().active);
 const N = C.TIERS.length;
-const AWAY_RATE = 0.5;
 
 // ---------- state ----------
-const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0), pw: Array(N).fill(0) });
+const fresh = () => ({ v: 3, lv: {}, ev: { next: 0, pending: null, active: null, log: [] }, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0), pw: Array(N).fill(0) });
 let S;
 
 let isNew = false;
@@ -4728,7 +4983,16 @@ function load(hot) {
   S = Object.assign(fresh(), s || {});
   if (old && S.job) S.job = null; // saves from before the empty-editor change get a fresh job
   if (S.job && S.job.j && /textasciicircum|textasciitilde|textbackslash|\^\{\w\}/.test(String(S.job.j.target))) S.job = null; // retired caret jobs
-  S.v = 2;
+  if (s && !(s.v >= 3)) {
+    // helpers and the old one-off upgrades are gone: hand back what they cost
+    let refund = 0;
+    for (const id in (s.h || {})) { const c0 = C.OLD_HELPERS[id] || 0; for (let i = 0; i < s.h[id]; i++) refund += Math.ceil(c0 * Math.pow(1.15, i)); }
+    for (const id in (s.u || {})) if (s.u[id]) refund += C.OLD_UPGRADES[id] || 0;
+    S.h = {}; S.u = {}; S.m += refund; if (refund) S.refund = refund;
+  }
+  if (!S.lv) S.lv = {};
+  if (!S.ev || !Array.isArray(S.ev.log)) S.ev = { next: 0, pending: null, active: null, log: [] };
+  S.v = 3;
   while (S.done.length < N) S.done.push(0);
   while (S.tries.length < N) S.tries.push(0);
   if (!Array.isArray(S.pj)) S.pj = []; while (S.pj.length < N) S.pj.push(0);
@@ -4737,23 +5001,28 @@ function load(hot) {
 function save() { if (!S) return; S.last = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
 
 // ---------- economy ----------
-const up = (k) => C.UPGRADES.filter(u => S.u[u.id]).reduce((a, u) => u[k] ? (k === 'away' || k === 'hint' ? u[k] : a * u[k]) : a, k === 'away' ? 2 : k === 'hint' ? 0.5 : 1);
+const lvl = id => S.lv[id] || 0;
+const eff = e => C.SHOP.filter(l => l.eff === e).reduce((a, l) => a + l.lv.slice(0, lvl(l.id)).reduce((x, v) => x + v[1], 0), 0);
+const up = k => k === 'pay' ? C.SHOP.find(l => l.id === 'kbd').lv.slice(0, lvl('kbd')).reduce((a, v) => a * (1 + v[1]), 1)
+  : k === 'par' ? 1 + eff('par') : k === 'hint' ? 0.5 + eff('hint') : k === 'away' ? 0.5 + eff('away') : k === 'streak' ? 0.5 + eff('streak')
+  : k === 'ret' ? 1 + eff('ret') : k === 'half' ? C.RET_HALF * (1 + eff('fade')) : 1;
 const MAXSTARS = C.STARS.length + 1; // four for job counts, one for beating the skill's boss
 const stars = k => C.STARS.filter(s => S.done[k] >= s).length + (S.boss[k] ? 1 : 0);
 const totalStars = () => S.done.reduce((a, _, k) => a + stars(k), 0);
 const repMult = () => 1 + 0.02 * totalStars();
-const perfEach = k => C.PAY[k] * C.JOB_PASSIVE * (1 + 0.2 * stars(k)) * up('help') * repMult(); // per perfect job, per second
-const helperRate = () => C.HELPERS.reduce((a, h) => a + (S.h[h.id] || 0) * h.rate, 0) * up('help') * repMult();
+const perfEach = k => C.PAY[k] * C.RET * (1 + 0.2 * stars(k)) * up('ret') * repMult(); // per perfect job, per second
 const perfRate = () => S.pw.reduce((a, n, k) => a + n * perfEach(k), 0);
-// a perfect job's share of passive income goes by speed: par time = 1x, twice as fast = 1.5x (most), twice as slow = 0.5x (least)
+// a perfect job's share of retainers goes by speed: par time = 1x, twice as fast = 1.5x (most), twice as slow = 0.5x (least)
 const speedFactor = (el, pr) => Math.round(Math.max(0.5, Math.min(1.5, pr / Math.max(el, 1))) * 20) / 20;
-const rate = () => helperRate() + perfRate();
-const hcost = h => Math.ceil(h.cost * Math.pow(1.15, S.h[h.id] || 0));
-const streakMult = () => 1 + Math.min(0.5, 0.05 * S.streak);
+const rate = () => perfRate();
+const perMin = x => fmt(x * 60) + ' a minute';
+const fadeBy = dt => { const f = Math.pow(0.5, dt / up('half')); for (let k = 0; k < N; k++) S.pw[k] *= f; };
+const halfText = () => { const m = Math.round(up('half') / 60); return m >= 120 && m % 60 === 0 ? (m / 60) + ' hours' : m + ' minutes'; };
+const streakMult = () => 1 + Math.min(up('streak'), 0.05 * S.streak);
 const trophies = () => Object.keys(S.boss).filter(k => S.boss[k]).length;
 function basePay(k) { return C.PAY[k] * (1 + 0.2 * stars(k)) * up('pay'); }
 const canLearn = k => k < N && S.done[k - 1] >= C.NEED[k];
-const bossReward = k => C.BOSS_PAY[k];
+const bossReward = k => C.BOSS_JOBS * basePay(k);
 const bossOpen = k => S.done[k] >= C.BOSS_AFTER;
 function par(job) { return Math.round((20 + String(job.answer || job.target).length / 1.5) * up('par')); }
 
@@ -4772,15 +5041,71 @@ let indUnit = 2, job = null, jobStart = 0, attempts = 0, hintUsed = false, revea
 
 function newJob(k, want) {
   if (ovOpen) { ovOpen = false; $('ovcard').classList.add('hidden'); $('jobcard').classList.remove('hidden'); }
-  const t = C.TIERS[k];
-  let j;
-  if (want === 'boss' && t.boss && bossOpen(k)) { j = t.boss.make(); j.kind = 'boss'; }
-  else {
+  const t = C.TIERS[k], ev = S.ev.active;
+  let j, payTier = null;
+  if (want === 'boss' && t.boss && bossOpen(k)) {
+    // every attempt is a new version; keep one whose own answer passes (a mix can, rarely, clash)
+    for (let i = 0; i < 6; i++) { j = t.boss.make(); try { if (E.check([].concat(j.answer || j.target)[0], j).pass) break; } catch (e) { } }
+    j.kind = 'boss';
+  } else if (ev && ev.id === 'old' && ev.k != null) {
+    for (let i = 0; i < 6; i++) { j = C.TIERS[ev.k].gen(); if (j.mode !== 'bib') break; }
+    payTier = k; j.ev = 'old'; j.homeTier = k; k = ev.k;
+  } else if (ev && ev.id === 'bundle') {
+    for (let i = 0; i < 6 && !j; i++) { const b = C.bundleJob(k); try { if (b && E.check([].concat(b.answer || b.target)[0], b).pass) j = b; } catch (e) { } }
+    if (!j) j = t.gen(); else { j.ev = 'bundle'; j.payMult = 4; }
+  } else {
     for (let i = 0; i < 20; i++) { j = t.gen(); if (!S.job || !S.job.j || j.target !== S.job.j.target) break; }
+    if (ev && ev.left > 0) j.ev = ev.id;
   }
+  if (j.style === 'combo' && !j.payMult) j.payMult = Math.round(j.parts * 0.8 * 10) / 10;
+  if (payTier != null) j.payTier = payTier;
   j.tier = k; j.client = C.pick(['Jacaranda Life', 'Highveld Re', 'Protea Mutual', 'Karoo General', 'Baobab Assurance', 'Fynbos Health', 'Kudu Reinsurance', 'Marula Pensions', 'Springbok Funeral', 'Aloe Insure', 'a thesis student', 'the CFO\'s office']);
   S.job = { j, src: '', t0: Date.now(), attempts: 0, hintUsed: false, revealed: false };
+  if (!j.ev && j.kind !== 'boss') maybeEvent();
   showJob(); save();
+}
+// ---------- office events ----------
+function maybeEvent() {
+  const ev = S.ev;
+  if (S.tier < 2 || ev.pending || ev.active) return;
+  if (!ev.next) { ev.next = S.played + C.EVENT_GAP[0] * 0.5 + Math.random() * C.EVENT_GAP[0] * 0.5; return; }
+  if (S.played < ev.next) return;
+  const pool = C.EVENTS.filter(e => e.from <= S.tier && (e.id !== 'old' || S.cur > 0));
+  const last = ev.log.length ? ev.log[ev.log.length - 1].id : '';
+  const e = C.pick(pool.filter(x => x.id !== last).length ? pool.filter(x => x.id !== last) : pool);
+  // an old client comes from the learned skill you've practised least
+  let k = null;
+  if (e.id === 'old') { const ks = Array.from({ length: S.cur }, (_, i) => i).filter(i => C.TIERS[i].id !== 'bib' || S.cur < 2); k = ks.sort((a, b) => S.done[a] - S.done[b] + Math.random() * 3 - 1.5)[0]; }
+  ev.pending = { id: e.id, k };
+}
+function evBanner() {
+  const p = S.ev.pending, el = $('evbanner');
+  if (!p) { el.classList.add('hidden'); return; }
+  const e = evDef(p.id);
+  el.innerHTML = `<span>${e.icon} <b>${e.name}.</b> ${E.esc(evText(e, p.k))}</span><span class="acts"><button class="btn small primary" data-ev="take">Take it</button><button class="btn small" data-ev="no">Not now</button></span>`;
+  el.classList.remove('hidden');
+}
+function nextGap() { S.ev.next = S.played + C.EVENT_GAP[0] + Math.random() * (C.EVENT_GAP[1] - C.EVENT_GAP[0]); }
+function evLog(id, outcome, extra) { S.ev.log.push({ t: Date.now(), id, outcome, extra: extra || 0 }); if (S.ev.log.length > 60) S.ev.log.shift(); }
+function evAnswer(take) {
+  const p = S.ev.pending; if (!p) return;
+  S.ev.pending = null;
+  if (!take) { evLog(p.id, 'Declined.'); nextGap(); evBanner(); renderPane(); save(); return; }
+  const e = evDef(p.id);
+  S.ev.active = { id: p.id, k: p.k, left: e.jobs, won: 0, extra: 0 };
+  // swap in the event's job if this one hasn't been started
+  if (untouched() && !passed && job.kind !== 'boss') newJob(S.cur); else if (job && !job.ev && !passed) { S.job.j.ev = p.id; job.ev = p.id; }
+  evBanner(); paylab(); renderPane(); save();
+}
+// a job that belonged to an event is finished (passed or skipped)
+function evJobDone(ok, extra, note) {
+  const a = S.ev.active; if (!a || !job || job.ev !== a.id) return '';
+  a.left--; if (ok) a.won++; a.extra += extra || 0;
+  const e = evDef(a.id);
+  if (a.left > 0) return note || '';
+  const outcome = e.jobs > 1 ? `${a.won} of ${e.jobs} jobs paid the bonus${a.extra ? `, ${fmt(a.extra)} extra` : ''}.` : (note || (ok ? 'Done.' : 'Missed.')) + (a.extra > 0 ? ` ${fmt(a.extra)} extra.` : '');
+  evLog(a.id, outcome, a.extra); S.ev.active = null; nextGap();
+  return note || '';
 }
 function showJob() {
   const sj = S.job; job = sj.j; attempts = sj.attempts; hintUsed = sj.hintUsed; revealed = sj.revealed; passed = false;
@@ -4788,7 +5113,9 @@ function showJob() {
   $('client').textContent = job.client.replace(/^a /, 'A ').replace(/^the /, 'The ');
   $('tierlab').textContent = '· ' + C.TIERS[job.tier].name;
   modebar();
-  $('brief').innerHTML = (job.chip ? `<span class="stylechip">${E.esc(job.chip)}</span> ` : '') + E.esc(job.brief);
+  const notes = (job.notes || []).map((n, i) => n ? `<li><b>Part ${i + 1}:</b> ${E.esc(n)}</li>` : '').join('');
+  $('brief').innerHTML = (job.chip ? `<span class="stylechip">${E.esc(job.chip)}</span> ` : '') + E.esc(job.kind === 'boss' && !notes ? job.brief.replace(/ The client's notes for each part:$/, '') : job.brief) + (notes ? `<ol class="notes">${notes}</ol>` : '');
+  evBanner();
   $('srclab').innerHTML = job.mode === 'bib' ? 'Your BibTeX entry' : 'Your LaTeX';
   $('draftlab').textContent = job.drafthead ? job.drafthead + ' (type it all yourself)' : job.mode === 'bib' ? 'The reference they want in BibTeX' : 'What the client sent (type it all yourself)';
   const dtext = job.mode === 'bib' ? (job.ref || job.start.replace(/^%\s*/, '')) : job.start;
@@ -4813,11 +5140,12 @@ function modebar() {
   if (!t.boss) { el.innerHTML = ''; el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
   if (boss) {
-    el.innerHTML = `<span class="chip boss">Boss: ${E.esc(t.boss.title)}</span><span class="muted small">Optional. No hints and no answer. ${S.boss[k] ? 'You already have this trophy, so a win pays like a normal job.' : `First win pays ${fmt(bossReward(k))} and a trophy.`}</span><button class="btn small" data-mode="practice">Back to normal jobs</button>`;
+    const left = C.BOSS_TRIES - attempts;
+    el.innerHTML = `<span class="chip boss">Boss: ${E.esc(t.boss.title)}</span><span class="muted small">Optional. No hints and no answer. ${passed ? '' : `${plural(Math.max(0, left), 'hand-in')} left for this version. `}${S.boss[k] ? `You have the trophy, so a win pays ${fmt(C.BOSS_AGAIN * basePay(k))}.` : `First win pays ${fmt(bossReward(k))} and a trophy.`}</span>${passed ? `<button class="btn small bossbtn" data-mode="boss">⚔ Try a new version</button>` : ''}<button class="btn small" data-mode="practice">Back to normal jobs</button>`;
     return;
   }
   el.innerHTML = bossOpen(k)
-    ? `<button class="btn small bossbtn" data-mode="boss">${S.boss[k] ? '🏆 Replay the boss' : '⚔ Try the boss'}</button><span class="muted small">${S.boss[k] ? 'Boss beaten.' : `Optional: one hard document, no hints. First win pays ${fmt(bossReward(k))} and a trophy.`}</span>`
+    ? `<button class="btn small bossbtn" data-mode="boss">${S.boss[k] ? '🏆 Replay the boss' : '⚔ Try the boss'}</button><span class="muted small">${S.boss[k] ? 'Boss beaten.' : `Optional: one long document covering this whole skill and some earlier ones, new every time. First win pays ${fmt(bossReward(k))} and a trophy.`}</span>`
     : `<span class="muted small">⚔ This skill's boss opens after ${C.BOSS_AFTER} jobs here (${S.done[k]} so far). It's optional.</span>`;
 }
 function setMode(m) {
@@ -4830,7 +5158,7 @@ function setButtons() {
   $('hint').disabled = hintUsed || passed || boss; $('check').disabled = passed; $('answer').disabled = revealed || passed || boss; $('reset').disabled = passed;
 }
 function currentPay() {
-  let p = basePay(job.tier) * streakMult();
+  let p = basePay(job.payTier != null ? job.payTier : job.tier) * streakMult() * (job.payMult || 1);
   if (hintUsed) p *= up('hint');
   return p;
 }
@@ -4840,7 +5168,9 @@ function paylab() {
   const fast = el <= pr;
   if (revealed) { $('paylab').innerHTML = 'Answer shown, so this one pays nothing'; return; }
   if (passed) return;
-  $('paylab').innerHTML = `Pays <b>${fmt(currentPay() * (fast ? 1.5 : 1))}</b> · ${fast ? 'speed bonus for ' + fmtT(pr - el) : 'no speed bonus'}${S.streak ? ' · streak ' + S.streak : ''}`;
+  const boss = job.kind === 'boss', base = boss ? (S.boss[job.tier] ? C.BOSS_AGAIN * basePay(job.tier) : bossReward(job.tier)) : currentPay() * (fast ? 1.5 : 1);
+  const evn = job.ev && S.ev.active && S.ev.active.id === job.ev ? { rush: ' · ⏱ double if first try', picky: ' · 🧐 triple if perfect, half if not', deadline: ' · ⏰ 3× if first try in time', old: ' · 📁 paid at your current rate', bundle: ' · 📦 four jobs\' worth' }[job.ev] || '' : '';
+  $('paylab').innerHTML = `Pays <b>${fmt(base)}</b>${boss ? '' : ` · ${fast ? 'speed bonus for ' + fmtT(pr - el) : 'no speed bonus'}${S.streak ? ' · streak ' + S.streak : ''}`}${evn}`;
 }
 function updatePreview() {
   clearTimeout(previewTimer);
@@ -4862,9 +5192,9 @@ function submit() {
   if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type the document in first. The client\'s draft above shows what it should say.</div>'; return; }
   let res;
   try { res = E.check(src, job); } catch (e) { res = { pass: false, msgs: ['The checker hit a problem with this job. Try Skip.'], tips: [] }; }
-  if (!res.pass && res.near && !S.job.nearUsed && !revealed && job.kind !== 'boss') {
+  if (!res.pass && res.near && !S.job.nearUsed && !revealed) {
     S.job.nearUsed = true;
-    const fb = [`<div class="msg near"><b>Near miss: just a small typo in ordinary text.</b> This hand-in doesn't count against you. Fix it and hand in again. You get one free fix like this per job, and a job fixed this way doesn't count as perfect.</div>`];
+    const fb = [`<div class="msg near"><b>Near miss: just a small typo in ordinary text.</b> This hand-in doesn't count against you. Fix it and hand in again. You get one free fix like this per job, and a job fixed this way doesn't count as perfect. Check finds slips like this for free before you hand in.</div>`];
     fb.push(...res.msgs.slice(0, 2).map(m => `<div class="msg">${E.esc(m)}</div>`));
     let marked = null; try { marked = E.markDiff(src, job); } catch (e) { }
     if (marked) { clearTimeout(previewTimer); $('mine').innerHTML = marked.mine; $('target').innerHTML = marked.target; $('target').classList.add('marked'); }
@@ -4883,12 +5213,23 @@ function submit() {
       if (attempts === 1) S.streak++; else S.streak = 0;
       S.best = Math.max(S.best, S.streak);
       const before = stars(job.tier);
-      const k = job.tier, firstBoss = job.kind === 'boss' && !S.boss[k];
-      const pay = firstBoss ? bossReward(k) : currentPay() * (fast ? 1.5 : 1);
+      const k = job.tier, isBoss = job.kind === 'boss', firstBoss = isBoss && !S.boss[k], first = attempts === 1;
+      const perfect = first && !hintUsed && !S.job.nearUsed, sf = speedFactor(el, par(job));
+      let pay = firstBoss ? bossReward(k) : isBoss ? C.BOSS_AGAIN * basePay(k) : currentPay() * (fast ? 1.5 : 1), evNote = '', evWeight = 1;
+      if (job.ev && S.ev.active && S.ev.active.id === job.ev) {
+        const id = job.ev, p0 = pay; let ok = false, note = '';
+        if (id === 'rush') { ok = first; if (ok) pay *= 2; note = ok ? 'Rush order: double pay.' : 'Rush order: no bonus, it took more than one hand-in.'; }
+        else if (id === 'picky') { ok = perfect; pay *= ok ? 3 : 0.5; if (ok) evWeight = 2; note = ok ? 'Picky editor: perfect, so triple pay and it counts as two perfect jobs.' : 'Picky editor: not perfect, so half pay.'; }
+        else if (id === 'deadline') { ok = fast && first; if (ok) pay = pay / 1.5 * 3; note = ok ? 'Tight deadline met: 3× pay.' : 'Tight deadline missed, so normal pay.'; }
+        else if (id === 'old') { ok = true; note = `Old client: a ${C.TIERS[k].name.toLowerCase()} job paid at your current rate.`; }
+        else if (id === 'bundle') { ok = true; note = 'Bundle job: four jobs\' worth.'; }
+        const extra = id === 'old' ? pay * (1 - basePay(k) / basePay(job.payTier)) : id === 'bundle' ? pay * 0.75 : pay - p0;
+        evNote = evJobDone(ok, extra, note);
+      }
       S.m += pay; S.earned += pay; S.done[k]++; S.jobsDone++;
       if (firstBoss) S.boss[k] = 1;
-      const perfect = attempts === 1 && !hintUsed && !S.job.nearUsed, sf = speedFactor(el, par(job));
-      if (perfect) S.pj[k]++, S.pw[k] += sf;
+      const add = sf * (isBoss ? 3 : evWeight);
+      if (perfect) S.pj[k]++, S.pw[k] += add;
       if (hintUsed) S.hintsUsed++;
       const bits = [];
       if (fast) bits.push('speed bonus');
@@ -4897,8 +5238,9 @@ function submit() {
       fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
       if (firstBoss) fb.push(`<div class="tip trophy"><b>🏆 Boss beaten: ${E.esc(C.TIERS[k].boss.title)}.</b> That's ${trophies()} of ${C.TIERS.filter(t => t.boss).length} trophies. They're listed under Stats.</div>`);
       if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && S.done[k] === C.BOSS_AFTER) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
-      fb.push(perfect ? `<div class="tip perf"><b>✦ Perfect first try in ${fmtT(el)}.</b> This job now earns ${fmt(perfEach(k) * sf)} per second for good${sf > 1 ? ` (${sf}× for speed)` : sf < 1 ? ` (${sf}× because it took longer than ${fmtT(par(job))}; faster perfect jobs earn up to 1.5×)` : ''}.</div>` : `<div class="tip">${hintUsed ? 'A hint was used' : S.job.nearUsed && attempts === 1 ? 'The typo fix was used' : `It took ${attempts} hand-ins`}, so this one doesn't earn passive income. Only perfect first tries with no hint do.</div>`);
-      if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}${firstBoss ? ' for beating its boss' : ''}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your helpers and perfect jobs.</div>`);
+      if (evNote) fb.push(`<div class="tip trophy">${E.esc(evNote)}</div>`);
+      fb.push(perfect ? `<div class="tip perf"><b>✦ Perfect first try in ${fmtT(el)}.</b> The client keeps you on a retainer of ${perMin(perfEach(k) * add)}${sf > 1 ? ` (${sf}× for speed)` : sf < 1 ? ` (${sf}× because it took longer than ${fmtT(par(job))}; quicker perfect jobs get up to 1.5×)` : ''}. Retainers fade by half every ${halfText()}.</div>` : `<div class="tip">${hintUsed ? 'A hint was used' : S.job.nearUsed && attempts === 1 ? 'The typo fix was used' : `It took ${attempts} hand-ins`}, so this one adds no retainer. Only perfect first tries with no hint do.</div>`);
+      if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}${firstBoss ? ' for beating its boss' : ''}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your retainers.</div>`);
       const nx = S.tier + 1;
       if (nx < N && job.tier === S.tier && canLearn(nx) && S.toldLearn !== nx) S.toldLearn = nx, fb.push(`<div class="tip">You've done enough ${C.TIERS[S.tier].name.toLowerCase()} jobs to learn ${C.TIERS[nx].name.toLowerCase()}. It costs ${fmt(C.UNLOCK[nx])} under Skills.</div>`);
     }
@@ -4918,8 +5260,14 @@ function submit() {
     }
     for (const t of (res.tips || []).slice(0, ptrs.length ? 1 : 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
     if (revealed) fb.push(answerHTML());
+    if (job.kind === 'boss') {
+      if (attempts >= C.BOSS_TRIES) { passed = true; S.job.passed = true; fb.unshift(`<div class="msg"><b>That was hand-in ${attempts} of ${C.BOSS_TRIES}, so this version of the boss is over.</b> The marks below show what was still off. Your next try will be a new version.</div>`); }
+      else fb.push(`<div class="tip">${plural(C.BOSS_TRIES - attempts, 'hand-in')} left for this version of the boss.</div>`);
+      modebar();
+    }
   }
   $('fb').innerHTML = fb.join('');
+  if (job.kind === 'boss' && passed) modebar();
   setButtons(); render(); save();
 }
 function hint() {
@@ -4945,7 +5293,7 @@ function skillsHTML() {
       const nextStar = C.STARS.find(s => S.done[k] < s);
       h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
         <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
-        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : bossOpen(k) ? ' · boss star up for grabs' : '') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pj[k] ? ` · ${S.pj[k]} perfect, ${fmt(S.pw[k] * perfEach(k))} per second` : ''}</div></div>`;
+        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : bossOpen(k) ? ' · boss star up for grabs' : '') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pw[k] > 0.05 ? ` · retainers ${perMin(S.pw[k] * perfEach(k))}` : ''}</div></div>`;
     } else if (k === S.tier + 1) {
       const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
       const ok = canLearn(k) && S.m >= cost;
@@ -4957,7 +5305,7 @@ function skillsHTML() {
       h += `<div class="row locked"><div class="nm">${k + 1}. ${t.name}</div><div class="muted small">${fmt(C.UNLOCK[k])}</div></div>`;
     }
   }
-  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill, and a fifth for beating its boss. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill. A job passed on the first hand-in with no hint keeps earning a little every second.</p>`;
+  return h + `<p class="muted small" style="margin-top:10px">Stars come at ${C.STARS.join(', ')} correct jobs in a skill, and a fifth for beating its boss. Each star makes that skill pay 20% more. Bosses are optional: each opens after ${C.BOSS_AFTER} jobs in its skill. A job passed on the first hand-in with no hint adds a small retainer, which fades by half every ${halfText()}.</p>`;
 }
 function manualHTML() {
   const opts = C.TIERS.slice(0, S.tier + 1).map((x, i) => `<option value="${i}" ${i === manK ? 'selected' : ''}>${i + 1}. ${x.name}</option>`).join('');
@@ -4974,25 +5322,40 @@ function manualHTML() {
   return h + '</div>';
 }
 let manK = 0;
-function hireHTML() {
-  let h = `<p class="muted small" style="margin-top:0">Helpers and perfect jobs earn while you work, and while you're away (at half rate, for up to ${up('away')} hours). Right now perfect jobs bring in ${fmt(perfRate())} per second.</p>`;
-  for (const x of C.HELPERS) {
-    const open = x.tier <= S.tier, c = hcost(x), n = S.h[x.id] || 0;
-    if (!open) { h += `<div class="row locked"><div class="nm">${x.name}</div><div class="muted small">learn ${C.TIERS[x.tier].name.toLowerCase()} first</div></div>`; continue; }
-    h += `<div class="row"><div class="nm">${x.name} <span class="muted">× ${n}</span></div>
-      <div><button class="btn small" data-hire="${x.id}" ${S.m >= c ? '' : 'disabled'}>Hire ${fmt(c)}</button></div>
-      <div class="sub">${fmt(x.rate * up('help') * repMult())} per second each. ${x.note}</div></div>`;
+const pct = v => Math.round(v * 100) + '%';
+function effText(l, v) {
+  return { pay: `jobs pay ${pct(v)} more`, ret: `retainers earn ${pct(v)} more`, fade: `retainers take ${Math.round(C.RET_HALF / 60 * (1 + v))} minutes to fade by half`, par: `${pct(v)} more time for the speed bonus`,
+    hint: `a hint keeps ${pct(0.5 + v)} of the pay`, away: `you get ${pct(0.5 + v)} of your retainers while away`, streak: `the streak bonus goes up to +${pct(0.5 + v)}` }[l.eff];
+}
+function shopHTML() {
+  let h = `<p class="muted small" style="margin-top:0">Small upgrades in levels. More levels open as you learn new skills.</p>`;
+  for (const l of C.SHOP) {
+    const i = lvl(l.id), nx = l.lv[i];
+    const now = l.eff === 'pay' ? up('pay') - 1 : l.lv.slice(0, i).reduce((a, v) => a + v[1], 0);
+    const next = l.eff === 'pay' ? (nx ? up('pay') * (1 + nx[1]) - 1 : 0) : now + (nx ? nx[1] : 0);
+    let right;
+    if (!nx) right = '<span class="muted small">all levels</span>';
+    else if (nx[0] > S.tier) right = `<span class="muted small">opens with ${C.TIERS[nx[0]].name.toLowerCase()}</span>`;
+    else { const c = C.lvCost(l, i); right = `<button class="btn small" data-lv="${l.id}" ${S.m >= c ? '' : 'disabled'}>Level ${i + 1} for ${fmt(c)}</button>`; }
+    if (!i && nx && nx[0] > S.tier) { h += `<div class="row locked"><div class="nm">${l.name}</div>${right ? `<div>${right}</div>` : ''}</div>`; continue; }
+    h += `<div class="row ${!nx || nx[0] <= S.tier ? '' : 'locked'}"><div class="nm">${l.name} <span class="muted small">level ${i} of ${l.lv.length}</span></div><div>${right}</div>
+      <div class="sub">${i ? 'Now ' + effText(l, now) + '.' : ''}${nx ? ` ${i ? 'Next' : 'Level 1'}: ${effText(l, next)}.` : ''}</div></div>`;
   }
   return h;
 }
-function shopHTML() {
+const evDef = id => C.EVENTS.find(e => e.id === id);
+const evText = (e, k) => e.text.replace('{skill}', k != null ? C.TIERS[k].name.toLowerCase() : 'an older skill');
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function eventsHTML() {
+  if (S.tier < 2) return `<p class="muted small" style="margin-top:0">Office events start once you learn ${C.TIERS[2].name.toLowerCase()}: rush orders, old clients coming back, picky editors and more. They show up between jobs every few minutes of play, and you can always say not now.</p>`;
   let h = '';
-  for (const u of C.UPGRADES) {
-    const open = u.tier <= S.tier, own = S.u[u.id];
-    h += `<div class="row ${open ? '' : 'locked'}"><div class="nm">${u.name}</div>
-      <div>${own ? '<span class="muted small">owned</span>' : open ? `<button class="btn small" data-buy="${u.id}" ${S.m >= u.cost ? '' : 'disabled'}>Buy ${fmt(u.cost)}</button>` : `<span class="muted small">learn ${C.TIERS[u.tier].name.toLowerCase()}</span>`}</div>
-      <div class="sub">${u.desc}</div></div>`;
-  }
+  const ev = S.ev;
+  if (ev.pending) { const e = evDef(ev.pending.id); h += `<div class="row cur"><div class="nm">${e.icon} ${e.name}</div><div class="acts"><button class="btn small primary" data-ev="take">Take it</button> <button class="btn small" data-ev="no">Not now</button></div><div class="sub">${E.esc(evText(e, ev.pending.k))}</div></div>`; }
+  else if (ev.active) { const e = evDef(ev.active.id); h += `<div class="row cur"><div class="nm">${e.icon} ${e.name}</div><div class="muted small">on now${e.jobs > 1 ? ` · ${plural(ev.active.left, 'job')} left` : ''}</div><div class="sub">${E.esc(evText(e, ev.active.k))}</div></div>`; }
+  else h += `<p class="muted small" style="margin-top:0">The next event comes in about ${Math.max(1, Math.round((ev.next - S.played) / 60))} minutes of play, between jobs.</p>`;
+  const taken = ev.log.filter(x => !/^Declined/.test(x.outcome));
+  h += `<p class="muted small">${plural(taken.length, 'event')} taken, ${fmt(taken.reduce((a, x) => a + (x.extra || 0), 0))} extra earned.</p>`;
+  for (const x of ev.log.slice(-25).reverse()) { const e = evDef(x.id) || { icon: '•', name: x.id }; h += `<div class="row"><div class="nm">${e.icon} ${e.name}</div><div class="muted small">${ago(x.t)}</div><div class="sub">${E.esc(x.outcome)}</div></div>`; }
   return h;
 }
 function statsHTML() {
@@ -5004,19 +5367,19 @@ function statsHTML() {
     <div class="row"><div class="nm">Best streak</div><div>${S.best}</div></div>
     <div class="row"><div class="nm">Time played</div><div>${Math.floor(S.played / 3600)}h ${Math.floor(S.played / 60) % 60}m</div></div>
     <div class="row"><div class="nm">Mastery stars</div><div>${totalStars()} of ${N * MAXSTARS}</div></div>
-    <div class="row"><div class="nm">Perfect jobs</div><div>${S.pj.reduce((a, b) => a + b, 0)} · ${fmt(perfRate())} per second</div></div>
-    <div class="row"><div class="nm">Helpers</div><div>${fmt(helperRate())} per second</div></div>
+    <div class="row"><div class="nm">Perfect jobs</div><div>${S.pj.reduce((a, b) => a + b, 0)} · retainers ${perMin(perfRate())}</div></div>
+    <div class="row"><div class="nm">Office events</div><div>${S.ev.log.filter(x => !/^Declined/.test(x.outcome)).length} taken</div></div>
     <div class="row"><div class="nm">Boss trophies</div><div>${trophies()} of ${C.TIERS.filter(t => t.boss).length}${trophies() ? ' · ' + C.TIERS.filter((t, k) => S.boss[k]).map(t => '🏆 ' + E.esc(t.boss.title)).join(', ') : ''}</div></div>
     <p style="margin-top:14px"><button class="btn small" id="wipe">Restart from scratch</button></p>`;
 }
 function renderPane() {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-  const f = { skills: skillsHTML, manual: manualHTML, hire: hireHTML, shop: shopHTML, stats: statsHTML }[tab];
+  const f = { skills: skillsHTML, manual: manualHTML, events: eventsHTML, shop: shopHTML, stats: statsHTML }[tab] || skillsHTML;
   const h = f(); if (h !== lastPane) { $('pane').innerHTML = h; lastPane = h; }
 }
 function render() {
   $('money').textContent = fmt(S.m);
-  $('rate').textContent = fmt(rate()) + ' per second';
+  $('rate').textContent = 'Retainers ' + perMin(rate());
   $('stars').textContent = totalStars() + ' stars';
   if (tab !== 'manual') renderPane();
   const nx = S.tier + 1;
@@ -5083,21 +5446,21 @@ const tourSteps = () => {
   const showTab = t => () => { tab = t; renderPane(); };
   return [
     { title: 'Welcome to Typeset & Co.', text: `You've just opened a small typesetting firm. Clients send you messy documents, you rebuild them in LaTeX, and they pay you. Better LaTeX means better-paying clients. This tour takes about a minute, and you can skip it any time.` },
-    { el: '.jobhead', also: '#brief', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done. Some jobs carry a tag: fix the bug, spot the difference, spec only (no picture until you hand in), mixed, edge case or one-off.' },
+    { el: '.jobhead', also: '#brief', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done. Some jobs carry a tag: combo (two or three things from this skill in one document), fix the bug, spot the difference, spec only (no picture until you hand in), mixed, edge case or one-off.' },
     { el: '#target', title: 'The target', text: 'This is how the finished document has to look. Your version must match it exactly: same words, same maths, same formatting.' },
     { el: '#draft', title: 'What the client sent', text: 'Their draft, in plain text. You can\'t copy from it: you type the whole thing yourself in LaTeX. That typing is the practice.' },
     { el: '#src', title: 'Your LaTeX', text: 'Type your LaTeX here. Tab indents (select several lines to indent them all), Shift+Tab takes it back, and Enter keeps the indent of the line you were on.' },
-    { el: '#mine', title: 'Your preview', text: 'This updates as you type, right under the target and at the same width, so you can compare them line by line before you hand it in. Check LaTeX is free and only looks for broken LaTeX. It turns green when your version passes.' },
+    { el: '#mine', title: 'Your preview', text: 'This updates as you type, right under the target and at the same width, so you can compare them line by line before you hand it in. Check is free: it looks for broken LaTeX and small typos in ordinary text, like the where the client has The, but never says whether your LaTeX matches. It turns green when your version passes.' },
     { el: '#submit', title: 'Hand it in', text: 'Press this or Ctrl+Enter. If it matches, you get paid and can move to the next job. If not, it tells you what\'s different. Wrong tries cost nothing, apart from breaking your streak.' },
-    { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Finish within the time shown for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more.' },
+    { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Finish within the time shown for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more. If the only thing wrong is a small typo in ordinary text, you get one free fix that doesn\'t count against you.' },
     { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
-    { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long, tricky document with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill. The first win pays a big one-off reward and a trophy. You never need a boss to move on.` },
+    { el: '#modebar', title: 'Bosses', text: `Every skill has an optional boss: one long document that uses everything in that skill plus some earlier ones, with no hints and no answer. It opens after ${C.BOSS_AFTER} jobs in that skill. Every attempt is a new version, and you get ${C.BOSS_TRIES} hand-ins per version. The first win pays ${C.BOSS_JOBS} jobs' worth and a trophy. You never need a boss to move on.` },
     { el: '#ovbtn', title: 'Skill overview', text: 'Every skill has an overview of all the commands its jobs use, each with what you type and how it prints. It\'s offered when you start a skill, and this button opens it again.' },
-    { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your helpers and perfect jobs earn per second, and your mastery stars. Money is how you buy new skills, helpers and upgrades.' },
+    { el: '.top .money', also: '.top .stars', title: 'Your money', text: 'Your bank balance, what your retainers earn, and your mastery stars. Money is how you buy new skills and upgrades.' },
     { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Learning new skills', text: `There are ${N} skills, from special characters to full thesis chapters. To learn the next one you need money and practice: skill 2 costs ${firstCost}, and needs ${firstNeed} passed jobs in skill 1. Later skills ask for more of both.` },
-    { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Mastery stars', text: `Pass ${C.STARS.join(', ')} jobs in a skill to earn four of its stars, and beat its boss for the fifth. Each star makes that skill pay 20% more and adds 2% to everything your helpers and perfect jobs earn. A job you pass on the first hand-in with no hint is a perfect job: it keeps earning a little every second, forever. You can go back to any skill you've learned and work there.` },
-    { el: '#pane', also: '.side .tabs', prep: showTab('hire'), title: 'Hiring helpers', text: `Helpers earn money every second, even when you close the game: you get half their rate for up to ${up('away')} hours while you're away. Each one you hire costs 15% more than the last.` },
-    { el: '#pane', also: '.side .tabs', prep: showTab('shop'), title: 'Upgrades', text: 'One-off buys that make everything better: higher pay, stronger helpers, more time for the speed bonus, cheaper hints and longer away earnings.' },
+    { el: '#pane', also: '.side .tabs', prep: showTab('skills'), title: 'Mastery stars', text: `Pass ${C.STARS.join(', ')} jobs in a skill to earn four of its stars, and beat its boss for the fifth. Each star makes that skill pay 20% more and adds 2% to your retainers. A job you pass on the first hand-in with no hint is a perfect job: the client keeps you on a small retainer, about 1% of the job's pay a minute (more if you were quick). Retainers fade by half every hour or so, so keep practising to keep them up. You can go back to any skill you've learned and work there.` },
+    { el: '#pane', also: '.side .tabs', prep: showTab('shop'), title: 'Upgrades', text: 'Small upgrades in levels: more pay, stronger and slower-fading retainers, more time for the speed bonus, cheaper hints and more. New levels open as you learn skills.' },
+    { el: '#pane', also: '.side .tabs', prep: showTab('events'), title: 'Office events', text: `From skill 3 on, something comes up between jobs every few minutes of play: a rush order, an old client with a job from an earlier skill, a picky editor, a tight deadline or a bundle job. Each pays extra if you do it well, and you can always say not now. The Events tab keeps the history.` },
     { el: '#pane', also: '.side .tabs', prep: showTab('manual'), title: 'The Manual', text: 'A short lesson for every skill you\'ve learned, with worked examples you can come back to while you work.' },
     { el: '#tourbtn', also: '#theme', title: 'Replay, restart, dark mode', text: 'Tour runs this again whenever you like. Restart wipes the game and starts you from scratch, after asking you first. The last button switches between light and dark.' },
     { title: 'The goal', text: `Work your way up to ${last}, the last skill (${lastCost}), where jobs mix everything and never run out. It takes a few hours on purpose: you only move on once you've typed enough of each skill to know it. Your progress saves in this browser.`, end: true }
@@ -5201,8 +5564,9 @@ document.addEventListener('click', e => {
   if (b.dataset.mode) { setMode(b.dataset.mode); return; }
   if (b.dataset.ov) { const a = b.dataset.ov; if (a === 'open') openOverview(job.tier); else if (a === 'close') closeOverview(); else { S.ov[job.tier] = 1; $('ovoffer').classList.add('hidden'); restartClock(); save(); $('src').focus(); } return; }
   if (b.dataset.ovk) { openOverview(+b.dataset.ovk); return; }
-  if (b.dataset.hire) { const x = C.HELPERS.find(h => h.id === b.dataset.hire), c = hcost(x); if (S.m >= c) { S.m -= c; S.h[x.id] = (S.h[x.id] || 0) + 1; render(); save(); } return; }
-  if (b.dataset.buy) { const u = C.UPGRADES.find(x => x.id === b.dataset.buy); if (S.m >= u.cost && !S.u[u.id]) { S.m -= u.cost; S.u[u.id] = 1; toast(u.name + ': ' + u.desc); render(); save(); } return; }
+  if (b.dataset.lv) { const l = C.SHOP.find(x => x.id === b.dataset.lv), i = lvl(l.id); if (l.lv[i] && l.lv[i][0] <= S.tier) { const c = C.lvCost(l, i); if (S.m >= c) { S.m -= c; S.lv[l.id] = i + 1; toast(`${l.name} level ${i + 1}: ${effText(l, l.eff === 'pay' ? up('pay') - 1 : l.lv.slice(0, i + 1).reduce((a, v) => a + v[1], 0))}.`); paylab(); render(); save(); } } return; }
+  if (b.dataset.ev) { evAnswer(b.dataset.ev === 'take'); return; }
+  if (b.id === 'refundok') { delete S.refund; $('away').classList.add('hidden'); save(); return; }
   if (b.id === 'wipe') { askRestart(); return; }
   if (b.id === 'awayok') { $('away').classList.add('hidden'); return; }
 });
@@ -5212,10 +5576,13 @@ $('hint').onclick = hint;
 $('check').onclick = () => {
   if (passed || !job) return;
   const src = $('src').value;
-  if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type something first, then Check LaTeX looks it over.</div>'; return; }
+  if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type something first, then Check looks it over.</div>'; return; }
   let r; try { r = E.syntaxCheck(src, job); } catch (e) { r = { ok: true, tips: [], ptrs: [] }; }
-  const fb = [r.ok ? '<div class="msg good"><b>No broken LaTeX found.</b> This free check doesn\'t look at whether yours matches the target. Compare it with the target, then hand it in.</div>'
-    : `<div class="msg"><b>This won't compile yet:</b> ${E.esc(r.msgs[0])}</div>`];
+  let ty = []; try { ty = E.typoScan(src, job); } catch (e) { }
+  const fb = [];
+  if (ty.length) fb.push(`<div class="msg near"><b>${ty.length === 1 ? 'A small slip' : plural(ty.length, 'small slip')} in ordinary text</b> (tap to jump there):${ty.slice(0, 6).map(x => `<button class="ptr" type="button" data-line="${x.line}" data-at="${x.at}" data-len="${x.len || 0}">Line ${x.line}: ${E.esc(x.msg)}</button>`).join('')}${ty.length > 6 ? `<span class="muted small">and ${ty.length - 6} more like these.</span>` : ''}</div>`);
+  fb.push(r.ok ? `<div class="msg good"><b>No broken LaTeX found${ty.length ? '' : ', and no small typos in the ordinary text'}.</b> This free check only looks for broken LaTeX and obvious typos, not whether your LaTeX matches the target. Compare it with the target, then hand it in.</div>`
+    : `<div class="msg"><b>This won't compile yet:</b> ${E.esc(r.msgs[0])}</div>`);
   const ptrs = (r.ptrs || []).slice(0, 4);
   if (ptrs.length) fb.push(`<div class="tip where"><b>Where to look in your LaTeX</b> (tap a line to jump there):${ptrs.map(p => { const m = /^Line (\d+)/.exec(p); return `<button class="ptr" type="button"${m ? ' data-line="' + m[1] + '"' : ''}>${E.esc(p)}</button>`; }).join('')}</div>`);
   for (const t of (r.tips || []).slice(0, 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
@@ -5230,7 +5597,7 @@ function doRestart() {
   const keepTheme = S.theme, keepTour = S.tour;
   try { localStorage.removeItem(SAVE); } catch (er) {}
   S = fresh(); S.theme = keepTheme; S.tour = keepTour; tab = 'skills';
-  ['away', 'newtier', 'ovoffer', 'touroffer'].forEach(id => $(id).classList.add('hidden'));
+  ['away', 'newtier', 'ovoffer', 'touroffer', 'evbanner'].forEach(id => $(id).classList.add('hidden'));
   closeRestart(); newJob(0); renderPane(); render(); save(); scrollTo({ top: 0 });
   toast('New game started in ' + slotInfo().names[slotInfo().active] + '. Good luck!');
 }
@@ -5265,7 +5632,7 @@ function switchSlot(i) {
   save();
   const x = slotInfo(); x.active = i; setSlotInfo(x); SAVE = slotKey(i);
   const theme = S.theme;
-  ['away', 'newtier', 'ovoffer', 'touroffer'].forEach(id => $(id).classList.add('hidden'));
+  ['away', 'newtier', 'ovoffer', 'touroffer', 'evbanner'].forEach(id => $(id).classList.add('hidden'));
   const had = readSlot(i);
   enter({ quiet: true });
   if (!had) { S.tour = 1; if (theme) S.theme = theme; applyTheme(); }
@@ -5328,7 +5695,7 @@ $('confirmyes').onclick = doRestart;
 $('confirmveil').addEventListener('click', e => { if (e.target.id === 'confirmveil') closeRestart(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('confirmveil').classList.contains('hidden')) { e.preventDefault(); closeRestart(); } });
 $('ovbtn').onclick = () => openOverview(job.tier);
-$('skip').onclick = () => { S.streak = 0; newJob(S.cur); };
+$('skip').onclick = () => { S.streak = 0; if (job && job.ev) evJobDone(false, 0, 'Skipped.'); newJob(S.cur); };
 $('reset').onclick = () => { $('src').value = ''; S.job.src = ''; updatePreview(); $('src').focus(); };
 $('src').addEventListener('input', () => { S.job.src = $('src').value; clearMarks(); if (passed) return; updatePreview(); $('mine').classList.remove('ok'); });
 function clearMarks() {
@@ -5340,7 +5707,9 @@ $('fb').addEventListener('click', e => {
   const b = e.target.closest('.ptr[data-line]'); if (!b) return;
   const ta = $('src'), lines = ta.value.split('\n'), n = Math.min(+b.dataset.line, lines.length) - 1;
   let a = 0; for (let i = 0; i < n; i++) a += lines[i].length + 1;
-  ta.focus(); ta.setSelectionRange(a, a + lines[n].length);
+  ta.focus();
+  if (b.dataset.at != null && +b.dataset.at <= ta.value.length) ta.setSelectionRange(+b.dataset.at, +b.dataset.at + (+b.dataset.len || 0)); // the exact word
+  else ta.setSelectionRange(a, a + lines[n].length);
   const lh = parseFloat(getComputedStyle(ta).lineHeight) || 20; ta.scrollTop = Math.max(0, n * lh - ta.clientHeight / 3);
 });
 $('src').addEventListener('keydown', e => {
@@ -5378,7 +5747,7 @@ $('theme').onclick = () => { S.theme = document.documentElement.dataset.theme ==
 let lastTick = Date.now(), saveAcc = 0;
 function tick() {
   const now = Date.now(), dt = Math.min(5, (now - lastTick) / 1000); lastTick = now;
-  const g = rate() * dt; S.m += g; S.earned += g;
+  const g = rate() * dt; S.m += g; S.earned += g; fadeBy(dt);
   if (!document.hidden) S.played += dt;
   saveAcc += dt; if (saveAcc > 10) { saveAcc = 0; save(); }
   $('money').textContent = fmt(S.m);
@@ -5390,15 +5759,23 @@ function enter(hot) {
   load(hot);
   tab = S.tab || 'skills'; manK = S.cur;
   applyTheme();
-  const away = Math.min((Date.now() - S.last) / 1000, up('away') * 3600);
-  const earned = rate() * away * AWAY_RATE;
-  if (!(hot && hot.S) && earned >= 1 && away > 60) {
-    S.m += earned; S.earned += earned;
+  const away = Math.max(0, (Date.now() - S.last) / 1000), H = up('half');
+  // retainers fade while you're gone, so what they earn away has a ceiling
+  const earned = rate() * up('away') * H / Math.LN2 * (1 - Math.pow(0.5, away / H));
+  if (!(hot && hot.S) && away > 60) {
+    fadeBy(away);
+    if (earned >= 1) {
+      S.m += earned; S.earned += earned;
+      $('away').classList.remove('hidden');
+      $('away').innerHTML = `<span>While you were away, your retainers earned <b>${fmt(earned)}</b>. They fade by half every ${halfText()}, so perfect jobs build them back up.</span><button class="btn small" id="awayok">Nice</button>`;
+    }
+  }
+  if (S.refund) {
     $('away').classList.remove('hidden');
-    $('away').innerHTML = `<span>While you were away, your helpers and perfect jobs earned <b>${fmt(earned)}</b>.</span><button class="btn small" id="awayok">Nice</button>`;
+    $('away').innerHTML = `<span><b>Helpers are gone.</b> Perfect jobs now pay retainers that fade slowly, so practice keeps them up. You got back <b>${fmt(S.refund)}</b>, what your helpers and old upgrades cost. The Upgrades tab has new ones, and office events are under Events.</span><button class="btn small" id="refundok">Got it</button>`;
   }
   if (S.job && S.job.j && S.job.src === S.job.j.start) S.job.src = ''; // older saves started with the draft filled in
-  if (S.job && S.job.j && S.job.j.tier === S.cur && !S.job.passed) {
+  if (S.job && S.job.j && (S.job.j.tier === S.cur || S.job.j.homeTier === S.cur) && !S.job.passed) {
     // generators can't be stored, but jobs are plain data
     showJob();
   } else newJob(S.cur);
@@ -5410,7 +5787,7 @@ function start(hot) {
   enter(hot);
   clearInterval(tickT); clearInterval(renderT);
   tickT = setInterval(tick, 250);
-  renderT = setInterval(() => { if (tab !== 'manual') render(); else { $('money').textContent = fmt(S.m); $('rate').textContent = fmt(rate()) + ' per second'; } }, 1000);
+  renderT = setInterval(() => { if (tab !== 'manual') render(); else { $('money').textContent = fmt(S.m); $('rate').textContent = 'Retainers ' + perMin(rate()); } }, 1000);
   addEventListener('beforeunload', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 }
