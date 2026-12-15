@@ -54,11 +54,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .specwait { color: var(--muted, #667); font-style: italic; margin: 8px 0; }
 .paylab { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .paylab b { color: var(--ink); }
-.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 720px) { .panes { grid-template-columns: 1fr; } }
+.work { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "ed tg" "ed mn"; grid-template-rows: auto 1fr; gap: 12px; }
+.edcol { grid-area: ed; display: flex; flex-direction: column; } .tgcol { grid-area: tg; } .mncol { grid-area: mn; }
+.edcol textarea { flex: 1; min-height: 320px; }
+@media (max-width: 720px) { .work { grid-template-columns: minmax(0,1fr); grid-template-areas: "tg" "ed" "mn"; grid-template-rows: auto; } }
+.ind { color: #b6b0a2; } .draft .ind { color: var(--muted); opacity: .55; }
+.fb .msg.near { border-left: 4px solid #e0a100; background: light-dark(#fff6dc, #3a3016); }
 .lab { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
 .lab .red { color: var(--red); }
-textarea { width: 100%; min-height: 240px; resize: vertical; font: 14px/1.5 var(--mono); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: light-dark(#fff, #0c1528); color: var(--ink); tab-size: 2; }
+textarea { width: 100%; min-height: 240px; resize: vertical; font: 14px/1.5 var(--mono); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: light-dark(#fff, #0c1528); color: var(--ink); tab-size: 4; }
 textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .paper { background: var(--paper); color: var(--paperink); border-radius: 6px; padding: 18px 22px; min-height: 120px; font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 17px; line-height: 1.5; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.08); overflow-x: auto; color-scheme: light; }
 .paper.mine { outline: 2px dashed transparent; }
@@ -300,16 +304,19 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
       </div>
       <div class="modebar" id="modebar"></div>
       <p class="brief" id="brief"></p>
-      <div class="lab">Target: make yours look exactly like this</div>
-      <div class="paper" id="target"></div>
-      <div class="lab" id="draftlab" style="margin-top:12px">What the client sent</div>
+      <div class="lab" id="draftlab">What the client sent</div>
       <pre class="draft" id="draft"></pre>
-      <div class="panes" style="margin-top:12px">
-        <div>
+      <div class="work" style="margin-top:12px">
+        <div class="edcol">
           <div class="lab" id="srclab">Your LaTeX</div>
           <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your LaTeX source"></textarea>
+          <div class="muted small" id="indnote"></div>
         </div>
-        <div>
+        <div class="tgcol">
+          <div class="lab">Target: make yours look exactly like this</div>
+          <div class="paper" id="target"></div>
+        </div>
+        <div class="mncol">
           <div class="lab">Your version, as it would print</div>
           <div class="paper mine" id="mine"></div>
         </div>
@@ -320,6 +327,7 @@ td.dx-tcell { background: #fff1c2; box-shadow: inset 0 -2px 0 #e0a100; }
       </div>
       <div class="btns">
         <button class="btn primary" id="submit">Hand it in <span class="kbd">Ctrl+Enter</span></button>
+        <button class="btn" id="check" title="Free. Looks for broken LaTeX only, not whether it matches.">Check LaTeX</button>
         <button class="btn" id="hint">Hint</button>
         <button class="btn" id="reset">Clear</button>
         <button class="btn" id="answer">Show answer</button>
@@ -1447,12 +1455,12 @@ function compile(src, opts) {
       if (v === undefined) warn.push(`\\${r.auto ? 'autoref' : r.eq ? 'eqref' : 'ref'}{${r.key}} points at a label that doesn't exist, so it shows ??.`);
       let t = v === undefined ? '??' : (r.eq ? '(' + v + ')' : v);
       if (r.auto && v !== undefined) { const kd = p.lkind[r.key]; t = (kd ? kd + ' ' : '') + (kd === 'Equation' ? '(' + v + ')' : v); }
-      runs[k] = { k: 'txt', s: t, st: r.auto ? applyStyle(r.st, 'w+') : r.st };
+      runs[k] = { k: 'txt', s: t, st: r.auto ? applyStyle(r.st, 'w+') : r.st, g: 1 };
     } else if (r.k === 'chk') {
       if (!(r.key in p.labels)) warn.push(`\\hyperref[${r.key}] points at a label that doesn't exist, so the link goes nowhere.`);
       runs[k] = { k: 'txt', s: '', st: '' };
     } else if (r.k === 'cite') {
-      runs[k] = { k: 'txt', s: citeText(r), st: r.st };
+      runs[k] = { k: 'txt', s: citeText(r), st: r.st, g: 1 };
     }
   });
   const ayOf = key => { const e = bib[key]; const au = authorsAY(e.fields.author); const y = deTeX(e.fields.year) || 'n.d.'; return { au, y }; };
@@ -1576,7 +1584,7 @@ function blocksHTML(blocks, inFloat) {
       case 'flush': case 'abstract': case 'thm': case 'proof': case 'mini': case 'sub': return shellHTML(b, blocksHTML(b.blocks, inFloat || b.t === 'mini' || b.t === 'sub'));
       case 'title': return `<div class="ttl"><div class="tt">${runsHTML(b.title)}</div>${b.author.length ? '<div class="ta">' + authorsSplit(b.author).map(a => '<span>' + runsHTML(a) + '</span>').join('') + '</div>' : ''}${b.date && b.date.length ? '<div class="td">' + runsHTML(b.date) + '</div>' : ''}</div>`;
       case 'toc': return `<div class="toc"><h4>${TOCHEAD[b.kind]}</h4>${(b.entries || []).map(e => `<div class="te l${e.lvl}">${e.num != null ? '<span class="tn">' + esc(e.num) + '</span>' : ''}<span class="tx">${runsHTML(e.runs)}</span><span class="fill f-dot"></span></div>`).join('') || '<p class="empty">(nothing to list yet)</p>'}</div>`;
-      case 'verb': return `<pre class="verb">${esc(b.text)}</pre>`;
+      case 'verb': return `<pre class="verb">${b.text.split('\n').map(codeLineHTML).join('\n')}</pre>`;
       case 'thebib': return `<div class="bibl"><h4>References</h4>${b.items.map((it, n) => `<div class="bi"><span class="bn">[${it.label != null ? labHTML(it.label).replace(/^<span class="ilabel">|<\/span>$/g, '') : n + 1}]</span> ${blocksHTML(it.blocks)}</div>`).join('')}</div>`;
       case 'fnotes': return `<div class="fnotes">${b.items.map(it => `<p><sup>${it.n}</sup> ${runsHTML(it.runs)}</p>`).join('')}</div>`;
       case 'math': return `<div class="eq"><div class="eqb">${mathHTML(b.src, true)}</div>${b.nums.some(n => n != null) ? '<div class="eqn">' + b.nums.map(n => '<span>' + (n != null ? '(' + esc(n) + ')' : '') + '</span>').join('') + '</div>' : ''}</div>`;
@@ -1633,7 +1641,7 @@ function canonRuns(runs) {
     if (r.k === 'txt') for (const part of r.s.split(/(\s+)/)) {
       if (!part) continue;
       const ws = /^\s+$/.test(part);
-      segs.push(ws ? { k: 's', u: (r.st || '').includes('u') } : { k: 't', s: part, st: r.st || '' });
+      segs.push(ws ? { k: 's', u: (r.st || '').includes('u') } : r.g ? { k: 't', s: part, st: r.st || '', g: 1 } : { k: 't', s: part, st: r.st || '' });
     }
     else if (r.k === 'math') segs.push({ k: 'm', m: r.mml, tex: r.tex });
     else if (r.k === 'br') segs.push({ k: 'br' });
@@ -1646,7 +1654,7 @@ function canonRuns(runs) {
     const prev = out[out.length - 1];
     if (g.k === 's') { if (!prev || prev.k === 's' || prev.k === 'br' || prev.k === 'fill' || prev.k === 'and') continue; out.push({ k: 's' }); continue; }
     if ((g.k === 'br' || g.k === 'fill' || g.k === 'and') && prev && prev.k === 's') out.pop();
-    if (g.k === 't' && prev && prev.k === 't' && prev.st === g.st) { prev.s += g.s; continue; }
+    if (g.k === 't' && prev && prev.k === 't' && prev.st === g.st && prev.g === g.g) { prev.s += g.s; continue; }
     out.push({ ...g });
   }
   while (out.length && (out[out.length - 1].k === 's')) out.pop();
@@ -1907,14 +1915,15 @@ const lead = x => /^[ \t]*/.exec(x)[0];
 const plural2 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const lnSnip = (s, i) => { const a = Math.max(0, i - 18), b = Math.min(s.length, i + 18); return (a > 0 ? '…' : '') + s.slice(a, b) + (b < s.length ? '…' : ''); };
 // why one line of code differs from the target's, in plain words, pointing at the spot
-function lineWhy(a, b, env) {
+function lineWhy(a, b, env, unit) {
   const where = env === 'verb' ? 'inside \\verb' : `inside ${env}`;
   const unesc = b.replace(/\\([%_$#&{}])/g, '$1').replace(/\\textbackslash(\{\})?/g, '\\');
   if (unesc === a && unesc !== b) { const e = /\\([%_$#&{}]|textbackslash)/.exec(b); return `you wrote \\${e[1]}, but nothing is escaped ${where}, so the backslash would print too. Write ${e[1] === 'textbackslash' ? '\\' : e[1]} on its own.`; }
   if (a.trim() === b.trim() && lead(a) !== lead(b)) {
     const n = s => lead(s).replace(/\t/g, '    ').length;
     if (/\t/.test(lead(b))) return `the indent differs. The target starts this line with ${plural2(n(a), 'space')}, yours starts with a tab character. Indent with spaces instead.`;
-    return `the indent differs. The target starts this line with ${plural2(n(a), 'space')}, yours with ${plural2(n(b), 'space')}. Spaces at the start of a line print too. In the editor, Tab puts in 2 spaces.`;
+    const u = unit || 2, lv = x => n(x) % u === 0 ? ` (${plural2(n(x) / u, 'Tab press')})` : '';
+    return `the indent differs. The target starts this line with ${plural2(n(a), 'space')}${lv(a)}, yours with ${plural2(n(b), 'space')}${lv(b)}. Spaces at the start of a line print too. The faint dots in the target show them.`;
   }
   let i = 0; while (i < a.length && a[i] === b[i]) i++;
   const col = i + 1;
@@ -1952,7 +1961,7 @@ function verbFirst(tt, pt) {
 }
 function verbDiff(tt, pt, w, env) {
   const f = verbFirst(tt, pt); if (!f) return null;
-  if (f.kind === 'line') return `${w}, line ${f.pl + 1}: ${lineWhy(f.a, f.b, env)}`;
+  if (f.kind === 'line') return `${w}, line ${f.pl + 1}: ${lineWhy(f.a, f.b, env, codeUnit(tt))}`;
   if (f.kind === 'missing') return f.a === '' ? `${w}: the target has a blank line before your line ${f.pl + 1}. Blank lines inside the block print too.` : `${w}: you're missing ${f.n > 1 ? f.n + ' lines' : 'a line'} before your line ${f.pl + 1}. The target has “${lnSnip(f.a, 0)}” there.`;
   return f.b === '' ? `${w}, line ${f.pl + 1}: this blank line isn't in the target. Blank lines inside the block print too, so take it out.` : `${w}, line ${f.pl + 1}: this line isn't in the target: “${lnSnip(f.b, 0)}”.`;
 }
@@ -1960,7 +1969,7 @@ function verbDiff(tt, pt, w, env) {
 function verbMarkHTML(tt, pt) {
   const TL = tt.split('\n'), PL = pt.split('\n');
   const { gaps } = lineGaps(TL, PL);
-  const tOut = TL.map(l => esc(l)), pOut = PL.map(l => esc(l)), missBefore = new Map();
+  const tOut = TL.map(codeLineHTML), pOut = PL.map(codeLineHTML), missBefore = new Map();
   const vis = x => esc(x).replace(/ /g, '<span class="dx-ws">·</span>').replace(/\t/g, '<span class="dx-ws">→</span>');
   const seg = (arr, ok, cls, miss) => {
     let h = '', buf = ''; const fl = () => { if (buf) h += `<span class="${cls}">${vis(buf)}</span>`; buf = ''; };
@@ -1989,6 +1998,89 @@ function verbMarkHTML(tt, pt) {
     if (i < PL.length) ph.push(pOut[i]);
   }
   return [`<pre class="verb">${tOut.join('\n')}</pre>`, `<pre class="verb">${ph.join('\n')}</pre>`];
+}
+
+// a line of code with its leading spaces shown as faint dots, so the indent can be matched without counting
+function codeLineHTML(l) { const m = /^[ \t]*/.exec(l)[0]; return (m ? `<span class="ind" title="${m.length} space${m.length === 1 ? '' : 's'}">${m.replace(/ /g, '·').replace(/\t/g, '→')}</span>` : '') + esc(l.slice(m.length)); }
+// the indent step a piece of code uses: the smallest indent it has
+function codeUnit(text) { const ns = String(text).split('\n').map(l => /^ */.exec(l)[0].length).filter(n => n > 0); return ns.length ? Math.min(...ns) : 2; }
+function indentUnit(job) {
+  if (!job || job.mode === 'bib') return 2;
+  const ans = [].concat(job.answer || job.target)[0], codes = [];
+  String(ans).replace(/\\begin\s*\{(verbatim|lstlisting)\}(\[[^\]\n]*\])?([\s\S]*?)\\end\s*\{\1\}/g, (m, e, o, b) => { codes.push(b); return m; });
+  return codes.length ? codeUnit(codes.join('\n')) : 2;
+}
+
+// ---------- near misses ----------
+// A hand-in whose only difference from the target is a small slip in ordinary words (a letter, a digit or a full stop),
+// never anything LaTeX decides: commands, braces, styles, maths, spacing, code, numbering, references.
+const SOFT = /^[A-Za-z0-9.,;:!]$/;
+function flatTokens(v, out) {
+  if (Array.isArray(v)) {
+    if (v.length && v.every(x => x && typeof x === 'object' && typeof x.k === 'string')) {
+      for (const r of v) {
+        if (r.k === 't') for (const ch of r.s) out.push({ c: ch, st: r.st, soft: !r.g && !r.st.includes('t') && SOFT.test(ch), key: 't' + r.st + (r.g ? 'g' : '') + '|' + ch });
+        else out.push({ key: JSON.stringify(r, (k, x) => HIDE.has(k) ? undefined : x) });
+      }
+    } else { out.push({ key: '[' }); v.forEach(x => flatTokens(x, out)); out.push({ key: ']' }); }
+    return out;
+  }
+  if (v && typeof v === 'object') {
+    const prim = {}, kids = [];
+    for (const k of Object.keys(v).sort()) { if (HIDE.has(k)) continue; const x = v[k]; if (x && typeof x === 'object') kids.push([k, x]); else prim[k] = x; }
+    out.push({ key: '{' + JSON.stringify(prim) });
+    for (const [k, x] of kids) { out.push({ key: k + ':' }); flatTokens(x, out); }
+    out.push({ key: '}' });
+    return out;
+  }
+  out.push({ key: JSON.stringify(v) });
+  return out;
+}
+// edit distance (at most max) where only soft characters may be added, dropped or swapped for another soft character in the same style
+function softDistance(A, B, max) {
+  const n = A.length, m = B.length; if (Math.abs(n - m) > max) return Infinity;
+  const INF = 1e9;
+  // banded DP keyed by j
+  let row = new Array(m + 1).fill(INF); row[0] = 0;
+  for (let j = 1; j <= Math.min(m, max); j++) row[j] = B[j - 1].soft ? row[j - 1] + 1 : INF;
+  for (let i = 1; i <= n; i++) {
+    const cur = new Array(m + 1).fill(INF);
+    const lo = Math.max(0, i - max), hi = Math.min(m, i + max);
+    if (lo === 0) cur[0] = A[i - 1].soft ? row[0] + 1 : INF;
+    for (let j = Math.max(1, lo); j <= hi; j++) {
+      const a = A[i - 1], b = B[j - 1];
+      let best = a.key === b.key ? row[j - 1] : (a.soft && b.soft && a.st === b.st ? row[j - 1] + 1 : INF);
+      if (a.soft) best = Math.min(best, row[j] + 1);
+      if (b.soft) best = Math.min(best, cur[j - 1] + 1);
+      cur[j] = best;
+    }
+    row = cur;
+    if (Math.min(...row.slice(lo, hi + 1)) > max) return Infinity;
+  }
+  return row[m] <= max ? row[m] : Infinity;
+}
+function nearMiss(Tcs, P, max = 2) {
+  const pt = flatTokens(P, []);
+  // the same slip with styles ignored must cost as much, or part of the difference is a style (like a letter outside \textbf{...})
+  const plain = ts => ts.map(x => x.c != null ? { ...x, key: x.key.replace(/^t[^|]*?(g?)\|/, 't$1|'), st: '' } : x);
+  for (const T of Tcs) {
+    const tt = flatTokens(T, []), d = softDistance(tt, pt, max);
+    if (d > 0 && d <= max && softDistance(plain(tt), plain(pt), max) === d) return d;
+  }
+  return 0;
+}
+
+// ---------- check without handing in ----------
+// Only says whether the LaTeX is broken, never whether it matches the target.
+function syntaxCheck(src, job) {
+  if (job && job.mode === 'bib') {
+    try { const e = parseBib(src); return e.length ? { ok: true, msgs: [], tips: [] } : { ok: false, msgs: ['There is no BibTeX entry yet. Start with @article{ or @book{.'], tips: [] }; }
+    catch (e) { return { ok: false, msgs: [e.message], tips: e.tip ? [e.tip] : [] }; }
+  }
+  const r = compile(src, { bib: (job && job.bib) || [] });
+  const ptrs = pointers(src, null);
+  if (!r.ok) return { ok: false, msgs: [r.error.message], tips: [r.error.tip].filter(Boolean), ptrs };
+  return { ok: true, msgs: [], tips: [...r.warnings, ...lint(src).filter(t => !/\$\$/.test(t))], ptrs };
 }
 
 // ---------- checking ----------
@@ -2060,6 +2152,10 @@ function check(src, job) {
   out.tips.push(...mine.warnings);
   out.tips.push(...lint(src).filter(t => !same || /\$\$/.test(t)));
   out.pass = out.msgs.length === 0;
+  if (!out.pass && !same) {
+    const other = [...(job.requires || []).filter(r => (stripped.match(new RegExp(r.pat, 'g')) || []).length < (r.min || 1)), ...(job.forbids || []).filter(r => new RegExp(r.pat).test(stripped))];
+    if (!other.length) out.near = nearMiss(Tc, P);
+  }
   return out;
 }
 
@@ -2253,7 +2349,7 @@ function pointers(src, job) {
   return [...new Set(out)].slice(0, 3);
 }
 
-const API = { markDiff, pointers, compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
+const API = { markDiff, pointers, syntaxCheck, indentUnit, compile, check, preview, targetPreview, parseBib, formatEntryHTML, canon, key, mathHTML, esc, TexError };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexEngine = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4620,7 +4716,7 @@ const N = C.TIERS.length;
 const AWAY_RATE = 0.5;
 
 // ---------- state ----------
-const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0) });
+const fresh = () => ({ v: 2, m: 0, earned: 0, tier: 0, cur: 0, done: Array(N).fill(0), tries: Array(N).fill(0), h: {}, u: {}, streak: 0, best: 0, last: Date.now(), job: null, seen: {}, ov: {}, tour: 0, tab: 'skills', theme: null, jobsDone: 0, hintsUsed: 0, answers: 0, played: 0, boss: {}, pj: Array(N).fill(0), pw: Array(N).fill(0) });
 let S;
 
 let isNew = false;
@@ -4636,6 +4732,7 @@ function load(hot) {
   while (S.done.length < N) S.done.push(0);
   while (S.tries.length < N) S.tries.push(0);
   if (!Array.isArray(S.pj)) S.pj = []; while (S.pj.length < N) S.pj.push(0);
+  if (!(s && Array.isArray(s.pw))) S.pw = S.pj.slice(); while (S.pw.length < N) S.pw.push(S.pj[S.pw.length] || 0); // older saves: every perfect job counts at the normal rate
 }
 function save() { if (!S) return; S.last = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} }
 
@@ -4647,7 +4744,9 @@ const totalStars = () => S.done.reduce((a, _, k) => a + stars(k), 0);
 const repMult = () => 1 + 0.02 * totalStars();
 const perfEach = k => C.PAY[k] * C.JOB_PASSIVE * (1 + 0.2 * stars(k)) * up('help') * repMult(); // per perfect job, per second
 const helperRate = () => C.HELPERS.reduce((a, h) => a + (S.h[h.id] || 0) * h.rate, 0) * up('help') * repMult();
-const perfRate = () => S.pj.reduce((a, n, k) => a + n * perfEach(k), 0);
+const perfRate = () => S.pw.reduce((a, n, k) => a + n * perfEach(k), 0);
+// a perfect job's share of passive income goes by speed: par time = 1x, twice as fast = 1.5x (most), twice as slow = 0.5x (least)
+const speedFactor = (el, pr) => Math.round(Math.max(0.5, Math.min(1.5, pr / Math.max(el, 1))) * 20) / 20;
 const rate = () => helperRate() + perfRate();
 const hcost = h => Math.ceil(h.cost * Math.pow(1.15, S.h[h.id] || 0));
 const streakMult = () => 1 + Math.min(0.5, 0.05 * S.streak);
@@ -4669,7 +4768,7 @@ const fmtT = s => s >= 60 ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 // ---------- jobs ----------
-let job = null, jobStart = 0, attempts = 0, hintUsed = false, revealed = false, passed = false, previewTimer = 0;
+let indUnit = 2, job = null, jobStart = 0, attempts = 0, hintUsed = false, revealed = false, passed = false, previewTimer = 0;
 
 function newJob(k, want) {
   if (ovOpen) { ovOpen = false; $('ovcard').classList.add('hidden'); $('jobcard').classList.remove('hidden'); }
@@ -4692,7 +4791,10 @@ function showJob() {
   $('brief').innerHTML = (job.chip ? `<span class="stylechip">${E.esc(job.chip)}</span> ` : '') + E.esc(job.brief);
   $('srclab').innerHTML = job.mode === 'bib' ? 'Your BibTeX entry' : 'Your LaTeX';
   $('draftlab').textContent = job.drafthead ? job.drafthead + ' (type it all yourself)' : job.mode === 'bib' ? 'The reference they want in BibTeX' : 'What the client sent (type it all yourself)';
-  $('draft').textContent = job.mode === 'bib' ? (job.ref || job.start.replace(/^%\s*/, '')) : job.start;
+  const dtext = job.mode === 'bib' ? (job.ref || job.start.replace(/^%\s*/, '')) : job.start;
+  indUnit = E.indentUnit(job);
+  $('draft').innerHTML = E.esc(dtext).split('\n').map(l => l.replace(/^( +)/, m => `<span class="ind" title="${m.length} spaces">${'·'.repeat(m.length)}</span>`)).join('\n');
+  $('indnote').textContent = /^ +\S/m.test(dtext) ? `Tab indents by ${indUnit} spaces, Shift+Tab takes it back, and Enter keeps the line's indent. The faint dots show the spaces.` : '';
   $('target').classList.remove('marked');
   try { $('target').innerHTML = targetHTML(); } catch (e) { $('target').innerHTML = '<p class="texerr">This job broke. Skip it.</p>'; }
   $('src').value = sj.src;
@@ -4725,7 +4827,7 @@ function setMode(m) {
 function setButtons() {
   $('submit').innerHTML = passed ? 'Next job <span class="kbd">Ctrl+Enter</span>' : 'Hand it in <span class="kbd">Ctrl+Enter</span>';
   const boss = job && job.kind === 'boss';
-  $('hint').disabled = hintUsed || passed || boss; $('answer').disabled = revealed || passed || boss; $('reset').disabled = passed;
+  $('hint').disabled = hintUsed || passed || boss; $('check').disabled = passed; $('answer').disabled = revealed || passed || boss; $('reset').disabled = passed;
 }
 function currentPay() {
   let p = basePay(job.tier) * streakMult();
@@ -4760,6 +4862,14 @@ function submit() {
   if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type the document in first. The client\'s draft above shows what it should say.</div>'; return; }
   let res;
   try { res = E.check(src, job); } catch (e) { res = { pass: false, msgs: ['The checker hit a problem with this job. Try Skip.'], tips: [] }; }
+  if (!res.pass && res.near && !S.job.nearUsed && !revealed && job.kind !== 'boss') {
+    S.job.nearUsed = true;
+    const fb = [`<div class="msg near"><b>Near miss: just a small typo in ordinary text.</b> This hand-in doesn't count against you. Fix it and hand in again. You get one free fix like this per job, and a job fixed this way doesn't count as perfect.</div>`];
+    fb.push(...res.msgs.slice(0, 2).map(m => `<div class="msg">${E.esc(m)}</div>`));
+    let marked = null; try { marked = E.markDiff(src, job); } catch (e) { }
+    if (marked) { clearTimeout(previewTimer); $('mine').innerHTML = marked.mine; $('target').innerHTML = marked.target; $('target').classList.add('marked'); }
+    $('fb').innerHTML = fb.join(''); save(); return;
+  }
   attempts++; S.job.attempts = attempts; S.tries[job.tier]++;
   if (job.spec && !S.job.seen) { S.job.seen = true; try { $('target').innerHTML = targetHTML(); } catch (e) { } }
   const fb = [];
@@ -4777,8 +4887,8 @@ function submit() {
       const pay = firstBoss ? bossReward(k) : currentPay() * (fast ? 1.5 : 1);
       S.m += pay; S.earned += pay; S.done[k]++; S.jobsDone++;
       if (firstBoss) S.boss[k] = 1;
-      const perfect = attempts === 1 && !hintUsed;
-      if (perfect) S.pj[k]++;
+      const perfect = attempts === 1 && !hintUsed && !S.job.nearUsed, sf = speedFactor(el, par(job));
+      if (perfect) S.pj[k]++, S.pw[k] += sf;
       if (hintUsed) S.hintsUsed++;
       const bits = [];
       if (fast) bits.push('speed bonus');
@@ -4787,7 +4897,7 @@ function submit() {
       fb.push(`<div class="msg good"><b>Done in ${fmtT(el)}. Paid ${fmt(pay)}.</b>${bits.length && !firstBoss ? ' (' + bits.join(', ') + ')' : ''}</div>`);
       if (firstBoss) fb.push(`<div class="tip trophy"><b>🏆 Boss beaten: ${E.esc(C.TIERS[k].boss.title)}.</b> That's ${trophies()} of ${C.TIERS.filter(t => t.boss).length} trophies. They're listed under Stats.</div>`);
       if (job.kind !== 'boss' && C.TIERS[k].boss && !S.boss[k] && S.done[k] === C.BOSS_AFTER) fb.push(`<div class="tip">This skill's boss is open now. It's optional: look for Try the boss above the job.</div>`);
-      fb.push(perfect ? `<div class="tip perf"><b>✦ Perfect first try.</b> This job now earns ${fmt(perfEach(k))} per second for good.</div>` : `<div class="tip">${hintUsed ? 'A hint was used' : `It took ${attempts} hand-ins`}, so this one doesn't earn passive income. Only perfect first tries with no hint do.</div>`);
+      fb.push(perfect ? `<div class="tip perf"><b>✦ Perfect first try in ${fmtT(el)}.</b> This job now earns ${fmt(perfEach(k) * sf)} per second for good${sf > 1 ? ` (${sf}× for speed)` : sf < 1 ? ` (${sf}× because it took longer than ${fmtT(par(job))}; faster perfect jobs earn up to 1.5×)` : ''}.</div>` : `<div class="tip">${hintUsed ? 'A hint was used' : S.job.nearUsed && attempts === 1 ? 'The typo fix was used' : `It took ${attempts} hand-ins`}, so this one doesn't earn passive income. Only perfect first tries with no hint do.</div>`);
       if (stars(job.tier) > before) fb.push(`<div class="tip">New mastery star in ${C.TIERS[job.tier].name}${firstBoss ? ' for beating its boss' : ''}! Jobs here now pay ${20 * stars(job.tier)}% more, and every star adds 2% to your helpers and perfect jobs.</div>`);
       const nx = S.tier + 1;
       if (nx < N && job.tier === S.tier && canLearn(nx) && S.toldLearn !== nx) S.toldLearn = nx, fb.push(`<div class="tip">You've done enough ${C.TIERS[S.tier].name.toLowerCase()} jobs to learn ${C.TIERS[nx].name.toLowerCase()}. It costs ${fmt(C.UNLOCK[nx])} under Skills.</div>`);
@@ -4835,7 +4945,7 @@ function skillsHTML() {
       const nextStar = C.STARS.find(s => S.done[k] < s);
       h += `<div class="row ${k === S.cur ? 'cur' : ''}"><div class="nm">${k + 1}. ${t.name}${pips(k)}</div>
         <div>${k === S.cur ? '<span class="muted small">working here</span>' : `<button class="btn small" data-work="${k}">Work here</button>`}</div>
-        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : bossOpen(k) ? ' · boss star up for grabs' : '') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pj[k] ? ` · ${S.pj[k]} perfect, ${fmt(S.pj[k] * perfEach(k))} per second` : ''}</div></div>`;
+        <div class="sub">${plural(S.done[k], 'job')} done · pays ${fmt(basePay(k))} each${nextStar ? ` · next star at ${nextStar}` : ''}${t.boss ? (S.boss[k] ? ' · 🏆 boss beaten' : bossOpen(k) ? ' · boss star up for grabs' : '') : ''}${stars(k) === MAXSTARS ? ' · mastered' : ''}${S.pj[k] ? ` · ${S.pj[k]} perfect, ${fmt(S.pw[k] * perfEach(k))} per second` : ''}</div></div>`;
     } else if (k === S.tier + 1) {
       const need = C.NEED[k], have = S.done[k - 1], cost = C.UNLOCK[k];
       const ok = canLearn(k) && S.m >= cost;
@@ -4976,8 +5086,8 @@ const tourSteps = () => {
     { el: '.jobhead', also: '#brief', title: 'This is a job', text: 'Each job comes from a client and belongs to one skill, shown next to the client\'s name. The line underneath says what they want done. Some jobs carry a tag: fix the bug, spot the difference, spec only (no picture until you hand in), mixed, edge case or one-off.' },
     { el: '#target', title: 'The target', text: 'This is how the finished document has to look. Your version must match it exactly: same words, same maths, same formatting.' },
     { el: '#draft', title: 'What the client sent', text: 'Their draft, in plain text. You can\'t copy from it: you type the whole thing yourself in LaTeX. That typing is the practice.' },
-    { el: '#src', title: 'Your LaTeX', text: 'Type your LaTeX here. The Tab key adds two spaces, which helps with lists and environments.' },
-    { el: '#mine', title: 'Your preview', text: 'This updates as you type, so you can compare it with the target before you hand it in. It turns green when your version passes.' },
+    { el: '#src', title: 'Your LaTeX', text: 'Type your LaTeX here. Tab indents (select several lines to indent them all), Shift+Tab takes it back, and Enter keeps the indent of the line you were on.' },
+    { el: '#mine', title: 'Your preview', text: 'This updates as you type, right under the target and at the same width, so you can compare them line by line before you hand it in. Check LaTeX is free and only looks for broken LaTeX. It turns green when your version passes.' },
     { el: '#submit', title: 'Hand it in', text: 'Press this or Ctrl+Enter. If it matches, you get paid and can move to the next job. If not, it tells you what\'s different. Wrong tries cost nothing, apart from breaking your streak.' },
     { el: '#paylab', title: 'What a job pays', text: 'Each skill has a base pay. Finish within the time shown for a 50% speed bonus. Every job you pass on the first try adds 5% to your streak bonus, up to 50% more.' },
     { el: '#hint', also: '#skip', title: 'Hints and answers', text: `A hint halves what the job pays. Show answer means the job pays nothing, but the next one is fresh. Skip job gives you a new job and resets your streak.` },
@@ -5099,6 +5209,18 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (e.target.id === 'mansel') { manK = +e.target.value; renderPane(); } });
 $('submit').onclick = submit;
 $('hint').onclick = hint;
+$('check').onclick = () => {
+  if (passed || !job) return;
+  const src = $('src').value;
+  if (!src.trim()) { $('fb').innerHTML = '<div class="msg">Type something first, then Check LaTeX looks it over.</div>'; return; }
+  let r; try { r = E.syntaxCheck(src, job); } catch (e) { r = { ok: true, tips: [], ptrs: [] }; }
+  const fb = [r.ok ? '<div class="msg good"><b>No broken LaTeX found.</b> This free check doesn\'t look at whether yours matches the target. Compare it with the target, then hand it in.</div>'
+    : `<div class="msg"><b>This won't compile yet:</b> ${E.esc(r.msgs[0])}</div>`];
+  const ptrs = (r.ptrs || []).slice(0, 4);
+  if (ptrs.length) fb.push(`<div class="tip where"><b>Where to look in your LaTeX</b> (tap a line to jump there):${ptrs.map(p => { const m = /^Line (\d+)/.exec(p); return `<button class="ptr" type="button"${m ? ' data-line="' + m[1] + '"' : ''}>${E.esc(p)}</button>`; }).join('')}</div>`);
+  for (const t of (r.tips || []).slice(0, 2)) fb.push(`<div class="tip">${E.esc(t)}</div>`);
+  $('fb').innerHTML = fb.join('');
+};
 $('answer').onclick = reveal;
 $('tourbtn').onclick = tourStart;
 // ---------- restart ----------
@@ -5223,7 +5345,27 @@ $('fb').addEventListener('click', e => {
 });
 $('src').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); return; }
-  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText('  ', a, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+  const t = e.target, v = t.value, a = t.selectionStart, b = t.selectionEnd, u = indUnit;
+  const ls = v.lastIndexOf('\n', a - 1) + 1; // start of the caret's line
+  const done = () => { e.preventDefault(); t.dispatchEvent(new Event('input')); };
+  if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    const multi = v.slice(a, b).includes('\n');
+    if (!e.shiftKey && !multi) { const col = a - ls, n = u - (col % u); t.setRangeText(' '.repeat(n), a, b, 'end'); return done(); }
+    const end = b > a && v[b - 1] === '\n' ? b - 1 : b, le = v.indexOf('\n', end), blockEnd = le < 0 ? v.length : le;
+    const lines = v.slice(ls, blockEnd).split('\n');
+    const out = lines.map(l => e.shiftKey ? l.replace(new RegExp('^ {1,' + u + '}'), '') : (l.trim() ? ' '.repeat(u) + l : l));
+    t.setRangeText(out.join('\n'), ls, blockEnd, 'select');
+    if (!multi) { const shift = out[0].length - lines[0].length; const p = Math.max(ls, a + shift); t.setSelectionRange(p, p); }
+    return done();
+  }
+  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const ind = /^[ \t]*/.exec(v.slice(ls))[0].slice(0, Math.max(0, a - ls));
+    if (!ind) return;
+    t.setRangeText('\n' + ind, a, b, 'end'); return done();
+  }
+  if (e.key === 'Backspace' && a === b && a > ls && /^ +$/.test(v.slice(ls, a))) {
+    const col = a - ls, n = col % u || u; t.setRangeText('', a - Math.min(n, col), a, 'end'); return done();
+  }
 });
 function applyTheme() {
   const dark = S.theme ? S.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
