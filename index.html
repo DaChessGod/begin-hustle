@@ -90,6 +90,67 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .paper .texerr { background: #fff0ee; border-left: 3px solid #c8231b; padding: 8px 10px; font: 14px/1.4 var(--ui); color: #6b1712; }
 .paper .texerr pre { font: 12px/1.4 var(--mono); white-space: pre-wrap; margin: 6px 0 0; color: #333; }
 .paper .bibl h4 { font-size: 1.12em; }
+.paper .sf { font-family: 'Helvetica Neue', Arial, sans-serif; }
+.paper .sl { font-style: oblique 12deg; display: inline-block; transform: skewX(-12deg); }
+.paper .fbox { border: 1px solid currentColor; padding: 0 .25em; }
+.paper .cbox { padding: .05em .25em; }
+.paper mark { background: #fff36b; color: inherit; padding: 0 .05em; }
+.paper .lnk { color: #1f4fd1; text-decoration: underline; text-decoration-thickness: 1px; }
+.paper .fs-A { font-size: .5em; } .paper .fs-B { font-size: .7em; } .paper .fs-C { font-size: .8em; } .paper .fs-D { font-size: .9em; }
+.paper .fs-F { font-size: 1.2em; } .paper .fs-G { font-size: 1.44em; } .paper .fs-H { font-size: 1.73em; } .paper .fs-J { font-size: 2.07em; } .paper .fs-K { font-size: 2.49em; }
+.paper .fnm { font-size: .65em; line-height: 0; }
+.paper .fnotes { border-top: 1px solid #b8b3a8; width: 40%; padding-top: .3em; margin-top: 1em; }
+.paper .fnotes p { width: 250%; font-size: .82em; margin: 0 0 .2em; text-align: left; }
+.paper p.hasfill { display: flex; flex-wrap: wrap; align-items: baseline; text-align: left; white-space: pre-wrap; }
+.paper .fill { flex: 1; min-width: 1em; display: inline-block; align-self: flex-end; }
+.paper .fill.f-dot { border-bottom: 2px dotted #8a877f; margin: 0 .3em .35em; }
+.paper .fill.f-rule { border-bottom: 1px solid currentColor; margin: 0 .2em .3em; }
+.paper h6.sec { display: inline; font-size: 1em; font-weight: 700; margin: 0 .6em 0 0; }
+.paper h6.sec.l5 { margin-left: 1.5em; }
+.paper h6.sec + p { display: inline; }
+.paper h6.sec + p::after { content: ''; display: block; margin-bottom: .7em; }
+.paper .ttl { text-align: center; margin: .4em 0 1.2em; }
+.paper .ttl .tt { font-size: 1.6em; margin-bottom: .5em; }
+.paper .ttl .ta { display: flex; justify-content: center; gap: 2.5em; flex-wrap: wrap; font-size: 1.1em; }
+.paper .ttl .td { margin-top: .5em; font-size: 1.1em; }
+.paper .toc { margin: .4em 0 1em; }
+.paper .toc h4 { font-size: 1.3em; margin-bottom: .5em; }
+.paper .toc .te { display: flex; align-items: baseline; }
+.paper .toc .te.l1 { font-weight: 700; margin-top: .3em; }
+.paper .toc .te.l2 { padding-left: 1.5em; } .paper .toc .te.l3 { padding-left: 3.3em; }
+.paper .toc .tn { min-width: 2.2em; display: inline-block; }
+.paper .toc .te .fill { flex: 1; }
+.paper .toc .te.l1 .fill { visibility: hidden; }
+.paper pre.verb { font: .84em/1.4 var(--mono); background: #f4f2ec; border: 1px solid #d9d5ca; border-radius: 4px; padding: .5em .7em; margin: .4em 0 .8em; white-space: pre; overflow-x: auto; }
+.paper .flush.fl, .paper .flush.fl p { text-align: left; }
+.paper .flush.fr, .paper .flush.fr p { text-align: right; }
+.paper blockquote { margin: .4em 2.5em .8em; }
+.paper blockquote.qtn p { text-indent: 1.5em; }
+.paper blockquote.verse { margin-left: 3.5em; }
+.paper blockquote.verse p { text-align: left; }
+.paper .abstract { margin: .4em 3em 1em; font-size: .92em; }
+.paper .abstract .abh { text-align: center; font-weight: 700; margin-bottom: .3em; }
+.paper .thm, .paper .proof { margin: .5em 0 .8em; }
+.paper .thm > p:first-of-type, .paper .proof > p:first-of-type { display: inline; }
+.paper .thh { font-weight: 700; }
+.paper .thm.remark .thh { font-weight: 400; font-style: italic; }
+.paper .prh { font-style: italic; }
+.paper .qed { float: right; }
+.paper .mini { display: inline-block; vertical-align: top; text-align: left; }
+.paper .mini.center, .paper .mini.center p { text-align: center; }
+.paper .mini .img { max-width: 100%; }
+.paper figcaption.subcap { font-size: .9em; }
+.paper dl.desc { margin: .2em 0 .7em; }
+.paper dl.desc dt { font-weight: 700; display: inline; }
+.paper dl.desc dt .ilabel { font-weight: 700; position: static; margin: 0; }
+.paper dl.desc dd { display: inline; margin: 0 0 0 .4em; }
+.paper dl.desc dd::after { content: ''; display: block; margin-bottom: .25em; }
+.paper dl.desc dd p { display: inline; }
+.paper table.tex.tx { width: 100%; }
+.paper table.tex td.xc { text-align: left; }
+.paper .bibl .bi { display: flex; gap: .5em; }
+.paper .bibl .bi p { margin: 0 0 .3em; }
+.paper .and { display: none; }
 .paper .bibl p { text-align: left; }
 .paper .ref { text-align: left; }
 .paper .bk { font: 12px var(--mono); color: #2b59c3; margin-right: .4em; }
@@ -335,8 +396,13 @@ const TEXT_CMDS = ['textbf', 'textit', 'emph', 'underline', 'texttt', 'textsc', 
   'hspace', 'vspace', 'noindent', 'smallskip', 'medskip', 'bigskip', 'newpage', 'clearpage', 'newline', 'linebreak', 'label', 'ref',
   'eqref', 'pageref', 'cite', 'citep', 'citet', 'section', 'subsection', 'subsubsection', 'begin', 'end', 'item', 'caption',
   'includegraphics', 'centering', 'par', 'toprule', 'midrule', 'bottomrule', 'hline', 'cline', 'cmidrule', 'multicolumn',
-  'newcommand', 'renewcommand', 'DeclareMathOperator', 'hfill', 'raggedright', 'enspace', 'i', 'ss', 'o', 'ae', 'aa'];
-const ENVS = ['itemize', 'enumerate', 'center', 'table', 'figure', 'tabular', 'equation', 'equation*', 'align', 'align*', 'gather', 'gather*', 'displaymath', 'quote', 'flushleft', 'flushright'];
+  'newcommand', 'renewcommand', 'DeclareMathOperator', 'hfill', 'raggedright', 'enspace', 'i', 'ss', 'o', 'ae', 'aa',
+  'textsf', 'textsl', 'textsc', 'sffamily', 'rmfamily', 'slshape', 'textcolor', 'color', 'colorbox', 'fbox', 'mbox', 'hl', 'href', 'url',
+  'tiny', 'scriptsize', 'footnotesize', 'small', 'normalsize', 'large', 'Large', 'LARGE', 'huge', 'Huge', 'footnote', 'today',
+  'paragraph', 'subparagraph', 'title', 'author', 'date', 'maketitle', 'appendix', 'tableofcontents', 'listoffigures', 'listoftables',
+  'autoref', 'hyperref', 'multirow', 'rowcolor', 'cellcolor', 'dotfill', 'hrulefill', 'bibitem', 'newblock', 'addcontentsline',
+  'newenvironment', 'renewenvironment', 'newtheorem', 'theoremstyle', 'citeauthor', 'citeyear', 'hyphenation', 'and'];
+const ENVS = ['itemize', 'enumerate', 'description', 'center', 'table', 'figure', 'tabular', 'tabularx', 'equation', 'equation*', 'align', 'align*', 'gather', 'gather*', 'displaymath', 'quote', 'quotation', 'verse', 'flushleft', 'flushright', 'abstract', 'verbatim', 'lstlisting', 'subfigure', 'subtable', 'minipage', 'thebibliography', 'proof'];
 const MATH_ONLY_ENVS = ['pmatrix', 'bmatrix', 'vmatrix', 'Bmatrix', 'Vmatrix', 'matrix', 'cases', 'aligned', 'gathered', 'array', 'split'];
 const BUILTIN = new Set([...TEXT_CMDS, 'frac', 'sqrt', 'sum', 'int', 'alpha', 'beta', 'mathbb', 'mathrm', 'text', 'left', 'right', 'operatorname']);
 const ACCENTS = { "'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', '=': '\u0304', '.': '\u0307', c: '\u0327', v: '\u030C', u: '\u0306', H: '\u030B' };
@@ -346,17 +412,50 @@ const SYMBOLS = {
   S: '§', P: '¶', copyright: '©', pounds: '£', textdegree: '°', i: 'ı', ss: 'ß', o: 'ø', ae: 'æ', aa: 'å', AA: 'Å',
   quad: ' ', qquad: ' ', enspace: ' ', textvisiblespace: '␣'
 };
-const IGNORE = new Set(['noindent', 'indent', 'smallskip', 'medskip', 'bigskip', 'newpage', 'clearpage', 'raggedright', 'hfill', 'vfill', 'null', 'relax', 'protect', 'small', 'normalsize', 'large', 'Large', 'footnotesize']);
-const STYLE_CMDS = { textbf: 'b+', textit: 'i+', emph: 'i^', underline: 'u+', texttt: 't+', textsc: 'c+', textrm: 't-', textup: 'i-', textnormal: '0', textsf: '', textmd: 'b-' };
-const DECLS = { bfseries: 'b+', itshape: 'i+', ttfamily: 't+', normalfont: '0', em: 'i^', bf: 'b+', it: 'i+', tt: 't+', scshape: 'c+', upshape: 'i-' };
+const IGNORE = new Set(['noindent', 'indent', 'smallskip', 'medskip', 'bigskip', 'newpage', 'clearpage', 'raggedright', 'vfill', 'null', 'relax', 'protect', 'nopagebreak', 'pagebreak']);
+const STYLE_CMDS = { textbf: 'b+', textit: 'i+,l-', emph: 'i^', underline: 'u+', texttt: 't+', textsc: 'c+', textrm: 't-,f-', textup: 'i-,l-', textnormal: '0', textsf: 'f+', textsl: 'l+,i-', textmd: 'b-', fbox: 'x+', hl: 'h+', mbox: '' };
+const SIZES = { tiny: 'A', scriptsize: 'B', footnotesize: 'C', small: 'D', normalsize: '-', large: 'F', Large: 'G', LARGE: 'H', huge: 'J', Huge: 'K' };
+const DECLS = { bfseries: 'b+', itshape: 'i+,l-', ttfamily: 't+', normalfont: '0', em: 'i^', bf: 'b+', it: 'i+', tt: 't+', scshape: 'c+', upshape: 'i-,l-',
+  sffamily: 'f+', rmfamily: 't-,f-', slshape: 'l+,i-', mdseries: 'b-', sf: 'f+', rm: 't-,f-', sl: 'l+,i-' };
+for (const k in SIZES) DECLS[k] = '@z' + SIZES[k];
+// xcolor's base colours. A colour can also be mixed with white, like red!30.
+const COLORS = { black: '#000000', blue: '#1f4fd1', brown: '#8b4513', cyan: '#0aa5b8', darkgray: '#404040', gray: '#808080', green: '#0a8a2a', lightgray: '#bfbfbf', lime: '#7cc000', magenta: '#c2189b', olive: '#7a7a00', orange: '#e8730c', pink: '#e66fa0', purple: '#7b1fa2', red: '#d0201c', teal: '#00807f', violet: '#7a3fd1', white: '#ffffff', yellow: '#e6c200' };
+const COLREG = [], COLIDX = {};
+function colorSpec(raw) { // returns a normalised spec like "red" or "red!30", or null
+  const v = String(raw).replace(/\s+/g, '').replace(/^grey/, 'gray');
+  const m = /^([a-z]+)(?:!(\d{1,3}))?$/.exec(v);
+  if (!m || !COLORS[m[1]]) return null;
+  const pct = m[2] == null ? 100 : Math.min(100, +m[2]);
+  return pct >= 100 ? m[1] : m[1] + '!' + pct;
+}
+function colorCSS(spec) {
+  const [n, p] = spec.split('!'); const hex = COLORS[n]; if (p == null) return hex;
+  const f = (+p) / 100, ch = k => Math.round(parseInt(hex.slice(k, k + 2), 16) * f + 255 * (1 - f));
+  return 'rgb(' + ch(1) + ',' + ch(3) + ',' + ch(5) + ')';
+}
+function colorChar(spec, bg) { if (!(spec in COLIDX)) { COLIDX[spec] = COLREG.length; COLREG.push(spec); } return String.fromCharCode((bg ? 0xE400 : 0xE000) + COLIDX[spec]); }
+const isFg = c => c >= '\uE000' && c < '\uE400', isBg = c => c >= '\uE400' && c < '\uE800', isSize = c => 'ABCDFGHJK'.includes(c);
+const specOf = c => COLREG[c.charCodeAt(0) - (isBg(c) ? 0xE400 : 0xE000)];
 const RULES = ['toprule', 'midrule', 'bottomrule', 'hline', 'cline', 'cmidrule'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const todayStr = () => { const d = new Date(); return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); };
+const ALPHA = n => String.fromCharCode(64 + n);
+const ROMAN = n => ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'][n] || String(n);
 
 function applyStyle(st, op) {
   if (!op) return st;
-  if (op === '0') return '';
-  const [ch, how] = [op[0], op[1]];
   let set = new Set(st.split('').filter(Boolean));
-  if (how === '+') set.add(ch); else if (how === '-') set.delete(ch); else if (how === '^') { if (set.has(ch)) set.delete(ch); else set.add(ch); }
+  for (const o of op.split(',')) {
+    if (o === '0') { for (const c of 'bitcfl') set.delete(c); continue; }
+    if (o[0] === '@') {
+      const grp = o[1], v = o.slice(2), test = grp === 'z' ? isSize : grp === 'k' ? isFg : isBg;
+      for (const c of [...set]) if (test(c)) set.delete(c);
+      if (v && v !== '-') set.add(v);
+      continue;
+    }
+    const [ch, how] = [o[0], o[1]];
+    if (how === '+') set.add(ch); else if (how === '-') set.delete(ch); else if (how === '^') { if (set.has(ch)) set.delete(ch); else set.add(ch); }
+  }
   return [...set].sort().join('');
 }
 
@@ -381,15 +480,47 @@ function stripPreamble(s) {
   return s.replace(/\\documentclass\s*(\[[^\]]*\])?\s*\{[^}]*\}/g, '')
     .replace(/\\usepackage\s*(\[[^\]]*\])?\s*\{[^}]*\}/g, '')
     .replace(/\\(begin|end)\s*\{document\}/g, '')
-    .replace(/\\maketitle(?![A-Za-z])/g, '')
     .replace(/\\bibliographystyle\s*\{[^}]*\}/g, '')
     .replace(/\\bibliography\s*\{[^}]*\}/g, '');
 }
 function extractMacros(s) {
-  const macros = {}; let out = '', i = 0;
+  const macros = {}, envs = {}, thms = {}; let out = '', i = 0, thStyle = 'plain';
   const re = /\\(newcommand|renewcommand|providecommand|DeclareMathOperator)\*?/y;
+  const reEnv = /\\(newenvironment|renewenvironment)(?![A-Za-z])/y, reThm = /\\newtheorem(\*?)(?![A-Za-z])/y, reSty = /\\theoremstyle(?![A-Za-z])/y;
+  const grp = (j, what, at) => { j = skipWsAt(s, j); if (s[j] !== '{') throw new TexError(what, at); const g = readGroupAt(s, j); if (!g) throw new TexError(what + ' (a { never closes)', at); return g; };
+  const opt = (j) => { const k = skipWsAt(s, j); if (s[k] !== '[') return null; const e = s.indexOf(']', k); if (e < 0) throw new TexError('A [ never closes: add the matching ]', k); return [s.slice(k + 1, e), e + 1]; };
   while (i < s.length) {
     if (s[i] === '\\') {
+      reSty.lastIndex = i;
+      if (reSty.exec(s)) { const g = grp(reSty.lastIndex, '\\theoremstyle needs a style in braces: plain, definition or remark', i); thStyle = g[0].trim(); if (!['plain', 'definition', 'remark'].includes(thStyle)) throw new TexError(`Unknown theorem style "${thStyle}"`, i, 'Use plain, definition or remark.'); i = g[1]; continue; }
+      reThm.lastIndex = i; const mt = reThm.exec(s);
+      if (mt) {
+        const star = !!mt[1]; let j = reThm.lastIndex;
+        const g1 = grp(j, '\\newtheorem needs a name in braces, like \\newtheorem{thm}{Theorem}', i); const name = g1[0].trim(); j = g1[1];
+        if (!/^[A-Za-z]+$/.test(name)) throw new TexError(`"${name}" isn't a good theorem name: use letters only, like thm`, i);
+        let shared = null; const o1 = star ? null : opt(j); if (o1) { shared = o1[0].trim(); j = o1[1]; }
+        const g2 = grp(j, `\\newtheorem{${name}} needs the printed name next, like {Theorem}`, i); j = g2[1];
+        let within = null; const o2 = star || shared ? null : opt(j); if (o2) { within = o2[0].trim(); j = o2[1]; if (within !== 'section') throw new TexError(`This game numbers theorems within section only, not "${within}"`, i); }
+        if (shared && !thms[shared]) throw new TexError(`\\newtheorem{${name}}[${shared}] shares a counter with "${shared}", which isn't defined yet`, i, 'Define the theorem you share with first.');
+        if (thms[name] || ENVS.includes(name)) throw new TexError(`Environment ${name} already defined`, i, 'Pick another name for the theorem.');
+        thms[name] = { text: g2[0].trim(), counter: shared ? thms[shared].counter : name, within: shared ? thms[shared].within : within, star, style: thStyle };
+        i = j; continue;
+      }
+      reEnv.lastIndex = i; const me = reEnv.exec(s);
+      if (me) {
+        const kind = me[1]; let j = reEnv.lastIndex;
+        const g1 = grp(j, `\\${kind} needs the environment name in braces, like \\${kind}{note}`, i); const name = g1[0].trim(); j = g1[1];
+        if (!/^[A-Za-z]+\*?$/.test(name)) throw new TexError(`"${name}" isn't a good environment name: use letters only`, i);
+        if (kind === 'newenvironment' && (envs[name] || ENVS.includes(name) || MATH_ONLY_ENVS.includes(name))) throw new TexError(`Environment ${name} already defined`, i, 'Use \\renewenvironment to change an existing one, or pick another name.');
+        let n = 0, dflt = null; const o1 = opt(j);
+        if (o1) { n = parseInt(o1[0], 10); if (!(n >= 0 && n <= 9)) throw new TexError(`The number of arguments for ${name} must be 0 to 9`, i); j = o1[1]; const o2 = opt(j); if (o2) { dflt = o2[0]; j = o2[1]; } }
+        const gb = grp(j, `\\${kind}{${name}} needs two groups next: the code for \\begin and the code for \\end`, i); j = gb[1];
+        const ge = grp(j, `\\${kind}{${name}} is missing its second group, the code for \\end{${name}}`, i); j = ge[1];
+        if (/#[1-9]/.test(ge[0])) throw new TexError(`The \\end part of ${name} can't use #1: arguments only reach the \\begin part`, i);
+        const used = Math.max(0, ...[...gb[0].matchAll(/#([1-9])/g)].map(x => +x[1]));
+        if (used > n) throw new TexError(`${name} uses #${used} but was declared with [${n}] arguments`, i);
+        envs[name] = { n, opt: dflt, begin: gb[0], end: ge[0] }; i = j; continue;
+      }
       re.lastIndex = i; const m = re.exec(s);
       if (m && !/[A-Za-z]/.test(s[i + m[0].length] || '')) {
         const kind = m[1]; let j = skipWsAt(s, i + m[0].length), name;
@@ -401,12 +532,12 @@ function extractMacros(s) {
           name = mm[0]; j += name.length;
         }
         if (!/^\\[A-Za-z]+$/.test(name)) throw new TexError(`"${name}" isn't a valid command name`, i, 'A command name is a backslash followed by letters only, like \\E or \\ann.');
-        let n = 0; j = skipWsAt(s, j);
+        let n = 0, opt = null; j = skipWsAt(s, j);
         if (kind !== 'DeclareMathOperator' && s[j] === '[') {
           const k = s.indexOf(']', j); n = parseInt(s.slice(j + 1, k), 10);
           if (!(n >= 0 && n <= 9)) throw new TexError(`The number of arguments for ${name} must be 0 to 9`, i);
           j = skipWsAt(s, k + 1);
-          if (s[j] === '[') { const k2 = s.indexOf(']', j); j = skipWsAt(s, k2 + 1); }
+          if (s[j] === '[') { const k2 = s.indexOf(']', j); opt = s.slice(j + 1, k2); if (n < 1) throw new TexError(`${name} has a default value but no arguments`, i, `Write \\${kind}{${name}}[1][default]{...}`); j = skipWsAt(s, k2 + 1); }
         }
         if (s[j] !== '{') throw new TexError(`${name} needs its definition in braces after it`, i, `For example: \\${kind}{${name}}{\\mathbb{E}}`);
         const g = readGroupAt(s, j); if (!g) throw new TexError(`The definition of ${name} is missing a closing }`, i);
@@ -416,13 +547,41 @@ function extractMacros(s) {
         if (used > n) throw new TexError(`${name} uses #${used} but was declared with [${n}] arguments`, i, `Write \\newcommand{${name}}[${used}]{...}`);
         const bare = name.slice(1);
         if (kind === 'newcommand' && (macros[name] || BUILTIN.has(bare))) throw new TexError(`Command ${name} already defined`, i, `Pick another name, or use \\renewcommand to change an existing one.`);
-        macros[name] = { n, body }; i = g[1]; continue;
+        macros[name] = { n, body, opt }; i = g[1]; continue;
       }
       out += s.slice(i, i + 2); i += 2; continue;
     }
     out += s[i]; i++;
   }
-  return { src: out, macros };
+  return { src: out, macros, envs, thms };
+}
+// user environments: swap \begin{name}{args} and \end{name} for their code
+function expandEnvs(s, envs) {
+  const names = Object.keys(envs); if (!names.length) return s;
+  const re = new RegExp('\\\\(begin|end)\\s*\\{(' + names.map(n => n.replace('*', '\\*')).join('|') + ')\\}', 'g');
+  for (let pass = 0; pass < 20; pass++) {
+    let out = '', i = 0, changed = false, mm;
+    re.lastIndex = 0;
+    while ((mm = re.exec(s))) {
+      out += s.slice(i, mm.index); let j = re.lastIndex; const def = envs[mm[2]];
+      if (mm[1] === 'end') out += def.end;
+      else {
+        const args = [];
+        if (def.opt != null) { const k = skipWsAt(s, j); if (s[k] === '[') { const e = s.indexOf(']', k); if (e < 0) throw new TexError('A [ never closes: add the matching ]', k); args.push(s.slice(k + 1, e)); j = e + 1; } else args.push(def.opt); }
+        while (args.length < def.n) {
+          const k = skipWsAt(s, j);
+          if (s[k] !== '{') throw new TexError(`\\begin{${mm[2]}} needs ${def.n} argument${def.n > 1 ? 's' : ''} in braces after it`, mm.index);
+          const g = readGroupAt(s, k); if (!g) throw new TexError(`An argument of \\begin{${mm[2]}} is missing its closing }`, mm.index);
+          args.push(g[0]); j = g[1];
+        }
+        out += def.begin.replace(/#([1-9])/g, (_, d) => args[d - 1] ?? '');
+      }
+      i = j; re.lastIndex = j; changed = true;
+    }
+    s = out + s.slice(i);
+    if (!changed) break;
+  }
+  return s;
 }
 function expandMacros(s, macros) {
   if (!Object.keys(macros).length) return s;
@@ -434,7 +593,12 @@ function expandMacros(s, macros) {
         const mm = /^\\([A-Za-z]+)/.exec(s.slice(i, i + 64));
         if (mm && macros[mm[0]]) {
           const def = macros[mm[0]]; let j = i + mm[0].length; const args = [];
-          for (let k = 0; k < def.n; k++) {
+          if (def.opt != null) {
+            const k = skipWsAt(s, j);
+            if (s[k] === '[') { let d = 0, e = -1; for (let q = k + 1; q < s.length; q++) { if (s[q] === '{') d++; else if (s[q] === '}') d--; else if (s[q] === ']' && d === 0) { e = q; break; } } if (e < 0) throw new TexError(`The optional argument of ${mm[0]} is missing its ]`, i); args.push(s.slice(k + 1, e)); j = e + 1; }
+            else args.push(def.opt);
+          }
+          for (let k = args.length; k < def.n; k++) {
             j = skipWsAt(s, j);
             if (s[j] === '{') { const g = readGroupAt(s, j); if (!g) throw new TexError(`An argument of ${mm[0]} is missing its closing }`, i); args.push(g[0]); j = g[1]; }
             else if (s[j] === '\\') { const t = /^\\([A-Za-z]+|.)/.exec(s.slice(j)); args.push(t[0]); j += t[0].length; }
@@ -519,7 +683,9 @@ function splitTop(body) { // split on \\ outside braces and nested environments
 class Parser {
   constructor(src, opts) {
     this.s = src; this.i = 0; this.opts = opts || {};
-    this.labels = {}; this.cur = ''; this.c = { sec: 0, sub: 0, ssub: 0, eq: 0, fig: 0, tab: 0 }; this.warn = [];
+    this.labels = {}; this.cur = ''; this.c = { sec: 0, sub: 0, ssub: 0, eq: 0, fig: 0, tab: 0, fn: 0, subf: 0 }; this.warn = [];
+    this.lkind = {}; this.kind = ''; this.secStr = '0'; this.appendix = false; this.toc = []; this.lof = []; this.lot = [];
+    this.meta = {}; this.thms = this.opts.thms || {}; this.thc = {}; this.vb = this.opts.vb || []; this.bibitems = []; this.enumPath = [];
   }
   err(msg, tip, at) { throw new TexError(msg, at ?? this.i, tip); }
   eof() { return this.i >= this.s.length; }
@@ -535,7 +701,7 @@ class Parser {
     if (/[A-Za-z]/.test(s[j])) {
       while (j < s.length && /[A-Za-z]/.test(s[j])) j++;
       let name = s.slice(this.i + 1, j);
-      if (s[j] === '*' && /^(sub)*section$/.test(name)) { name += '*'; j++; }
+      if (s[j] === '*' && /^((sub)*section|(sub)?paragraph)$/.test(name)) { name += '*'; j++; }
       this.i = j; return { name, word: true };
     }
     this.i = j + 1; return { name: s[j], word: false };
@@ -559,7 +725,7 @@ class Parser {
   setLabel(key) {
     key = key.trim(); if (!key) this.err('\\label needs a name, like \\label{eq:pv}');
     if (key in this.labels) this.warn.push(`The label "${key}" is used twice, so references to it are ambiguous.`);
-    this.labels[key] = this.cur;
+    this.labels[key] = this.cur; this.lkind[key] = this.kind;
   }
 
   parseDoc() {
@@ -578,9 +744,13 @@ class Parser {
       }
       runs = [];
     };
-    const ictx = { st: '' };
+    const ictx = { st: ctx.st0 || '' };
     while (!this.eof()) {
       const c = this.peek();
+      if (c === '\u0000') {
+        flush(); const e = this.s.indexOf('\u0000', this.i + 1); const v = this.vb[+this.s.slice(this.i + 1, e)]; this.i = e + 1;
+        blocks.push({ t: 'verb', env: v.env, opt: v.opt, text: v.text }); continue;
+      }
       if (/\s/.test(c)) {
         let nl = 0; while (!this.eof() && /\s/.test(this.peek())) { if (this.peek() === '\n') nl++; this.i++; }
         if (nl >= 2) flush(); else pushTxt(runs, ' ', ictx.st);
@@ -595,16 +765,31 @@ class Parser {
             this.i = save;
             this.err(ctx.env ? `\\begin{${ctx.env}} was ended by \\end{${env}}` : `\\end{${env}} has no matching \\begin{${env}}`, ctx.env ? `Close environments in the reverse order you opened them.` : '');
           }
+          if (name === 'bibitem') {
+            if (ctx.bib) { this.i = save; flush(); return { blocks, stop: 'item' }; }
+            this.i = save; this.err('\\bibitem only works inside \\begin{thebibliography}');
+          }
           if (name === 'item') {
-            if (ctx.list) { this.i = save; flush(); return { blocks, stop: 'item' }; }
+            if (ctx.list && !ctx.bib) { this.i = save; flush(); return { blocks, stop: 'item' }; }
+            if (ctx.bib) { this.i = save; this.err('Entries in thebibliography start with \\bibitem{key}, not \\item'); }
             this.i = save; this.err('\\item can only go inside an itemize or enumerate list');
           }
           if (name === 'begin') { flush(); const env = this.readRawGroup('the environment name').trim(); blocks.push(...this.parseEnv(env, ctx, save)); continue; }
-          if (/^(sub)*section\*?$/.test(name)) {
+          if (/^((sub)*section|(sub)?paragraph)\*?$/.test(name)) {
             if (ctx.list || ctx.float) { this.i = save; this.err(`\\${name} can't go inside a ${ctx.list ? 'list' : ctx.float}`); }
             flush(); blocks.push(this.parseSection(name)); continue;
           }
           if (name === 'par') { this.skipAfterWord(); flush(); continue; }
+          if (name === 'maketitle') {
+            this.skipAfterWord(); flush();
+            if (!this.meta.title) { this.i = save; this.err('No \\title given', 'Write \\title{...} (and usually \\author{...}) before \\maketitle.'); }
+            blocks.push({ t: 'title', title: this.meta.title, author: this.meta.author || [], date: this.meta.date !== undefined ? this.meta.date : [{ k: 'txt', s: todayStr(), st: '' }] }); continue;
+          }
+          if (name === 'appendix') { this.skipAfterWord(); flush(); this.appendix = true; this.c.sec = 0; continue; }
+          if (name === 'tableofcontents' || name === 'listoffigures' || name === 'listoftables') {
+            if (ctx.list || ctx.float) { this.i = save; this.err(`\\${name} can't go inside a ${ctx.list ? 'list' : ctx.float}`); }
+            this.skipAfterWord(); flush(); blocks.push({ t: 'toc', kind: { tableofcontents: 'toc', listoffigures: 'lof', listoftables: 'lot' }[name], entries: [] }); continue;
+          }
           if (name === 'caption') {
             if (!ctx.float) { this.i = save; this.err('\\caption only works inside a figure or table environment', 'Wrap it in \\begin{figure} ... \\end{figure} or \\begin{table} ... \\end{table}.'); }
             flush(); blocks.push(this.parseCaption(ctx)); continue;
@@ -634,6 +819,7 @@ class Parser {
       pushTxt(runs, ' ', ctx.st); return;
     }
     if (c === '\\') return this.inlineCmd(ctx, runs);
+    if (c === '\u0000') this.err('A verbatim block has to stand on its own, not inside braces, a command or a table cell');
     if (c === '{') { this.i++; this.parseGroupInto({ ...ctx }, runs); return; }
     if (c === '}') this.err("Too many }'s: this closing brace has no opening one");
     if (c === '$') {
@@ -698,6 +884,52 @@ class Parser {
       }
       pushTxt(runs, raw, applyStyle(ctx.st, 't+')); return;
     }
+    if (name === 'textcolor' || name === 'colorbox') {
+      const spec = this.colorArg(name, at); const st = applyStyle(ctx.st, (name === 'colorbox' ? '@g' : '@k') + colorChar(spec, name === 'colorbox'));
+      this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err(`\\${name} needs the text in braces after the colour, like \\${name}{red}{text}`); }
+      this.i++; this.parseGroupInto({ ...ctx, st }, runs); return;
+    }
+    if (name === 'color') { const spec = this.colorArg(name, at); ctx.st = applyStyle(ctx.st, '@k' + colorChar(spec)); this.skipAfterWord(); return; }
+    if (name === 'href') {
+      this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err('\\href needs the web address in braces, then the text: \\href{https://...}{text}'); }
+      const e = this.s.indexOf('}', this.i + 1); if (e < 0) { this.i = at; this.err('Missing } after the address in \\href'); }
+      this.i = e + 1; this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err('\\href needs the text to show in a second pair of braces'); }
+      this.i++; this.parseGroupInto({ ...ctx, st: applyStyle(ctx.st, 'w+') }, runs); return;
+    }
+    if (name === 'hyperref') {
+      const lab = this.readOpt(); if (lab == null) { this.i = at; this.err('\\hyperref needs the label in square brackets: \\hyperref[sec:data]{text}'); }
+      this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err('\\hyperref needs the text in braces'); }
+      runs.push({ k: 'chk', key: lab.trim() }); this.i++; this.parseGroupInto({ ...ctx, st: applyStyle(ctx.st, 'w+') }, runs); return;
+    }
+    if (name === 'footnote') {
+      if (ctx.fn) { this.i = at; this.err("A footnote can't go inside another footnote"); }
+      if (ctx.cell) { this.i = at; this.err("A \\footnote inside a table cell gets lost in LaTeX, so this game doesn't allow it", 'Put the footnote in the text or caption next to the table instead.'); }
+      this.readOpt(); this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err('\\footnote needs its text in braces, like \\footnote{Source: CMI.}'); }
+      const n = ++this.c.fn; const save = this.cur, saveK = this.kind; this.cur = String(n); this.kind = 'footnote';
+      const inner = []; this.i++; this.parseGroupInto({ st: '', fn: true }, inner); this.cur = save; this.kind = saveK;
+      runs.push({ k: 'fn', n, runs: inner }); return;
+    }
+    if (name === 'title' || name === 'author' || name === 'date') {
+      if (ctx.cell || ctx.fn) { this.i = at; this.err(`\\${name} can't go here`); }
+      this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err(`\\${name} needs its text in braces, like \\${name}{...}`); }
+      const inner = []; this.i++; this.parseGroupInto({ st: '', meta: name }, inner); this.meta[name] = inner; return;
+    }
+    if (name === 'and') { if (ctx.meta !== 'author') { this.i = at; this.err('\\and only works inside \\author{...}, between two names'); } runs.push({ k: 'and' }); this.skipAfterWord(); return; }
+    if (name === 'thanks') { this.i = at; this.err("\\thanks isn't part of this game"); }
+    if (name === 'addcontentsline') {
+      const where = this.readRawGroup('where it goes, like {toc}').trim(), lvl = this.readRawGroup('the level, like {section}').trim();
+      this.skipWs(); if (this.peek() !== '{') { this.i = at; this.err('\\addcontentsline needs the title in a third pair of braces'); }
+      const inner = []; this.i++; this.parseGroupInto({ st: '' }, inner);
+      const L = { section: 1, subsection: 2, subsubsection: 3, figure: 1, table: 1 }[lvl]; if (!L) { this.i = at; this.err(`Unknown level "${lvl}" in \\addcontentsline`, 'Use section, subsection or subsubsection.'); }
+      const list = { toc: this.toc, lof: this.lof, lot: this.lot }[where]; if (!list) { this.i = at; this.err(`\\addcontentsline{${where}}: use toc, lof or lot`); }
+      list.push({ lvl: L, num: null, runs: inner }); return;
+    }
+    if (name === 'cellcolor' || name === 'rowcolor') {
+      const ci = ctx.cellInfo; if (!ci) { this.i = at; this.err(`\\${name} only works inside a table`); }
+      if (name === 'rowcolor' && (!ci.first || runs.some(r => r.k !== 'txt' || r.s.trim()))) { this.i = at; this.err('\\rowcolor has to be the very first thing in its row'); }
+      this.readOpt(); const spec = this.colorArg(name, at); ci[name === 'rowcolor' ? 'row' : 'color'] = spec; this.skipAfterWord(); return;
+    }
+    if (name === 'multirow') { this.i = at; this.err('\\multirow has to be the very first thing in its table cell'); }
     if (name in STYLE_CMDS) {
       const st = applyStyle(ctx.st, STYLE_CMDS[name]);
       this.skipWs();
@@ -708,29 +940,39 @@ class Parser {
     if (name in DECLS) { this.skipAfterWord(); ctx.st = applyStyle(ctx.st, DECLS[name]); return; }
     this.skipAfterWord();
     if (name in SYMBOLS) return txt(SYMBOLS[name]);
+    if (name === 'today') return txt(todayStr());
+    if (name === 'newblock') return txt(' ');
+    if (name === 'hfill' || name === 'dotfill' || name === 'hrulefill') { runs.push({ k: 'fill', v: name === 'hfill' ? '' : name === 'dotfill' ? 'dot' : 'rule' }); return; }
+    if (name === 'hyphenation') { this.readRawGroup('the words'); return; }
     if (IGNORE.has(name)) return;
     if (name === 'hspace' || name === 'vspace') { if (this.peek() === '*') this.i++; this.readRawGroup(); return; }
     if (name === 'newline' || name === 'linebreak') { runs.push({ k: 'br' }); return; }
     if (name === 'label') { this.setLabel(this.readRawGroup('the label name')); return; }
     if (name === 'ref' || name === 'eqref' || name === 'pageref' || name === 'autoref') {
-      const key = this.readRawGroup('the label name').trim(); runs.push({ k: 'ref', key, eq: name === 'eqref', st: ctx.st }); return;
+      const key = this.readRawGroup('the label name').trim(); runs.push({ k: 'ref', key, eq: name === 'eqref', auto: name === 'autoref', st: ctx.st }); return;
     }
-    if (name === 'cite' || name === 'citep' || name === 'citet' || name === 'parencite' || name === 'textcite') {
-      const note = this.readOpt(); const keys = this.readRawGroup('the citation key').split(',').map(k => k.trim()).filter(Boolean);
-      if (!keys.length) this.err('\\cite needs a key, like \\cite{gerber1997}');
-      runs.push({ k: 'cite', keys, note, st: ctx.st }); return;
+    if (name === 'cite' || name === 'citep' || name === 'citet' || name === 'parencite' || name === 'textcite' || name === 'citeauthor' || name === 'citeyear') {
+      const o1 = this.readOpt(), o2 = o1 != null ? this.readOpt() : null; const keys = this.readRawGroup('the citation key').split(',').map(k => k.trim()).filter(Boolean);
+      if (!keys.length) this.err(`\\${name} needs a key, like \\${name}{gerber1997}`);
+      const kind = { cite: 'n', parencite: 'n', textcite: 'n', citet: 't', citep: 'p', citeauthor: 'a', citeyear: 'y' }[name];
+      runs.push({ k: 'cite', keys, note: o2 != null ? o2 : o1, pre: o2 != null ? o1 : null, kind, st: ctx.st }); return;
     }
     if (RULES.includes(name)) { this.i = at; this.err(`\\${name} has to come at the start of a table row, right after \\\\`, 'Did you forget the \\\\ at the end of the row before it?'); }
     if (name === 'multicolumn') { this.i = at; this.err('\\multicolumn has to be the very first thing in its table cell'); }
-    if (/^(sub)*section$/.test(name) || ['begin', 'end', 'item', 'caption', 'includegraphics', 'par', 'centering'].includes(name)) {
+    if (/^((sub)*section|(sub)?paragraph)$/.test(name) || ['begin', 'end', 'item', 'caption', 'includegraphics', 'par', 'centering', 'maketitle', 'appendix', 'tableofcontents', 'listoffigures', 'listoftables', 'bibitem'].includes(name)) {
       this.i = at; this.err(`\\${name} can't go here (inside braces, a command or a table cell)`, 'Check for a missing } before it.');
     }
-    if (name === 'footnote' || name === 'title' || name === 'author') { this.i = at; this.err(`\\${name} isn't part of this game yet`); }
     this.i = at;
     const sug = suggest(name, TEXT_CMDS);
     this.err(`Undefined control sequence \\${name}`, sug ? `Did you mean \\${sug}?` : (/^(frac|sqrt|alpha|beta|sum|int|mathbb|le|ge|infty|times|cdot|lambda|mu|sigma|delta)/.test(name) ? `\\${name} is a maths command: put it inside $...$.` : 'Check the spelling. LaTeX is case-sensitive.'));
   }
 
+  colorArg(name, at) {
+    const model = this.readOpt(); if (model != null) { this.i = at; this.err(`This game only takes named colours in \\${name}, like {red} or {blue!30}, not [${model}] codes`); }
+    const raw = this.readRawGroup('the colour name, like {red}').trim(); const spec = colorSpec(raw);
+    if (!spec) { this.i = at; this.err(`Unknown colour "${raw}"`, 'Use one of xcolor\'s names, like red, blue, green, orange, gray or teal. Add !30 for a 30% tint, like blue!30.'); }
+    return spec;
+  }
   readAccent(name) {
     this.skipWs(); let ch;
     if (this.peek() === '{') { ch = this.readRawGroup().trim(); if (ch === '\\i') ch = 'i'; }
@@ -771,17 +1013,69 @@ class Parser {
   }
 
   parseEnv(env, ctx, at) {
-    if (env === 'itemize' || env === 'enumerate') return [this.parseList(env)];
-    if (env === 'center') { const flags = ctx.flags; const r = this.parseFlow({ env, float: ctx.float, flags }); return [{ t: 'center', blocks: r.blocks }]; }
-    if (env === 'flushleft' || env === 'flushright') { return this.parseFlow({ env, float: ctx.float, flags: ctx.flags }).blocks; }
-    if (env === 'quote') { const r = this.parseFlow({ env }); return [{ t: 'quote', blocks: r.blocks }]; }
+    if (env === 'itemize' || env === 'enumerate' || env === 'description') return [this.parseList(env)];
+    if (env === 'center') { const flags = ctx.flags; const r = this.parseFlow({ ...this.inner(ctx), env, flags }); return [{ t: 'center', blocks: r.blocks }]; }
+    if (env === 'flushleft' || env === 'flushright') { const r = this.parseFlow({ ...this.inner(ctx), env, flags: ctx.flags }); return [{ t: 'flush', al: env === 'flushleft' ? 'l' : 'r', blocks: r.blocks }]; }
+    if (env === 'quote' || env === 'quotation' || env === 'verse') { const r = this.parseFlow({ env }); return [{ t: 'quote', kind: env, blocks: r.blocks }]; }
+    if (env === 'abstract') {
+      if (ctx.list || ctx.float) { this.i = at; this.err(`An abstract can't go inside a ${ctx.list ? 'list' : ctx.float}`); }
+      const r = this.parseFlow({ env }); return [{ t: 'abstract', blocks: r.blocks }];
+    }
+    if (this.thms[env]) {
+      const th = this.thms[env]; const raw = this.readOpt(); let num = null;
+      if (!th.star) {
+        const c = this.thc[th.counter] || (this.thc[th.counter] = { sec: this.secNum(), n: 0 });
+        if (th.within && c.sec !== this.secNum()) { c.sec = this.secNum(); c.n = 0; }
+        c.n++; num = th.within ? this.secNum() + '.' + c.n : String(c.n);
+        this.cur = num; this.kind = th.text;
+      }
+      const r = this.parseFlow({ env, st0: th.style === 'plain' ? 'i' : '' });
+      return [{ t: 'thm', name: th.text, num, style: th.style, note: raw == null ? null : this.subRuns(raw), blocks: r.blocks }];
+    }
+    if (env === 'proof') { const raw = this.readOpt(); const r = this.parseFlow({ env }); return [{ t: 'proof', note: raw == null ? null : this.subRuns(raw), blocks: r.blocks }]; }
+    if (env === 'minipage' || env === 'subfigure' || env === 'subtable') {
+      const sub = env !== 'minipage';
+      if (sub && ctx.float !== (env === 'subfigure' ? 'figure' : 'table')) { this.i = at; this.err(`A ${env} has to go inside a ${env === 'subfigure' ? 'figure' : 'table'} environment`); }
+      this.readOpt(); this.skipWs();
+      if (this.peek() !== '{') { this.i = at; this.err(`\\begin{${env}} needs a width, like {0.45\\textwidth}`); }
+      const wraw = this.readRawGroup('the width').trim(); const m = /^([0-9]*\.?[0-9]*)\s*\\(textwidth|linewidth|columnwidth)$/.exec(wraw);
+      if (!m) { this.i = at; this.err(`Give the ${env} width as a share of the text width, like {0.45\\textwidth}`); }
+      const width = Math.round(parseFloat(m[1] || '1') * 100) / 100;
+      const flags = { centered: false };
+      const r = this.parseFlow({ env, float: ctx.float, sub: sub ? env : null, outer: ctx.flags, flags });
+      return [{ t: sub ? 'sub' : 'mini', kind: ctx.float, width, centered: flags.centered, blocks: r.blocks }];
+    }
+    if (env === 'thebibliography') {
+      if (ctx.list || ctx.float) { this.i = at; this.err(`thebibliography can't go inside a ${ctx.list ? 'list' : ctx.float}`); }
+      this.readRawGroup('the widest label, like {9}');
+      const items = [];
+      while (true) {
+        this.skipWs();
+        if (this.eof()) this.err('\\begin{thebibliography} never ended', 'Add \\end{thebibliography}.');
+        if (/^\\end(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 5))) {
+          const save = this.i; this.i += 4; const e = this.readRawGroup().trim();
+          if (e !== env) { this.i = save; this.err(`\\begin{${env}} was ended by \\end{${e}}`); }
+          break;
+        }
+        if (!/^\\bibitem(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 9))) this.err('Every entry in thebibliography starts with \\bibitem{key}');
+        this.i += 8; const lab = this.readOpt(); const k = this.readRawGroup('the key, like {gerber1997}').trim();
+        if (!k) this.err('\\bibitem needs a key, like \\bibitem{gerber1997}');
+        if (items.some(x => x.key === k)) this.err(`The key "${k}" is used for two \\bibitem entries`);
+        const r = this.parseFlow({ env, list: true, bib: true });
+        items.push({ key: k, label: lab, blocks: r.blocks });
+        if (r.stop === 'end') break;
+      }
+      if (!items.length) this.err('thebibliography is empty', 'Add at least one \\bibitem{key} entry.');
+      this.bibitems.push(...items);
+      return [{ t: 'thebib', items }];
+    }
     if (/^(table|figure)\*?$/.test(env)) {
-      if (ctx.float) { this.i = at; this.err(`A ${env} can't go inside another ${ctx.float}`); }
+      if (ctx.float || ctx.list) { this.i = at; this.err(`A ${env} can't go inside a ${ctx.float || 'list'}`); }
       this.readOpt(); const flags = { centered: false }; const kind = env.replace('*', '');
-      const r = this.parseFlow({ env, float: kind, flags });
+      const r = this.parseFlow({ env, float: kind, flags, outer: flags });
       return [{ t: 'float', kind, centered: flags.centered, items: r.blocks }];
     }
-    if (env === 'tabular') return [this.parseTabular()];
+    if (env === 'tabular' || env === 'tabularx') return [this.parseTabular(env)];
     if (/^(equation|align|gather)\*?$|^displaymath$/.test(env)) return [this.parseMathEnv(env, at)];
     this.i = at;
     if (MATH_ONLY_ENVS.includes(env)) this.err(`${env} only works inside maths`, `Put it inside display maths: \\[ \\begin{${env}} ... \\end{${env}} \\]`);
@@ -789,6 +1083,13 @@ class Parser {
     this.err(`Unknown environment "${env}"`, sug ? `Did you mean ${sug}?` : '');
   }
 
+  inner(ctx) { return { float: ctx.float, sub: ctx.sub, outer: ctx.outer }; }
+  secNum() { return this.appendix ? (this.c.sec ? ALPHA(this.c.sec) : '0') : String(this.c.sec); }
+  subRuns(raw) {
+    const p = new Parser(raw, this.opts); p.c = this.c; p.labels = this.labels; p.lkind = this.lkind; p.warn = this.warn;
+    let bs; try { bs = p.parseFlow({}).blocks; } catch (e) { this.err(e.message, e.tip); }
+    return bs.length && bs[0].t === 'p' ? bs[0].runs : [];
+  }
   parseMathEnv(env, at) {
     const open = `\\begin{${env}}`, close = `\\end{${env}}`;
     let depth = 1, j = this.i, end = -1;
@@ -813,7 +1114,7 @@ class Parser {
       let num = null;
       if (numbered && !nonum) { if (tag) num = tag[1]; else { this.c.eq++; num = String(this.c.eq); } }
       else if (tag) num = tag[1];
-      if (num != null) this.cur = num;
+      if (num != null) { this.cur = num; this.kind = 'Equation'; }
       for (const l of labels) { if (num == null) this.warn.push(`The label "${l}" is on a line with no number, so \\ref to it shows the wrong thing.`); this.setLabel(l); }
       nums.push(num);
       return r.replace(/\\label\s*\{[^}]*\}|\\tag\s*\{[^}]*\}|\\nonumber|\\notag/g, '');
@@ -825,8 +1126,10 @@ class Parser {
   }
 
   parseList(env) {
-    const ord = env === 'enumerate'; this.readOpt();
-    const items = [];
+    const ord = env === 'enumerate', desc = env === 'description'; this.readOpt();
+    const items = []; let n = 0; if (ord) this.enumPath.push('');
+    const fmt = [k => String(k), k => ALPHA(k).toLowerCase(), k => ROMAN(k), k => ALPHA(k)];
+    const pre = d => ['', '', '(', ''][d] || '', post = d => ['', '', ')', ''][d] || '';
     while (true) {
       this.skipWs();
       if (this.eof()) this.err(`\\begin{${env}} never ended`, `Add \\end{${env}}.`);
@@ -837,37 +1140,51 @@ class Parser {
       }
       if (!/^\\item(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 6))) this.err("Something's wrong: perhaps a missing \\item", 'Every entry in a list starts with \\item.');
       this.i += 5; const lab = this.readOpt();
+      if (ord && lab == null) {
+        n++; const d = this.enumPath.length - 1; this.enumPath[d] = pre(d) + (fmt[d] || fmt[0])(n) + post(d);
+        this.cur = this.enumPath.slice(0, d + 1).join(''); this.kind = 'item';
+      }
       const r = this.parseFlow({ env, list: true });
       items.push({ label: lab, blocks: r.blocks });
       if (r.stop === 'end') break;
     }
+    if (ord) this.enumPath.pop();
     if (!items.length) this.err(`The ${env} list is empty`, 'Add at least one \\item.');
-    return { t: 'list', ord, items };
+    return desc ? { t: 'list', ord, desc, items } : { t: 'list', ord, items };
   }
 
   parseSection(name) {
     const star = name.endsWith('*'); const base = name.replace('*', '');
-    const lvl = { section: 1, subsection: 2, subsubsection: 3 }[base];
+    const lvl = { section: 1, subsection: 2, subsubsection: 3, paragraph: 4, subparagraph: 5 }[base];
     this.readOpt(); this.skipWs();
     if (this.peek() !== '{') this.err(`\\${name} needs a title in braces, like \\${name}{Results}`);
     let num = null;
-    if (!star) {
+    if (!star && lvl <= 3) {
       const c = this.c;
-      if (lvl === 1) { c.sec++; c.sub = 0; c.ssub = 0; num = '' + c.sec; }
-      else if (lvl === 2) { c.sub++; c.ssub = 0; num = c.sec + '.' + c.sub; }
-      else { c.ssub++; num = c.sec + '.' + c.sub + '.' + c.ssub; }
-      this.cur = num;
+      if (lvl === 1) { c.sec++; c.sub = 0; c.ssub = 0; num = this.secNum(); }
+      else if (lvl === 2) { c.sub++; c.ssub = 0; num = this.secNum() + '.' + c.sub; }
+      else { c.ssub++; num = this.secNum() + '.' + c.sub + '.' + c.ssub; }
+      this.cur = num; this.kind = lvl === 1 ? (this.appendix ? 'Appendix' : 'section') : lvl === 2 ? 'subsection' : 'subsubsection';
     }
     this.i++; const runs = []; this.parseGroupInto({ st: '' }, runs);
+    if (num != null) this.toc.push({ lvl, num, runs });
     return { t: 'h', lvl, star, num, runs };
   }
 
   parseCaption(ctx) {
     this.readOpt(); this.skipWs();
     if (this.peek() !== '{') this.err('\\caption needs its text in braces');
+    if (ctx.sub) {
+      const of = ctx.outer || {}; of.subn = (of.subn || 0) + 1; const letter = ALPHA(of.subn).toLowerCase();
+      this.cur = (of.capNum || String((ctx.float === 'figure' ? this.c.fig : this.c.tab) + 1)) + letter; this.kind = ctx.float === 'figure' ? 'Figure' : 'Table';
+      this.i++; const runs = []; this.parseGroupInto({ st: '' }, runs);
+      return { t: 'caption', kind: ctx.float, sub: true, num: letter, runs };
+    }
     const n = ctx.float === 'figure' ? ++this.c.fig : ++this.c.tab;
-    this.cur = String(n);
+    this.cur = String(n); this.kind = ctx.float === 'figure' ? 'Figure' : 'Table';
+    const top = ctx.outer || ctx.flags; if (top) top.capNum = String(n);
     this.i++; const runs = []; this.parseGroupInto({ st: '' }, runs);
+    (ctx.float === 'figure' ? this.lof : this.lot).push({ lvl: 1, num: String(n), runs });
     return { t: 'caption', kind: ctx.float, num: String(n), runs };
   }
 
@@ -884,18 +1201,27 @@ class Parser {
     return { t: 'img', file, width };
   }
 
-  parseTabular() {
-    this.readOpt(); this.skipWs();
-    if (this.peek() !== '{') this.err('\\begin{tabular} needs a column spec, like {lcr}', 'Each letter is one column: l = left, c = centre, r = right.');
+  parseTabular(env = 'tabular') {
+    let width = null;
+    if (env === 'tabularx') {
+      this.skipWs(); if (this.peek() !== '{') this.err('\\begin{tabularx} needs the table width first, like {\\textwidth}');
+      width = this.readRawGroup('the width').replace(/\s+/g, '');
+      if (!/^[0-9.]*\\(textwidth|linewidth|columnwidth)$/.test(width)) this.err('Give the tabularx width as a share of the text width, like {\\textwidth} or {0.8\\textwidth}');
+    } else this.readOpt();
+    this.skipWs();
+    if (this.peek() !== '{') this.err(`\\begin{${env}} needs a column spec, like {lcr}`, 'Each letter is one column: l = left, c = centre, r = right.');
     const specRaw = this.readRawGroup();
     const spec = this.parseSpec(specRaw);
+    if (env === 'tabularx' && !spec.cols.includes('X')) this.err('A tabularx needs at least one X column, the one that stretches to fill the width', 'For example {lX} or {lXr}.');
+    if (env === 'tabular' && spec.cols.includes('X')) this.err('X columns only work in tabularx', 'Use \\begin{tabularx}{\\textwidth}{...}.');
+    spec.env = env; spec.width = width;
     const rows = []; let pending = [];
     while (true) {
       this.skipWs();
-      if (this.eof()) this.err('\\begin{tabular} never ended', 'Add \\end{tabular}.');
+      if (this.eof()) this.err(`\\begin{${env}} never ended`, `Add \\end{${env}}.`);
       if (/^\\end(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 5))) {
         const save = this.i; this.i += 4; const e = this.readRawGroup().trim();
-        if (e !== 'tabular') { this.i = save; this.err(`\\begin{tabular} was ended by \\end{${e}}`); }
+        if (e !== env) { this.i = save; this.err(`\\begin{${env}} was ended by \\end{${e}}`); }
         break;
       }
       const rm = /^\\(toprule|midrule|bottomrule|hline|cline|cmidrule)(?![A-Za-z])/.exec(this.s.slice(this.i, this.i + 12));
@@ -909,7 +1235,8 @@ class Parser {
       }
       const cells = []; let ended = false;
       while (true) {
-        cells.push(this.parseCell());
+        const col = cells.reduce((a, c) => a + (c.span || 1), 0);
+        cells.push(this.parseCell(!cells.length, spec.pre[col] || ''));
         if (this.peek() === '&') { this.i++; continue; }
         if (this.s.startsWith('\\\\', this.i)) { this.i += 2; this.readOpt(); ended = true; }
         break;
@@ -918,47 +1245,65 @@ class Parser {
       if (!empty) {
         const ncol = cells.reduce((a, c) => a + (c.span || 1), 0);
         if (ncol > spec.cols.length) this.err(`Extra alignment tab: a row has ${ncol} cells but your column spec {${specRaw}} only has ${spec.cols.length} column${spec.cols.length > 1 ? 's' : ''}`, 'Add a letter to the spec for each column, or remove a &.');
-        rows.push({ rules: pending, cells }); pending = [];
+        const row = { rules: pending, cells }; if (cells[0].row) row.color = cells[0].row;
+        rows.push(row); pending = [];
       } else if (!ended && pending.length === 0) { /* trailing whitespace before \end */ }
     }
     return { t: 'tabular', spec, rows, after: pending };
   }
   parseSpec(raw) {
-    const cols = []; let str = ''; const s = raw.replace(/\s+/g, '');
+    const cols = [], pre = []; let str = ''; const s = raw.replace(/\s+/g, '');
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
-      if ('lcr'.includes(c)) { cols.push(c); str += c; }
+      if ('lcrX'.includes(c)) { cols.push(c); str += c; }
+      else if ((c === '>' || c === '<') && s[i + 1] === '{') {
+        const g = readGroupAt(s, i + 1); i = g ? g[1] - 1 : s.length;
+        if (c === '>' && g) {
+          const ops = []; for (const m of g[0].matchAll(/\\([A-Za-z]+)/g)) { if (m[1] in DECLS) ops.push(DECLS[m[1]]); else if (!['centering', 'raggedright', 'raggedleft', 'arraybackslash'].includes(m[1])) this.err(`\\${m[1]} can't go in >{...} here`, 'Use a declaration like \\bfseries, \\itshape or \\ttfamily.'); }
+          pre[cols.length] = ops.join(',');
+        }
+      }
       else if (c === '|') str += '|';
       else if ('pmb'.includes(c) && s[i + 1] === '{') { const g = readGroupAt(s, i + 1); cols.push('p'); str += 'p'; i = g ? g[1] - 1 : s.length; }
       else if (c === '@' && s[i + 1] === '{') { const g = readGroupAt(s, i + 1); i = g ? g[1] - 1 : s.length; }
       else if (c === '*' && s[i + 1] === '{') {
         const g1 = readGroupAt(s, i + 1); const g2 = g1 && readGroupAt(s, g1[1]);
         if (!g2) this.err('Bad *{n}{...} in the column spec');
-        const inner = this.parseSpec(g2[0]); for (let k = 0; k < +g1[0]; k++) { cols.push(...inner.cols); str += inner.str; }
+        const inner = this.parseSpec(g2[0]); for (let k = 0; k < +g1[0]; k++) { inner.cols.forEach((c, q) => { if (inner.pre[q]) pre[cols.length] = inner.pre[q]; cols.push(c); }); str += inner.str; }
         i = g2[1] - 1;
       }
       else this.err(`Unknown column type "${c}" in the tabular spec {${raw}}`, 'Use l (left), c (centre) or r (right) for each column.');
     }
     if (!cols.length) this.err('The tabular column spec has no columns', 'Write one letter per column, like {lrr}.');
-    return { cols, str };
+    return { cols, str, pre };
   }
-  parseCell() {
-    this.skipWs(); let span = null, align = null; const runs = [];
-    const ctx = { st: '', cell: true };
+  parseCell(first, st0) {
+    this.skipWs(); let span = null, align = null, rspan = null; const runs = [];
+    const ci = { first }; const ctx = { st: applyStyle('', st0 || ''), cell: true, cellInfo: ci };
+    if (/^\\rowcolor(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 10))) { this.inlineCmd(ctx, runs); this.skipWs(); }
     if (/^\\multicolumn(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 13))) {
       this.i += 12; span = parseInt(this.readRawGroup('the number of columns'), 10);
       if (!(span >= 1)) this.err('\\multicolumn needs a number of columns first, like \\multicolumn{2}{c}{Text}');
       align = this.readRawGroup('the alignment').replace(/[|\s]/g, '');
       if (!/^[lcr]$/.test(align)) this.err('\\multicolumn alignment should be l, c or r');
       this.skipWs(); if (this.peek() !== '{') this.err('\\multicolumn needs its text in braces');
-      this.i++; this.parseGroupInto({ st: '' }, runs);
+      this.i++; this.parseGroupInto({ st: '', cell: true, cellInfo: ci }, runs);
+      ctx.st = '';
+    } else if (/^\\multirow(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 10))) {
+      this.i += 9; rspan = parseInt(this.readRawGroup('the number of rows'), 10);
+      if (!(rspan >= 2)) this.err('\\multirow needs the number of rows first, at least 2, like \\multirow{2}{*}{Text}');
+      this.readRawGroup('the width, usually {*}');
+      this.skipWs(); if (this.peek() !== '{') this.err('\\multirow needs its text in braces, like \\multirow{2}{*}{Text}');
+      this.i++; this.parseGroupInto({ st: ctx.st, cell: true, cellInfo: ci }, runs);
     }
     while (!this.eof()) {
       const c = this.peek();
       if (c === '&' || this.s.startsWith('\\\\', this.i) || /^\\end(?![A-Za-z])/.test(this.s.slice(this.i, this.i + 5))) break;
       this.readInline(ctx, runs);
     }
-    return { runs, span, align };
+    const out = { runs, span, align };
+    if (rspan) out.rspan = rspan; if (ci.color) out.color = ci.color; if (ci.row) out.row = ci.row;
+    return out;
   }
 }
 
@@ -1015,7 +1360,8 @@ function deTeX(v) {
   return s.replace(/\s+/g, ' ').trim();
 }
 function authors(v) {
-  return String(v || '').split(/\s+and\s+/i).map(a => deTeX(a)).filter(Boolean).map(a => {
+  return String(v || '').split(/\s+and\s+/i).map(a => a.trim()).filter(Boolean).map(a => /^\{[\s\S]*\}$/.test(a) ? { last: deTeX(a), first: '' } : deTeX(a)).filter(Boolean).map(a => {
+    if (typeof a === 'object') return a;
     if (a.includes(',')) { const [last, first] = a.split(',').map(x => x.trim()); return { last, first: first || '' }; }
     const parts = a.split(' '); return { last: parts.pop(), first: parts.join(' ') };
   });
@@ -1033,50 +1379,101 @@ const formatEntryText = e => formatEntryHTML(e).replace(/<[^>]+>/g, '').replace(
 
 // ---------- compile ----------
 function preprocess(src) {
-  let s = String(src || '').replace(/\r\n?/g, '\n');
+  let s = String(src || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0002]/g, '');
+  // verbatim text is kept exactly as typed, so lift it out before comments and commands are touched
+  const vb = [];
+  s = s.replace(/\\begin\s*\{(verbatim|lstlisting)\}(\[[^\]\n]*\])?([\s\S]*?)\\end\s*\{\1\}/g, (m, env, o, body) => {
+    vb.push({ env, opt: o ? o.slice(1, -1) : '', text: body.replace(/^[ \t]*\n/, '').replace(/\n[ \t]*$/, '').replace(/\s+$/, '') });
+    return '\u0000' + (vb.length - 1) + '\u0000';
+  });
   s = stripComments(s);
   s = stripPreamble(s);
   const m = extractMacros(s);
-  return { src: expandMacros(m.src, m.macros), macros: m.macros };
+  return { src: expandMacros(expandEnvs(m.src, m.envs), m.macros), macros: m.macros, envs: m.envs, thms: m.thms, vb };
 }
 
+// the lists of runs inside a block, and its child blocks
+function runLists(b) {
+  const out = [];
+  if (b.runs) out.push(b.runs);
+  if (b.note) out.push(b.note);
+  if (b.t === 'title') { out.push(b.title, b.author); if (b.date) out.push(b.date); }
+  if (b.t === 'tabular') b.rows.forEach(r => r.cells.forEach(c => out.push(c.runs)));
+  return out;
+}
+function childBlocks(b) {
+  if (b.t === 'list' || b.t === 'thebib') return b.items.map(it => it.blocks);
+  if (b.t === 'float') return [b.items];
+  if (b.blocks) return [b.blocks];
+  return [];
+}
+function eachBlock(bs, f) { bs.forEach(b => { f(b); childBlocks(b).forEach(c => eachBlock(c, f)); }); }
+function authorsAY(raw) {
+  const parts = String(raw || '').split(/\s+and\s+/i).map(a => a.trim()).filter(Boolean);
+  const last = a => /^\{[\s\S]*\}$/.test(a) ? deTeX(a) : (authors(a)[0] || { last: deTeX(a) }).last;
+  const L = parts.map(last);
+  return L.length === 0 ? 'Anon.' : L.length === 1 ? L[0] : L.length === 2 ? L[0] + ' and ' + L[1] : L[0] + ' et al.';
+}
 function compile(src, opts) {
   opts = opts || {};
   let pre;
   try { pre = preprocess(src); } catch (e) { if (e instanceof TexError) return { ok: false, error: e, ctx: context(String(src), e.at) }; throw e; }
-  const p = new Parser(pre.src, opts);
+  const p = new Parser(pre.src, { ...opts, vb: pre.vb, thms: pre.thms });
   let blocks;
   try { blocks = p.parseDoc(); } catch (e) { if (e instanceof TexError) return { ok: false, error: e, ctx: context(pre.src, e.at) }; throw e; }
-  // resolve refs and citations in document order
-  const citeOrder = []; const bib = {}; for (const e of opts.bib || []) bib[e.key] = e;
+  const bib = {}; for (const e of opts.bib || []) bib[e.key] = e;
+  const items = {}; p.bibitems.forEach((it, n) => { items[it.key] = { n: n + 1, label: it.label }; });
   const warn = p.warn;
+  // every list of runs in the document, footnote text included
+  const allRuns = [], fns = [];
+  const visitRuns = runs => { allRuns.push(runs); runs.forEach(r => { if (r.k === 'fn') { fns.push(r); visitRuns(r.runs); } }); };
+  eachBlock(blocks, b => runLists(b).forEach(visitRuns));
+  const cites = []; allRuns.forEach(rs => rs.forEach(r => { if (r.k === 'cite') cites.push(r); }));
+  const ay = cites.some(r => r.kind !== 'n' && r.keys.some(k => !items[k] && bib[k]));
+  const citeOrder = [];
   const fixRuns = runs => runs.forEach((r, k) => {
     if (r.k === 'ref') {
       const v = p.labels[r.key];
-      if (v === undefined) warn.push(`\\ref{${r.key}} points at a label that doesn't exist, so it shows ??.`);
-      const t = v === undefined ? '??' : (r.eq ? '(' + v + ')' : v);
-      runs[k] = { k: 'txt', s: t, st: r.st };
+      if (v === undefined) warn.push(`\\${r.auto ? 'autoref' : r.eq ? 'eqref' : 'ref'}{${r.key}} points at a label that doesn't exist, so it shows ??.`);
+      let t = v === undefined ? '??' : (r.eq ? '(' + v + ')' : v);
+      if (r.auto && v !== undefined) { const kd = p.lkind[r.key]; t = (kd ? kd + ' ' : '') + (kd === 'Equation' ? '(' + v + ')' : v); }
+      runs[k] = { k: 'txt', s: t, st: r.auto ? applyStyle(r.st, 'w+') : r.st };
+    } else if (r.k === 'chk') {
+      if (!(r.key in p.labels)) warn.push(`\\hyperref[${r.key}] points at a label that doesn't exist, so the link goes nowhere.`);
+      runs[k] = { k: 'txt', s: '', st: '' };
     } else if (r.k === 'cite') {
-      const nums = r.keys.map(key => {
-        if (!bib[key]) { warn.push(`\\cite{${key}}: there's no reference with that key.`); return '?'; }
-        let n = citeOrder.indexOf(key); if (n < 0) { citeOrder.push(key); n = citeOrder.length - 1; }
-        return String(n + 1);
-      });
-      runs[k] = { k: 'txt', s: '[' + nums.join(', ') + (r.note ? ', ' + r.note : '') + ']', st: r.st };
+      runs[k] = { k: 'txt', s: citeText(r), st: r.st };
     }
   });
-  const walk = bs => bs.forEach(b => {
-    if (b.runs) fixRuns(b.runs);
-    if (b.blocks) walk(b.blocks);
-    if (b.items) b.t === 'list' ? b.items.forEach(it => walk(it.blocks)) : walk(b.items);
-    if (b.rows && b.t === 'tabular') b.rows.forEach(r => r.cells.forEach(c => fixRuns(c.runs)));
-  });
-  walk(blocks);
+  const ayOf = key => { const e = bib[key]; const au = authorsAY(e.fields.author); const y = deTeX(e.fields.year) || 'n.d.'; return { au, y }; };
+  function citeText(r) {
+    const known = r.keys.filter(key => { if (items[key] || bib[key]) return true; warn.push(`\\cite{${key}}: there's no reference with that key.`); return false; });
+    if (!known.length) return r.kind === 'a' || r.kind === 'y' ? '(?)' : '[?]';
+    for (const key of known) if (!items[key] && !citeOrder.includes(key)) citeOrder.push(key);
+    const nt = x => deTeX(x).replace(/\s+/g, ' ').trim();
+    const post = r.note && nt(r.note) ? ', ' + nt(r.note) : '', pre = r.pre && nt(r.pre) ? nt(r.pre) + ' ' : '';
+    if (known.every(key => items[key])) {
+      if (r.kind !== 'n' && r.kind !== 'p' && r.kind !== 't') warn.push('\\citeauthor and \\citeyear need author-year references from a .bib file.');
+      return '[' + known.map(key => items[key].label != null ? items[key].label : String(items[key].n)).join(', ') + post + ']';
+    }
+    if (!ay) return '[' + known.map(key => items[key] ? (items[key].label ?? String(items[key].n)) : String(citeOrder.indexOf(key) + 1)).join(', ') + post + ']';
+    const parts = known.map(ayOf);
+    if (r.kind === 'a') return parts.map(x => x.au).join(', ');
+    if (r.kind === 'y') return parts.map(x => x.y).join(', ');
+    if (r.kind === 'p') return '(' + pre + parts.map(x => x.au + ', ' + x.y).join('; ') + post + ')';
+    return parts.map((x, i) => x.au + ' (' + (i === parts.length - 1 ? pre : '') + x.y + (i === parts.length - 1 ? post : '') + ')').join(', ');
+  }
+  allRuns.forEach(fixRuns);
   // merge adjacent txt runs created by resolution
-  const merge = runs => { for (let k = runs.length - 1; k > 0; k--) { const a = runs[k - 1], b = runs[k]; if (a.k === 'txt' && b.k === 'txt' && a.st === b.st) { a.s += b.s; runs.splice(k, 1); } } };
-  const walk2 = bs => bs.forEach(b => { if (b.runs) merge(b.runs); if (b.blocks) walk2(b.blocks); if (b.items) b.t === 'list' ? b.items.forEach(it => walk2(it.blocks)) : walk2(b.items); if (b.t === 'tabular') b.rows.forEach(r => r.cells.forEach(c => merge(c.runs))); });
-  walk2(blocks);
-  if (citeOrder.length) blocks.push({ t: 'bibl', items: citeOrder.map((k, n) => ({ n: n + 1, html: formatEntryHTML(bib[k]), text: formatEntryText(bib[k]) })) });
+  const merge = runs => { for (let k = runs.length - 1; k >= 0; k--) { const a = runs[k - 1], b = runs[k]; if (b.k === 'txt' && !b.s) { runs.splice(k, 1); continue; } if (a && a.k === 'txt' && b.k === 'txt' && a.st === b.st) { a.s += b.s; runs.splice(k, 1); } } };
+  allRuns.forEach(merge);
+  eachBlock(blocks, b => { if (b.t === 'toc') b.entries = { toc: p.toc, lof: p.lof, lot: p.lot }[b.kind]; });
+  if (citeOrder.length) {
+    let list = citeOrder.map((k, n) => ({ n: n + 1, key: k, html: formatEntryHTML(bib[k]), text: formatEntryText(bib[k]) }));
+    if (ay) list = list.sort((a, b) => (authors(bib[a.key].fields.author)[0] || {}).last.localeCompare((authors(bib[b.key].fields.author)[0] || {}).last) || String(bib[a.key].fields.year).localeCompare(String(bib[b.key].fields.year)));
+    blocks.push(ay ? { t: 'bibl', ay: true, items: list } : { t: 'bibl', items: list });
+  }
+  if (fns.length) blocks.push({ t: 'fnotes', items: fns.map(f => ({ n: f.n, runs: f.runs })) });
   return { ok: true, blocks, warnings: [...new Set(warn)], labels: p.labels, macros: pre.macros };
 }
 
@@ -1087,19 +1484,70 @@ function context(s, at) {
 }
 
 // ---------- render ----------
+function styleHTML(h, st) {
+  st = st || '';
+  if (st.includes('t')) h = '<code>' + h + '</code>';
+  if (st.includes('f')) h = '<span class="sf">' + h + '</span>';
+  if (st.includes('c')) h = '<span class="sc">' + h + '</span>';
+  if (st.includes('l')) h = '<span class="sl">' + h + '</span>';
+  if (st.includes('u')) h = '<u>' + h + '</u>';
+  if (st.includes('i')) h = '<i>' + h + '</i>';
+  if (st.includes('b')) h = '<b>' + h + '</b>';
+  for (const ch of st) {
+    if (isSize(ch)) h = `<span class="fs-${ch}">` + h + '</span>';
+    else if (isFg(ch)) h = `<span style="color:${colorCSS(specOf(ch))}">` + h + '</span>';
+  }
+  if (st.includes('w')) h = '<span class="lnk">' + h + '</span>';
+  if (st.includes('h')) h = '<mark>' + h + '</mark>';
+  for (const ch of st) if (isBg(ch)) h = `<span class="cbox" style="background:${colorCSS(specOf(ch))}">` + h + '</span>';
+  if (st.includes('x')) h = '<span class="fbox">' + h + '</span>';
+  return h;
+}
+const fillHTML = v => `<span class="fill${v ? ' f-' + v : ''}"></span>`;
 function runsHTML(runs) {
-  return runs.map(r => {
-    if (r.k === 'br') return '<br>';
-    if (r.k === 'math') return mathHTML(r.tex, false);
-    let h = esc(r.s);
-    const st = r.st || '';
-    if (st.includes('t')) h = '<code>' + h + '</code>';
-    if (st.includes('c')) h = '<span class="sc">' + h + '</span>';
-    if (st.includes('u')) h = '<u>' + h + '</u>';
-    if (st.includes('i')) h = '<i>' + h + '</i>';
-    if (st.includes('b')) h = '<b>' + h + '</b>';
-    return h;
-  }).join('');
+  // keep boxes, links and highlights whole: group neighbouring runs by their outer style first,
+  // then by their inner style, so \fbox{\textbf{A} b} draws one frame, not two
+  const isOuter = ch => ch === 'x' || ch === 'h' || ch === 'w' || isBg(ch);
+  const split = st => { let o = '', i = ''; for (const ch of st) (isOuter(ch) ? (o += ch) : (i += ch)); return [o, i]; };
+  const out = []; let grp = null, cur = null;
+  const closeCur = () => { if (cur) { grp.parts.push(styleHTML(cur.h, cur.st)); cur = null; } };
+  const close = () => { if (grp) { closeCur(); out.push(styleHTML(grp.parts.join(''), grp.o)); grp = null; } };
+  for (const r of runs) {
+    let h; const [o, st] = split(r.st || '');
+    if (r.k === 'br') { close(); out.push('<br>'); continue; }
+    if (r.k === 'fill') { close(); out.push(fillHTML(r.v)); continue; }
+    if (r.k === 'and') { close(); out.push('<span class="and"></span>'); continue; }
+    if (r.k === 'fn') h = `<sup class="fnm">${r.n}</sup>`;
+    else if (r.k === 'math') h = mathHTML(r.tex, false);
+    else if (r.k === 'txt') h = esc(r.s);
+    else continue;
+    if (!grp || grp.o !== o) { close(); grp = { o, parts: [] }; }
+    if (cur && cur.st === st) cur.h += h; else { closeCur(); cur = { h, st }; }
+  }
+  close();
+  return out.join('');
+}
+const hasFill = runs => runs.some(r => r.k === 'fill');
+const pHTML = runs => hasFill(runs) ? `<p class="hasfill">${runsHTML(runs)}</p>` : `<p>${runsHTML(runs)}</p>`;
+const onlyFill = runs => runs.length > 0 && runs.every(r => r.k === 'fill' || (r.k === 'txt' && !r.s.trim()));
+const authorsSplit = runs => {
+  const g = [[]]; runs.forEach(r => r.k === 'and' ? g.push([]) : g[g.length - 1].push({ ...r }));
+  return g.map(a => { const f = a[0], l = a[a.length - 1]; if (f && f.k === 'txt') f.s = f.s.replace(/^\s+/, ''); if (l && l.k === 'txt') l.s = l.s.replace(/\s+$/, ''); return a.filter(r => r.k !== 'txt' || r.s); });
+};
+const TOCHEAD = { toc: 'Contents', lof: 'List of Figures', lot: 'List of Tables' };
+const QUOTEK = { quote: '', quotation: ' qtn', verse: ' verse' };
+function shellHTML(b, inner) {
+  switch (b.t) {
+    case 'center': return `<div class="center">${inner}</div>`;
+    case 'flush': return `<div class="flush ${b.al === 'l' ? 'fl' : 'fr'}">${inner}</div>`;
+    case 'quote': return `<blockquote class="${(QUOTEK[b.kind] || '').trim()}">${inner}</blockquote>`;
+    case 'abstract': return `<div class="abstract"><div class="abh">Abstract</div>${inner}</div>`;
+    case 'thm': return `<div class="thm ${b.style}"><span class="thh">${esc(b.name)}${b.num ? ' ' + esc(b.num) : ''}${b.note ? ' (' + runsHTML(b.note) + ')' : ''}.</span> ${inner}</div>`;
+    case 'proof': return `<div class="proof"><span class="prh">${b.note ? runsHTML(b.note) : 'Proof'}.</span> ${inner}<span class="qed">∎</span></div>`;
+    case 'mini': case 'sub': return `<div class="mini${b.centered ? ' center' : ''}" style="width:${Math.min(100, Math.max(10, b.width * 100))}%">${inner}</div>`;
+    case 'float': return `<figure class="float ${b.centered ? 'center' : ''}">${inner}</figure>`;
+  }
+  return inner;
 }
 // \item[label]: typeset the label and hang it in the margin, as LaTeX does
 function labHTML(lab) {
@@ -1111,42 +1559,54 @@ function labHTML(lab) {
 function blocksHTML(blocks, inFloat) {
   return blocks.map(b => {
     switch (b.t) {
-      case 'h': return `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${runsHTML(b.runs)}</h${b.lvl + 2}>`;
-      case 'p': return `<p>${runsHTML(b.runs)}</p>`;
-      case 'list': return `<${b.ord ? 'ol' : 'ul'}>${b.items.map(it => `<li${it.label != null ? ' class="ilab"' : ''}>${labHTML(it.label)}${blocksHTML(it.blocks)}</li>`).join('')}</${b.ord ? 'ol' : 'ul'}>`;
+      case 'h': return b.lvl >= 4 ? `<h6 class="sec l${b.lvl}">${runsHTML(b.runs)}</h6>` : `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${runsHTML(b.runs)}</h${b.lvl + 2}>`;
+      case 'p': return onlyFill(b.runs) ? '' : pHTML(b.runs);
+      case 'list': if (b.desc) return `<dl class="desc">${b.items.map(it => `<dt>${it.label != null ? labHTML(it.label) : ''}</dt><dd>${blocksHTML(it.blocks)}</dd>`).join('')}</dl>`;
+        return `<${b.ord ? 'ol' : 'ul'}>${b.items.map(it => `<li${it.label != null ? ' class="ilab"' : ''}>${labHTML(it.label)}${blocksHTML(it.blocks)}</li>`).join('')}</${b.ord ? 'ol' : 'ul'}>`;
+      case 'flush': case 'abstract': case 'thm': case 'proof': case 'mini': case 'sub': return shellHTML(b, blocksHTML(b.blocks, inFloat || b.t === 'mini' || b.t === 'sub'));
+      case 'title': return `<div class="ttl"><div class="tt">${runsHTML(b.title)}</div>${b.author.length ? '<div class="ta">' + authorsSplit(b.author).map(a => '<span>' + runsHTML(a) + '</span>').join('') + '</div>' : ''}${b.date && b.date.length ? '<div class="td">' + runsHTML(b.date) + '</div>' : ''}</div>`;
+      case 'toc': return `<div class="toc"><h4>${TOCHEAD[b.kind]}</h4>${(b.entries || []).map(e => `<div class="te l${e.lvl}">${e.num != null ? '<span class="tn">' + esc(e.num) + '</span>' : ''}<span class="tx">${runsHTML(e.runs)}</span><span class="fill f-dot"></span></div>`).join('') || '<p class="empty">(nothing to list yet)</p>'}</div>`;
+      case 'verb': return `<pre class="verb">${esc(b.text)}</pre>`;
+      case 'thebib': return `<div class="bibl"><h4>References</h4>${b.items.map((it, n) => `<div class="bi"><span class="bn">[${it.label != null ? labHTML(it.label).replace(/^<span class="ilabel">|<\/span>$/g, '') : n + 1}]</span> ${blocksHTML(it.blocks)}</div>`).join('')}</div>`;
+      case 'fnotes': return `<div class="fnotes">${b.items.map(it => `<p><sup>${it.n}</sup> ${runsHTML(it.runs)}</p>`).join('')}</div>`;
       case 'math': return `<div class="eq"><div class="eqb">${mathHTML(b.src, true)}</div>${b.nums.some(n => n != null) ? '<div class="eqn">' + b.nums.map(n => '<span>' + (n != null ? '(' + esc(n) + ')' : '') + '</span>').join('') + '</div>' : ''}</div>`;
       case 'center': return `<div class="center">${blocksHTML(b.blocks, inFloat)}</div>`;
-      case 'quote': return `<blockquote>${blocksHTML(b.blocks)}</blockquote>`;
+      case 'quote': return shellHTML(b, blocksHTML(b.blocks));
       case 'float': return `<figure class="float ${b.centered ? 'center' : ''}">${blocksHTML(b.items, true)}</figure>`;
-      case 'caption': return `<figcaption><b>${b.kind === 'figure' ? 'Figure' : 'Table'} ${b.num}:</b> ${runsHTML(b.runs)}</figcaption>`;
+      case 'caption': return capHTML(b, runsHTML(b.runs));
       case 'img': {
         const w = typeof b.width === 'number' ? Math.min(100, Math.max(15, b.width * 100)) : 50;
         return `<div class="img" style="width:${w}%"><svg viewBox="0 0 100 50" aria-hidden="true"><path d="M8 42 L30 22 L48 34 L66 14 L92 30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="66" cy="14" r="3" fill="currentColor"/></svg><span>${esc(b.file)}${b.width != null ? ' · ' + esc(typeof b.width === 'number' ? b.width + '\\textwidth' : b.width) : ''}</span></div>`;
       }
       case 'tabular': return tableHTML(b);
-      case 'bibl': return `<div class="bibl"><h4>References</h4>${b.items.map(i => `<p><span class="bn">[${i.n}]</span> ${i.html}</p>`).join('')}</div>`;
+      case 'bibl': return `<div class="bibl"><h4>References</h4>${b.items.map(i => `<p>${b.ay ? '' : `<span class="bn">[${i.n}]</span> `}${i.html}</p>`).join('')}</div>`;
     }
     return '';
   }).join('');
 }
+const capHTML = (b, h) => b.sub ? `<figcaption class="subcap">(${b.num}) ${h}</figcaption>` : `<figcaption><b>${b.kind === 'figure' ? 'Figure' : 'Table'} ${b.num}:</b> ${h}</figcaption>`;
 function tableHTML(b, marks, mcls) {
   const ruleCls = rs => rs.map(r => 'r-' + r.split(':')[0]).join(' ');
   const ncol = b.spec.cols.length;
-  const align = { l: 'left', c: 'center', r: 'right', p: 'left' };
+  const align = { l: 'left', c: 'center', r: 'right', p: 'left', X: 'left' };
+  const cover = [];
   const bars = []; { let k = 0; const s = b.spec.str; let left = false; for (let i = 0; i < s.length; i++) { if (s[i] === '|') { if (k === 0) left = true; else bars[k - 1] = true; } else k++; } bars.left = left; }
-  let h = '<div class="tw"><table class="tex"><tbody>';
+  let h = `<div class="tw"><table class="tex${b.spec.env === 'tabularx' ? ' tx' : ''}"><tbody>`;
   b.rows.forEach((r, ri) => {
     const after = ri === b.rows.length - 1 ? b.after : (b.rows[ri + 1].rules);
-    h += `<tr class="${ruleCls(r.rules).replace(/r-/g, 'a-')} ${ruleCls(after).replace(/r-/g, 'b-')}">`;
+    h += `<tr class="${ruleCls(r.rules).replace(/r-/g, 'a-')} ${ruleCls(after).replace(/r-/g, 'b-')}"${r.color ? ` style="background:${colorCSS(r.color)}"` : ''}>`;
     let col = 0;
     r.cells.forEach(c => {
       const span = c.span || 1; const al = c.align || b.spec.cols[col] || 'l';
+      if (cover[col] > 0 && !c.runs.some(x => x.k !== 'txt' || x.s.trim())) { cover[col]--; col += span; return; }
+      if (c.rspan) cover[col] = c.rspan - 1;
       const bl = col === 0 && bars.left ? ' bl' : '', br = bars[col + span - 1] ? ' br' : '';
       const mk = marks && marks.has(ri + ',' + b.rows[ri].cells.indexOf(c)) ? ' ' + mcls : '';
-      h += `<td${span > 1 ? ' colspan="' + span + '"' : ''} class="${bl}${br}${mk}" style="text-align:${align[al]}">${runsHTML(c.runs)}</td>`;
+      const sty = `text-align:${align[al]}${c.color ? ';background:' + colorCSS(c.color) : ''}${c.rspan ? ';vertical-align:middle' : ''}`;
+      h += `<td${span > 1 ? ' colspan="' + span + '"' : ''}${c.rspan ? ' rowspan="' + c.rspan + '"' : ''} class="${bl}${br}${mk}${b.spec.cols[col] === 'X' ? ' xc' : ''}" style="${sty}">${runsHTML(c.runs)}</td>`;
       col += span;
     });
-    while (col < ncol) { h += `<td class="${bars[col] ? 'br' : ''}"></td>`; col++; }
+    while (col < ncol) { if (cover[col] > 0) { cover[col]--; col++; continue; } h += `<td class="${bars[col] ? 'br' : ''}"></td>`; col++; }
     h += '</tr>';
   });
   return h + '</tbody></table></div>';
@@ -1167,12 +1627,15 @@ function canonRuns(runs) {
     }
     else if (r.k === 'math') segs.push({ k: 'm', m: r.mml, tex: r.tex });
     else if (r.k === 'br') segs.push({ k: 'br' });
+    else if (r.k === 'fill') segs.push({ k: 'fill', v: r.v });
+    else if (r.k === 'and') segs.push({ k: 'and' });
+    else if (r.k === 'fn') segs.push({ k: 'fn', n: r.n });
   }
   const out = [];
   for (const g of segs) {
     const prev = out[out.length - 1];
-    if (g.k === 's') { if (!prev || prev.k === 's' || prev.k === 'br') continue; out.push({ k: 's' }); continue; }
-    if (g.k === 'br' && prev && prev.k === 's') out.pop();
+    if (g.k === 's') { if (!prev || prev.k === 's' || prev.k === 'br' || prev.k === 'fill' || prev.k === 'and') continue; out.push({ k: 's' }); continue; }
+    if ((g.k === 'br' || g.k === 'fill' || g.k === 'and') && prev && prev.k === 's') out.pop();
     if (g.k === 't' && prev && prev.k === 't' && prev.st === g.st) { prev.s += g.s; continue; }
     out.push({ ...g });
   }
@@ -1182,43 +1645,62 @@ function canonRuns(runs) {
 function canon(blocks) {
   return blocks.map(b => {
     switch (b.t) {
-      case 'h': return { t: 'h', lvl: b.lvl, star: b.star, runs: canonRuns(b.runs) };
-      case 'p': return { t: 'p', runs: canonRuns(b.runs) };
-      case 'list': return { t: 'list', ord: b.ord, items: b.items.map(it => ({ label: it.label, blocks: canon(it.blocks) })) };
+      case 'h': return { t: 'h', lvl: b.lvl, star: b.lvl >= 4 ? false : b.star, runs: canonRuns(b.runs) };
+      case 'p': return { t: 'p', runs: onlyFill(b.runs) ? [] : canonRuns(b.runs) };
+      case 'list': return { t: 'list', ord: b.ord, desc: !!b.desc, items: b.items.map(it => ({ label: it.label == null ? null : labKey(it.label), blocks: canon(it.blocks) })) };
+      case 'flush': return { t: 'flush', al: b.al, blocks: canon(b.blocks) };
+      case 'abstract': return { t: 'abstract', blocks: canon(b.blocks) };
+      case 'thm': return { t: 'thm', name: b.name, num: b.num, style: b.style, note: b.note ? canonRuns(b.note) : null, blocks: canon(b.blocks) };
+      case 'proof': return { t: 'proof', note: b.note ? canonRuns(b.note) : null, blocks: canon(b.blocks) };
+      case 'mini': case 'sub': return { t: b.t, fk: b.kind, width: b.width, centered: b.centered, blocks: canon(b.blocks) };
+      case 'title': return { t: 'title', title: canonRuns(b.title), author: authorsSplit(b.author).map(canonRuns).filter(a => a.length), date: canonRuns(b.date || []) };
+      case 'toc': return { t: 'toc', which: b.kind, entries: (b.entries || []).map(e => ({ lvl: e.lvl, num: e.num, runs: canonRuns(e.runs) })) };
+      case 'verb': return { t: 'verb', text: b.text.split('\n').map(l => l.replace(/\s+$/, '')).join('\n') };
+      case 'thebib': return { t: 'thebib', items: b.items.map(it => ({ label: it.label == null ? null : labKey(it.label), blocks: canon(it.blocks) })) };
+      case 'fnotes': return { t: 'fnotes', items: b.items.map(it => ({ n: it.n, runs: canonRuns(it.runs) })) };
       case 'math': return { t: 'math', m: b.mml, rows: b.rows, nums: b.nums, kind: b.kind, src: b.src };
       case 'center': return { t: 'center', blocks: canon(b.blocks) };
-      case 'quote': return { t: 'quote', blocks: canon(b.blocks) };
+      case 'quote': return { t: 'quote', qk: b.kind || 'quote', blocks: canon(b.blocks) };
       case 'float': return { t: 'float', kind: b.kind, centered: b.centered, items: canon(b.items) };
-      case 'caption': return { t: 'caption', kind: b.kind, runs: canonRuns(b.runs) };
+      case 'caption': return b.sub ? { t: 'caption', kind: b.kind, sub: true, runs: canonRuns(b.runs) } : { t: 'caption', kind: b.kind, runs: canonRuns(b.runs) };
       case 'img': return { t: 'img', file: b.file, width: b.width };
       case 'tabular': {
         const n = b.spec.cols.length;
-        return { t: 'tabular', spec: b.spec.str, after: b.after, rows: b.rows.map(r => {
-          const cells = r.cells.map(c => ({ span: c.span || 1, align: c.align || null, runs: canonRuns(c.runs) }));
+        return { t: 'tabular', spec: b.spec.str, env: b.spec.env || 'tabular', width: b.spec.width || null, after: b.after, rows: b.rows.map(r => {
+          const cells = r.cells.map(c => { const o = { span: c.span || 1, align: c.align || null, runs: canonRuns(c.runs) }; if (c.rspan) o.rspan = c.rspan; if (c.color) o.color = c.color; return o; });
           let cnt = cells.reduce((a, c) => a + c.span, 0); while (cnt < n) { cells.push({ span: 1, align: null, runs: [] }); cnt++; }
-          return { rules: r.rules, cells };
+          return r.color ? { rules: r.rules, color: r.color, cells } : { rules: r.rules, cells };
         }) };
       }
-      case 'bibl': return { t: 'bibl', items: b.items.map(i => i.text) };
+      case 'bibl': return { t: 'bibl', ay: !!b.ay, items: b.items.map(i => i.text) };
     }
     return { t: b.t };
   }).filter(b => !(b.t === 'p' && !b.runs.length));
 }
 const HIDE = new Set(['tex', 'kind', 'src']);
+// a list label compares by how it looks, so \textbf{A} and {\bfseries A} match
+function labKey(lab) { try { const r = compile(lab); if (r.ok && r.blocks.length === 1 && r.blocks[0].t === 'p') return JSON.stringify(canonRuns(r.blocks[0].runs)); } catch (e) { } return lab; }
 const key = x => JSON.stringify(x, (k, v) => HIDE.has(k) ? undefined : v);
 
 // ---------- feedback ----------
-const STYLE_NAMES = { b: 'bold', i: 'italic', u: 'underlined', t: 'typewriter (\\texttt)', c: 'small caps' };
-const styleName = st => st ? st.split('').map(c => STYLE_NAMES[c]).join(' and ') : 'plain';
+const STYLE_NAMES = { b: 'bold', i: 'italic', u: 'underlined', t: 'typewriter (\\texttt)', c: 'small caps', f: 'sans serif (\\textsf)', l: 'slanted (\\textsl)', x: 'boxed (\\fbox)', h: 'highlighted (\\hl)', w: 'a link' };
+const SIZE_NAMES = { A: '\\tiny', B: '\\scriptsize', C: '\\footnotesize', D: '\\small', F: '\\large', G: '\\Large', H: '\\LARGE', J: '\\huge', K: '\\Huge' };
+const styleChar = c => STYLE_NAMES[c] || (isSize(c) ? 'in ' + SIZE_NAMES[c] + ' size' : isFg(c) ? 'coloured ' + specOf(c) : isBg(c) ? 'on a ' + specOf(c) + ' background' : c);
+const styleName = st => st ? st.split('').map(styleChar).join(' and ') : 'plain';
 function describe(b) {
   if (!b) return 'nothing';
   return {
-    h: b.star ? 'unnumbered heading' : ['', 'section heading', 'subsection heading', 'subsubsection heading'][b.lvl],
-    p: 'paragraph', list: b.ord ? 'numbered list' : 'bullet list', math: 'display equation', center: 'centred block', quote: 'quote',
-    float: b.kind, caption: 'caption', img: 'image', tabular: 'table (tabular)', bibl: 'reference list'
+    h: b.lvl >= 4 ? (b.lvl === 4 ? 'paragraph heading' : 'subparagraph heading') : b.star ? 'unnumbered heading' : ['', 'section heading', 'subsection heading', 'subsubsection heading'][b.lvl],
+    p: 'paragraph', list: b.desc ? 'description list' : b.ord ? 'numbered list' : 'bullet list', math: 'display equation', center: 'centred block',
+    quote: b.qk && b.qk !== 'quote' ? b.qk : b.kind && b.kind !== 'quote' ? b.kind : 'quote',
+    float: b.kind, caption: b.sub ? 'subcaption' : 'caption', img: 'image', tabular: b.env === 'tabularx' || (b.spec && b.spec.env === 'tabularx') ? 'table (tabularx)' : 'table (tabular)', bibl: 'reference list',
+    flush: b.al === 'l' ? 'flushleft block' : 'flushright block', abstract: 'abstract', thm: (b.name || 'theorem') + ' block', proof: 'proof',
+    mini: 'minipage', sub: 'subfigure', title: 'title block (\\maketitle)', toc: { toc: 'table of contents', lof: 'list of figures', lot: 'list of tables' }[b.which || b.kind] || 'contents list',
+    verb: 'verbatim block', thebib: 'thebibliography list', fnotes: 'footnotes'
   }[b.t] || b.t;
 }
-function runsText(runs) { return runs.map(r => r.k === 't' ? r.s : r.k === 's' ? ' ' : r.k === 'm' ? '⟨maths⟩' : '⏎').join(''); }
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function runsText(runs) { return runs.map(r => r.k === 't' ? r.s : r.k === 's' ? ' ' : r.k === 'm' ? '⟨maths⟩' : r.k === 'fn' ? String(r.n).split('').map(d => SUP[d]).join('') : r.k === 'fill' ? ' ⟷ ' : r.k === 'and' ? ' · ' : '⏎').join(''); }
 function snippet(s, i) { const a = Math.max(0, i - 22), b = Math.min(s.length, i + 22); return (a > 0 ? '…' : '') + s.slice(a, b) + (b < s.length ? '…' : ''); }
 function diffRuns(t, p, where) {
   const ts = runsText(t), ps = runsText(p);
@@ -1240,7 +1722,10 @@ function diffRuns(t, p, where) {
     }
   }
   for (let k = 0; k < tm.length; k++) if (tm[k].m !== pm[k].m) return `${where}: maths bit ${k + 1} ($${(pm[k].tex || '').trim().slice(0, 40)}$) doesn't match the target yet.`;
-  for (let k = 0; k < t.length; k++) if (key(t[k]) !== key(p[k])) return `${where}: the line breaks don't match. Check your \\\\ line breaks.`;
+  for (let k = 0; k < t.length; k++) if (key(t[k]) !== key(p[k])) {
+    const kk = t[k].k === 'fill' || p[k] && p[k].k === 'fill' ? 'fill' : 'br';
+    return kk === 'fill' ? `${where}: the gap fillers don't match. Check your \\hfill or \\dotfill.` : `${where}: the line breaks don't match. Check your \\\\ line breaks.`;
+  }
   return null;
 }
 function diffBlocks(T, P, where) {
@@ -1256,10 +1741,11 @@ function diffBlocks(T, P, where) {
   for (let i = 0; i < n && msgs.length < 3; i++) {
     const t = T[i], p = P[i]; if (key(t) === key(p)) continue;
     const w = `${pre}${describe(t)} ${countOf(T, i)}`;
-    if (t.t !== p.t || (t.t === 'list' && t.ord !== p.ord) || (t.t === 'h' && (t.lvl !== p.lvl || t.star !== p.star))) {
+    if (t.t !== p.t || (t.t === 'list' && (t.ord !== p.ord || t.desc !== p.desc)) || (t.t === 'h' && (t.lvl !== p.lvl || t.star !== p.star)) || (t.t === 'quote' && t.qk !== p.qk) || (t.t === 'toc' && t.which !== p.which) || (t.t === 'flush' && t.al !== p.al) || (t.t === 'thm' && t.name !== p.name)) {
       let m = `${cap(w)}: the target is a ${describe(t)}, yours is a ${describe(p)}.`;
-      if (t.t === 'list' && p.t === 'list') m += t.ord ? ' Use enumerate for a numbered list.' : ' Use itemize for bullet points.';
-      if (t.t === 'h' && p.t === 'h') m += t.star ? ` Add a * to drop the number: \\${['', 'section', 'subsection', 'subsubsection'][t.lvl]}*{...}.` : ` Use \\${['', 'section', 'subsection', 'subsubsection'][t.lvl]}{...}.`;
+      const HN = ['', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'];
+      if (t.t === 'list' && p.t === 'list') m += t.desc ? ' Use description, with the term in \\item[...].' : t.ord ? ' Use enumerate for a numbered list.' : ' Use itemize for bullet points.';
+      if (t.t === 'h' && p.t === 'h') m += t.star ? ` Add a * to drop the number: \\${HN[t.lvl]}*{...}.` : ` Use \\${HN[t.lvl]}{...}.`;
       if (t.t === 'math' && p.t === 'p') m += ' Display maths goes in \\[ ... \\] on its own.';
       msgs.push(m); continue;
     }
@@ -1282,7 +1768,43 @@ function diffBlocks(T, P, where) {
         else m = `${cap(w)}: the maths doesn't match yet. Compare your preview with the target closely.`;
         break;
       }
-      case 'center': case 'quote': { const sub = diffBlocks(t.blocks, p.blocks, w); m = sub[0] || null; break; }
+      case 'center': case 'quote': case 'flush': case 'abstract': { const sub = diffBlocks(t.blocks, p.blocks, w); m = sub[0] || null; break; }
+      case 'thm': case 'proof':
+        if (t.num !== p.num && t.t === 'thm') m = `${cap(w)}: the target is numbered ${t.num ?? '(none)'}, yours is ${p.num ?? '(none)'}.${t.num == null ? ' Use \\newtheorem* for an unnumbered one.' : ''}`;
+        else if (t.style !== p.style) m = `${cap(w)}: the target is in the ${t.style} style, yours is ${p.style}. Set it with \\theoremstyle{${t.style}} before its \\newtheorem.`;
+        else if (key(t.note) !== key(p.note)) m = t.note ? `${cap(w)}: the target has a note in brackets: \\begin{...}[${runsText(t.note)}].` : `${cap(w)}: the target has no [note] after \\begin.`;
+        else { const sub = diffBlocks(t.blocks, p.blocks, w); m = sub[0] || null; }
+        break;
+      case 'mini': case 'sub':
+        if (t.width !== p.width) m = `${cap(w)}: the width should be ${t.width}\\textwidth, yours is ${p.width}\\textwidth.`;
+        else if (t.centered !== p.centered) m = `${cap(w)}: ${t.centered ? 'the target centres its contents. Add \\centering inside.' : "the target doesn't centre its contents."}`;
+        else { const sub = diffBlocks(t.blocks, p.blocks, w); m = sub[0] || null; }
+        break;
+      case 'title':
+        if (key(t.title) !== key(p.title)) m = diffRuns(t.title, p.title, cap(w) + ', the title');
+        else if (t.author.length !== p.author.length) m = `${cap(w)}: the target has ${t.author.length} author${t.author.length === 1 ? '' : 's'}, yours has ${p.author.length}. Separate authors with \\and.`;
+        else { for (let k = 0; k < t.author.length && !m; k++) m = diffRuns(t.author[k], p.author[k], `${cap(w)}, author ${k + 1}`); if (!m) m = diffRuns(t.date, p.date, cap(w) + ', the date'); }
+        break;
+      case 'toc':
+        if (t.entries.length !== p.entries.length) m = `${cap(w)}: the target lists ${t.entries.length} entr${t.entries.length === 1 ? 'y' : 'ies'}, yours lists ${p.entries.length}. The list is built from your ${t.which === 'toc' ? 'numbered headings' : 'captions'}.`;
+        else for (let k = 0; k < t.entries.length && !m; k++) m = diffRuns(t.entries[k].runs, p.entries[k].runs, `${cap(w)}, entry ${k + 1}`) || (key(t.entries[k]) !== key(p.entries[k]) ? `${cap(w)}, entry ${k + 1}: the level or number differs.` : null);
+        break;
+      case 'verb': {
+        const tl = t.text.split('\n'), pl = p.text.split('\n'); let k = 0; while (k < tl.length && tl[k] === pl[k]) k++;
+        m = k >= tl.length ? `${cap(w)}: you have extra lines at the end.` : `${cap(w)}, line ${k + 1}: verbatim text is kept exactly as typed, spaces included. Target: “${tl[k]}”. Yours: “${pl[k] ?? ''}”.`;
+        break;
+      }
+      case 'thebib':
+        if (t.items.length !== p.items.length) m = `${cap(w)}: the target has ${t.items.length} entries, yours has ${p.items.length}.`;
+        else for (let k = 0; k < t.items.length && !m; k++) {
+          if (t.items[k].label !== p.items[k].label) m = `${cap(w)}, entry ${k + 1}: the label in \\bibitem[...] differs.`;
+          else { const sub = diffBlocks(t.items[k].blocks, p.items[k].blocks, `${w}, entry ${k + 1}`); if (sub.length) m = sub[0]; }
+        }
+        break;
+      case 'fnotes':
+        if (t.items.length !== p.items.length) m = `The target has ${t.items.length} footnote${t.items.length === 1 ? '' : 's'}, yours has ${p.items.length}.`;
+        else for (let k = 0; k < t.items.length && !m; k++) m = diffRuns(t.items[k].runs, p.items[k].runs, `Footnote ${k + 1}`);
+        break;
       case 'float':
         if (t.kind !== p.kind) m = `${cap(w)}: the target is a ${t.kind}, yours is a ${p.kind}.`;
         else if (t.centered !== p.centered) m = t.centered ? `${cap(w)}: the target is centred. Add \\centering inside the ${t.kind}.` : `${cap(w)}: the target isn't centred. Remove \\centering.`;
@@ -1300,19 +1822,22 @@ function diffBlocks(T, P, where) {
         else if (key(t.width) !== key(p.width)) m = `${cap(w)}: the width should be ${t.width == null ? 'left at its natural size' : (typeof t.width === 'number' ? t.width + '\\textwidth' : t.width)}${t.width != null ? `, like [width=${typeof t.width === 'number' ? t.width + '\\textwidth' : ''}]` : ''}.`;
         break;
       case 'tabular': m = diffTable(t, p, cap(w)); break;
-      case 'bibl': m = `${cap(w)}: the reference list differs. Check which keys you cite, and in what order.`; break;
+      case 'bibl': m = t.ay !== p.ay ? `${cap(w)}: the target uses author-year citations (natbib's \\citet and \\citep).` : `${cap(w)}: the reference list differs. Check which keys you cite, and in what order.`; break;
     }
     if (m) msgs.push(m);
   }
   return msgs;
 }
 function diffTable(t, p, w) {
+  if (t.env !== p.env) return `${w}: the target is a ${t.env}, yours is a ${p.env}.`;
+  if (t.width !== p.width) return `${w}: the tabularx width should be {${t.width}}.`;
   if (t.spec.replace(/\|/g, '') !== p.spec.replace(/\|/g, '')) return `${w}: the column spec should give ${t.spec.replace(/\|/g, '').length} columns aligned {${t.spec.replace(/\|/g, '')}}; yours is {${p.spec.replace(/\|/g, '')}}.`;
   if (t.spec !== p.spec) return `${w}: the vertical lines differ. The target's spec is {${t.spec}}, yours is {${p.spec}}.`;
   if (t.rows.length !== p.rows.length) return `${w}: the target has ${t.rows.length} rows, yours has ${p.rows.length}. End each row with \\\\.`;
   const rn = (rs) => rs.length ? rs.map(r => '\\' + r.replace(':', '{') + (r.includes(':') ? '}' : '')).join(' ') : 'no line';
   for (let r = 0; r < t.rows.length; r++) {
     const tr = t.rows[r], pr = p.rows[r];
+    if ((tr.color || '') !== (pr.color || '')) return `${w}, row ${r + 1}: the row colour should be ${tr.color || 'none'}${tr.color ? `, with \\rowcolor{${tr.color}} at the start of the row` : ''}.`;
     if (key(tr.rules) !== key(pr.rules)) {
       const hl = pr.rules.includes('hline') && tr.rules.some(x => /rule/.test(x));
       return `${w}: above row ${r + 1} the target has ${rn(tr.rules)}, yours has ${rn(pr.rules)}.${hl ? ' booktabs tables use \\toprule, \\midrule and \\bottomrule instead of \\hline.' : ''}`;
@@ -1321,6 +1846,8 @@ function diffTable(t, p, w) {
       const tc = tr.cells[c], pc = pr.cells[c];
       if (!pc) return `${w}: row ${r + 1} needs ${tr.cells.length} cells.`;
       if (tc.span !== pc.span || tc.align !== pc.align) return `${w}, row ${r + 1}: the target uses \\multicolumn{${tc.span}}{${tc.align || 'c'}}{...} here.`;
+      if ((tc.rspan || 0) !== (pc.rspan || 0)) return tc.rspan ? `${w}, row ${r + 1}, column ${c + 1}: the target spans ${tc.rspan} rows here, with \\multirow{${tc.rspan}}{*}{...}.` : `${w}, row ${r + 1}, column ${c + 1}: the target doesn't span rows here.`;
+      if ((tc.color || '') !== (pc.color || '')) return `${w}, row ${r + 1}, column ${c + 1}: the cell colour should be ${tc.color || 'none'}${tc.color ? `, with \\cellcolor{${tc.color}}` : ''}.`;
       const d = diffRuns(tc.runs, pc.runs, `${w}, row ${r + 1}, column ${c + 1}`);
       if (d) return d;
     }
@@ -1439,8 +1966,8 @@ function toks(runs) {
   for (const g of canonRuns(runs)) { if (g.k === 's') { sp = true; continue; } out.push({ g, sp }); sp = false; }
   return out;
 }
-const tokKey = x => x.g.k === 'm' ? 'm' + x.g.m : x.g.k === 't' ? 't' + x.g.st + '|' + x.g.s : x.g.k;
-const tokHTML = x => x.g.k === 'm' ? mathHTML(x.g.tex, false) : x.g.k === 'br' ? '<br>' : runsHTML([{ k: 'txt', s: x.g.s, st: x.g.st }]);
+const tokKey = x => x.g.k === 'm' ? 'm' + x.g.m : x.g.k === 't' ? 't' + x.g.st + '|' + x.g.s : x.g.k === 'fn' ? 'fn' + x.g.n : x.g.k === 'fill' ? 'fill' + x.g.v : x.g.k;
+const tokHTML = x => x.g.k === 'm' ? mathHTML(x.g.tex, false) : x.g.k === 'br' ? '<br>' : x.g.k === 'fn' ? `<sup class="fnm">${x.g.n}</sup>` : x.g.k === 'fill' ? fillHTML(x.g.v) : x.g.k === 'and' ? '<span class="and"></span>' : runsHTML([{ k: 'txt', s: x.g.s, st: x.g.st }]);
 const MISS = '<span class="dx-miss" title="Something is missing here">▲</span>';
 function markRuns(tr, pr) {
   const T = toks(tr), P = toks(pr);
@@ -1461,18 +1988,18 @@ function markRuns(tr, pr) {
   if (before.has(P.length)) out += ' ' + MISS;
   return [th, out];
 }
-const sigOf = b => b.t + (b.lvl || '') + (b.star ? '*' : '') + (b.ord ? 'o' : '') + (b.t === 'float' ? b.kind : '');
+const sigOf = b => b.t + (b.lvl || '') + (b.star ? '*' : '') + (b.ord ? 'o' : '') + (b.desc ? 'd' : '') + (b.t === 'float' || b.t === 'quote' || b.t === 'toc' ? b.kind : '') + (b.al || '') + (b.name || '');
 const ckey = b => key(canon([b]));
-const keep = bs => bs.filter(b => !(b.t === 'p' && !canonRuns(b.runs).length));
+const keep = bs => bs.filter(b => !(b.t === 'p' && (!canonRuns(b.runs).length || onlyFill(b.runs))));
 const wrapT = (h, cls) => `<div class="${cls}">${h}</div>`;
 function markPair(t, p) {
   if (t.t === 'h' || t.t === 'p' || t.t === 'caption') {
     const [th, ph] = markRuns(t.runs, p.runs);
-    const inner = (b, h) => b.t === 'h' ? `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${h}</h${b.lvl + 2}>`
-      : b.t === 'p' ? `<p>${h}</p>` : `<figcaption><b>${b.kind === 'figure' ? 'Figure' : 'Table'} ${b.num}:</b> ${h}</figcaption>`;
+    const inner = (b, h) => b.t === 'h' ? (b.lvl >= 4 ? `<h6 class="sec l${b.lvl}">${h}</h6>` : `<h${b.lvl + 2} class="sec l${b.lvl}">${b.num ? '<span class="num">' + b.num + '</span>' : ''}${h}</h${b.lvl + 2}>`)
+      : b.t === 'p' ? `<p${hasFill(b.runs) ? ' class="hasfill"' : ''}>${h}</p>` : capHTML(b, h);
     return [wrapT(inner(t, th), 'dx-tdiff'), wrapT(inner(p, ph), 'dx-diff')];
   }
-  if (t.t === 'list') {
+  if (t.t === 'list' && !t.desc) {
     const tag = t.ord ? 'ol' : 'ul'; let th = '', ph = '';
     const ik = it => (it.label == null ? '' : it.label) + '|' + key(canon(it.blocks));
     const li = (it, cls, inner) => { const c = [it.label != null ? 'ilab' : '', cls].filter(Boolean).join(' '); return `<li${c ? ' class="' + c + '"' : ''}>${labHTML(it.label)}${inner == null ? blocksHTML(it.blocks) : inner}</li>`; };
@@ -1491,15 +2018,14 @@ function markPair(t, p) {
     }
     return [`<${tag}>${th}</${tag}>`, `<${tag}>${ph}</${tag}>`];
   }
-  if (t.t === 'float' || t.t === 'center' || t.t === 'quote') {
+  if (['float', 'center', 'quote', 'flush', 'abstract', 'thm', 'proof', 'mini', 'sub'].includes(t.t)) {
     const [a, b] = markBlocks(t.items || t.blocks, p.items || p.blocks);
-    if (t.t === 'float') return [`<figure class="float ${t.centered ? 'center' : ''}">${a}</figure>`, `<figure class="float ${p.centered ? 'center' : ''}${t.centered !== p.centered ? ' dx-blk' : ''}">${b}</figure>`];
-    if (t.t === 'center') return [`<div class="center">${a}</div>`, `<div class="center">${b}</div>`];
-    return [`<blockquote>${a}</blockquote>`, `<blockquote>${b}</blockquote>`];
+    const outerSame = key({ ...canon([t])[0], blocks: 0, items: 0 }) === key({ ...canon([p])[0], blocks: 0, items: 0 });
+    return [shellHTML(t, a), outerSame ? shellHTML(p, b) : wrapT(shellHTML(p, b), 'dx-blk')];
   }
   if (t.t === 'tabular' && t.rows.length === p.rows.length && t.spec.cols.length === p.spec.cols.length && t.spec.str === p.spec.str) {
     const bad = new Set();
-    t.rows.forEach((r, ri) => r.cells.forEach((c, ci) => { const pc = p.rows[ri].cells[ci]; if (!pc || key(canonRuns(c.runs)) !== key(canonRuns(pc.runs)) || (c.span || 1) !== (pc.span || 1)) bad.add(ri + ',' + ci); }));
+    t.rows.forEach((r, ri) => r.cells.forEach((c, ci) => { const pc = p.rows[ri].cells[ci]; if (!pc || key(canonRuns(c.runs)) !== key(canonRuns(pc.runs)) || (c.span || 1) !== (pc.span || 1) || (c.rspan || 0) !== (pc.rspan || 0) || (c.color || '') !== (pc.color || '') || (r.color || '') !== (p.rows[ri].color || '')) bad.add(ri + ',' + ci); }));
     const rulesBad = t.rows.some((r, ri) => key(r.rules) !== key(p.rows[ri].rules)) || key(t.after) !== key(p.after);
     const pt = tableHTML(p, bad, 'dx-cell'), tt = tableHTML(t, bad, 'dx-tcell');
     return rulesBad ? [wrapT(tt, 'dx-tblk'), wrapT(pt, 'dx-blk')] : [tt, pt];
@@ -3318,6 +3844,216 @@ function mixJob(id, job, tiers) {
   if (parts.some(p => p.bib)) j.bib = libEntries();
   return j;
 }
+// ---------- more jobs from the LaTeX book: things every skill should also cover ----------
+// verbatim code, footnotes, title blocks, fonts and colours, description lists, maths fonts and braces,
+// gather/split/\tag, stacked symbols, hats, theorems and environments, richer tables, subfigures,
+// contents lists, links, thebibliography and natbib, and real error messages from the log.
+const ERRJ = (err, brief, start, target, hint, extra) => J(`The log says: ${err}\n${brief}`, start, target, hint, extra);
+const VB = req(r`\\begin\s*\{verbatim\}`, 'Put the code in a verbatim block: \\begin{verbatim} ... \\end{verbatim}.');
+const LST = req(r`\\begin\s*\{lstlisting\}`, 'Use the listings package\'s block here: \\begin{lstlisting} ... \\end{lstlisting}.');
+const BOOKJOBS = {
+  esc: {
+    g: [
+      () => { const y = pick(YEARS), f = pick(FILES); const code = `${f} <- read.csv("${f}_${y}.csv")  # 100% of rows\nsummary(${f}$amount)`; return J('A block of code goes in a verbatim environment. Everything inside prints exactly as typed, in typewriter font: spaces, %, _, $ and # included.', `Show this R code as its own block, exactly as written:\n${code}`, `\\begin{verbatim}\n${code}\n\\end{verbatim}`, 'Write \\begin{verbatim} on its own line, paste the code, then \\end{verbatim}. No escaping inside.', { requires: [VB] }); },
+      () => { const n = int(2, 9); const code = `for i in range(${n}):\n    print(f"run {i}: 100% done")`; return J('The listings package gives a second code block, lstlisting. It keeps the code exactly as typed too, indentation included.', `Show this Python loop with the lstlisting environment:\n${code}`, `\\begin{lstlisting}\n${code}\n\\end{lstlisting}`, '\\begin{lstlisting} ... \\end{lstlisting}. The four-space indent stays.', { requires: [LST] }); },
+      () => { const y = pick(YEARS); return J('Text, then a code block, then more text. The block sits between two paragraphs.', `Run this in the terminal:\n(code block) pdflatex thesis_${y}.tex && bibtex thesis_${y}\nThen run pdflatex twice more.`, `Run this in the terminal:\n\\begin{verbatim}\npdflatex thesis_${y}.tex && bibtex thesis_${y}\n\\end{verbatim}\nThen run pdflatex twice more.`, 'The command goes in a verbatim block, so the _ and && need no escaping.', { requires: [VB] }); },
+      () => ERRJ('! Misplaced alignment tab character &.', 'Fix the sentence so it compiles and prints as the client meant.', 'The broken line was:\nRisk & Capital and Pricing & Products both signed off.', 'Risk \\& Capital and Pricing \\& Products both signed off.', 'A bare & is only for table columns. In text it needs a backslash: \\&.')
+    ],
+    s: [
+      () => SP('Show this SQL query as a verbatim block, exactly as written:\nSELECT policy_id, SUM(claim_amt)\nFROM claims_2025\nGROUP BY policy_id;', '\\begin{verbatim}\nSELECT policy_id, SUM(claim_amt)\nFROM claims_2025\nGROUP BY policy_id;\n\\end{verbatim}', '\\begin{verbatim} ... \\end{verbatim}, with no escaping inside.', { requires: [VB] })
+    ],
+    q: [
+      () => J('The chess club wants the game score in the newsletter exactly as the app exports it, comments and all.', 'Show this as a code block, exactly:\n1. e4 e5 2. Nf3 Nc6 % the Ruy Lopez is coming\n3. Bb5 a6 {main line} #RuyLopez', '\\begin{verbatim}\n1. e4 e5 2. Nf3 Nc6 % the Ruy Lopez is coming\n3. Bb5 a6 {main line} #RuyLopez\n\\end{verbatim}', 'Inside verbatim the %, braces and # all print as typed.', { requires: [VB] })
+    ]
+  },
+  sec: {
+    g: [
+      () => J('\\paragraph{...} makes a small bold heading that runs into the start of its paragraph. Good for short labelled parts.', 'Method\nData. (small run-in heading) We used the admin extract.\nModel. (small run-in heading) A Poisson GLM.', '\\section{Method}\n\\paragraph{Data.} We used the admin extract.\n\n\\paragraph{Model.} A Poisson GLM.', '\\paragraph{Data.} then the text straight after it. It has no number.'),
+      () => { const y = pick(YEARS); return J('A footnote goes right after the word it belongs to, with no space before \\footnote. LaTeX numbers it and prints the text at the foot of the page.', `Lapses rose sharply in ${y} [footnote: Mostly in the first policy year.] and then fell.`, `Lapses rose sharply in ${y}\\footnote{Mostly in the first policy year.} and then fell.`, 'word\\footnote{text}: no space before the backslash, or the marker floats away from the word.'); },
+      () => J('Two footnotes in one paragraph. LaTeX numbers them 1 and 2 for you.', 'We used the CMI tables [footnote: The 2020 release.] and a GLM [footnote: Fitted in R.] for the trend.', 'We used the CMI tables\\footnote{The 2020 release.} and a GLM\\footnote{Fitted in R.} for the trend.', 'Each \\footnote{...} sits right after its word. Don\'t type the numbers.'),
+      () => { const [a, b] = sample(NAMES, 2).map(cap); return J('A title block: \\title, \\author and \\date store the details, and \\maketitle prints them. Separate two authors with \\and.', `Title: Lapse Study\nAuthors: ${a} Nkosi and ${b} Botha\nDate: 3 March 2026\nThen a section Introduction: "This note sets out the results."`, `\\title{Lapse Study}\n\\author{${a} Nkosi \\and ${b} Botha}\n\\date{3 March 2026}\n\\maketitle\n\n\\section{Introduction}\nThis note sets out the results.`, '\\title{...} \\author{A \\and B} \\date{...} and then \\maketitle where the block should print.'); },
+      () => J('\\date{\\today} prints today\'s date, so the title block never goes stale.', 'Title: Monthly Claims Update\nAuthor: Pricing Team\nDate: today\'s date, whatever day it compiles', '\\title{Monthly Claims Update}\n\\author{Pricing Team}\n\\date{\\today}\n\\maketitle', '\\date{\\today}, then \\maketitle.', { requires: [req(r`\\today`, 'Use \\today so the date updates by itself.')] }),
+      () => J('An abstract has its own environment. It prints a centred "Abstract" heading and a narrower block.', 'Abstract: We model funeral lapses with a GLM. Lapses halve after year one.\nThen a section Introduction: "Lapses matter."', '\\begin{abstract}\nWe model funeral lapses with a GLM. Lapses halve after year one.\n\\end{abstract}\n\n\\section{Introduction}\nLapses matter.', '\\begin{abstract} ... \\end{abstract}, then the first section.'),
+      () => { const n = cap(pick(NAMES)); return J('Sign-off lines sit against the right margin with flushright. \\\\ breaks the lines.', `Please review by Friday.\nSigned, on the right:\n${n} Smit\nHead of Pricing`, `Please review by Friday.\n\n\\begin{flushright}\n${n} Smit\\\\\nHead of Pricing\n\\end{flushright}`, '\\begin{flushright} ... \\end{flushright}, with \\\\ between the lines.'); },
+      () => J('Ragged-right text: flushleft stops LaTeX from stretching the spaces to fill each line.', 'Ragged right (no justification):\nThis paragraph is set ragged right, which some readers find easier to read on narrow pages.', '\\begin{flushleft}\nThis paragraph is set ragged right, which some readers find easier to read on narrow pages.\n\\end{flushleft}', '\\begin{flushleft} ... \\end{flushleft}.'),
+      () => ERRJ('! Undefined control sequence. l.1 \\sectoin', 'Fix the typo so the heading works.', 'The broken source was:\n\\sectoin{Results}\nAll checks passed.', '\\section{Results}\nAll checks passed.', 'Undefined control sequence means a command name LaTeX doesn\'t know. Check the spelling: \\section.')
+    ],
+    s: [
+      () => SP('A title block with the title "Reserving Review", the author "Actuarial Team" and the date "June 2026", printed with \\maketitle. Then an abstract that says "Reserves are adequate."', '\\title{Reserving Review}\n\\author{Actuarial Team}\n\\date{June 2026}\n\\maketitle\n\n\\begin{abstract}\nReserves are adequate.\n\\end{abstract}', '\\title, \\author, \\date, \\maketitle, then the abstract environment.'),
+      () => SP('The sentence "Claims were stable." with a footnote on "stable" that says "Within 2\\% of plan." (the % has to print).', 'Claims were stable\\footnote{Within 2\\% of plan.}.', 'The footnote marker goes after the word, before the full stop.')
+    ],
+    q: [
+      () => J('A poem for the leaving card. Poems go in the verse environment: \\\\ ends each line, a blank line between verses.', 'Poem (verse):\nThe model ran, the model failed,\nthe brace was never closed.\n(new verse)\nWe searched the log, we searched the code,\nand then the actuary dozed.', '\\begin{verse}\nThe model ran, the model failed,\\\\\nthe brace was never closed.\n\nWe searched the log, we searched the code,\\\\\nand then the actuary dozed.\n\\end{verse}', 'verse indents the poem. \\\\ at the end of each line except the last in a verse.'),
+      () => J('A long quote with two paragraphs uses quotation, which indents the first line of each paragraph. quote is for short ones.', 'Long quote (two paragraphs):\nThe actuary should report the results honestly.\n(new paragraph) Where the data is poor, say so.', '\\begin{quotation}\nThe actuary should report the results honestly.\n\nWhere the data is poor, say so.\n\\end{quotation}', '\\begin{quotation} for multi-paragraph quotes.')
+    ]
+  },
+  emph: {
+    g: [
+      () => J('Two more font families: \\textsf for sans serif and \\textsl for slanted, a leaning version of the upright font (not italic).', 'Labels in sans serif: Premium and Claims. The word "provisional" slanted.', '\\textsf{Premium} and \\textsf{Claims} are \\textsl{provisional}.', '\\textsf{...} and \\textsl{...}.'),
+      () => J('Font sizes are switches. Put the text and the switch inside braces so the size stops at the }.', 'A large word "Draft", then normal text, then "for internal use" in small type.', '{\\Large Draft} report, {\\small for internal use}.', 'Sizes from small to big: \\tiny \\scriptsize \\footnotesize \\small \\normalsize \\large \\Large \\LARGE \\huge \\Huge.'),
+      () => J('Colour from the xcolor package: \\textcolor{red}{...} colours a few words.', 'Loss ratio: 112% (in red), target 95% (in green).', 'Loss ratio: \\textcolor{red}{112\\%}, target \\textcolor{green}{95\\%}.', '\\textcolor{colour}{text}. The % still needs \\%.'),
+      () => J('\\color{...} is a switch, like the size commands: it colours everything after it until the group ends.', 'Normal text, then "this whole sentence is blue" in blue, then normal again.', 'Normal text. {\\color{blue} This whole sentence is blue.} Normal again.', '{\\color{blue} ...} inside braces so the colour stops.'),
+      () => J('Tints mix a colour with white: blue!20 is 20% blue. \\colorbox puts a coloured background behind text.', 'The word "Approved" on a light green background (green at 20%).', 'Status: \\colorbox{green!20}{Approved}.', '\\colorbox{green!20}{...}.'),
+      () => J('\\fbox draws a frame round its text. It never breaks across lines, so keep it short.', 'Put a frame round "Confidential", then the normal sentence.', '\\fbox{Confidential} Do not share outside the team.', '\\fbox{...}.'),
+      () => J('The soul package\'s \\hl highlights text like a marker pen.', 'Highlight "the basis changed in March" in this sentence: Note that the basis changed in March, so compare with care.', 'Note that \\hl{the basis changed in March}, so compare with care.', '\\hl{...} around the words to highlight.'),
+      () => J('\\hfill pushes what follows to the right edge of the same line.', 'One line: "Pricing Committee" on the left, "Draft 3" on the right.', 'Pricing Committee \\hfill Draft 3', 'left text \\hfill right text.'),
+      () => { const a = int(40, 99), b = int(40, 99); return J('\\dotfill fills the gap with dots, like a menu or a contents page. \\\\ ends each line.', `Two lines, with dots between the item and the price:\nCoffee ... R${a}\nMuffin ... R${b}`, `Coffee \\dotfill R${a}\\\\\nMuffin \\dotfill R${b}`, 'item \\dotfill price, and \\\\ between the lines.'); }
+    ],
+    s: [
+      () => SP('Write: URGENT: reply by Friday.\nMake "URGENT:" bold and red, and "Friday" underlined. The rest stays plain.', '\\textcolor{red}{\\textbf{URGENT:}} reply by \\underline{Friday}.', '\\textcolor{red}{\\textbf{...}} and \\underline{...}.'),
+      () => SP('One line with "Signed" on the left and "Date" on the right, then a new line with a framed box around the words "Office use only".', 'Signed \\hfill Date\\\\\n\\fbox{Office use only}', '\\hfill, then \\\\, then \\fbox.')
+    ],
+    q: [
+      () => J('The braai menu for the department. Heading huge, prices on dotted lines.', 'Huge heading: Braai Menu (then a blank line)\nBoerewors roll ... R35\nChops ... R60', '{\\huge Braai Menu}\n\nBoerewors roll \\dotfill R35\\\\\nChops \\dotfill R60', '{\\huge ...} for the heading, \\dotfill for the dots, \\\\ between lines.'),
+      () => J('A warning label for the shared drive.', 'A framed box around: Warning (bold): do not edit the master file.', '\\fbox{\\textbf{Warning:} do not edit the master file.}', '\\fbox{\\textbf{Warning:} ...}.')
+    ]
+  },
+  list: {
+    g: [
+      () => J('A glossary uses the description list: the term goes in \\item[...] and prints in bold, then its meaning.', 'Glossary:\nPremium: the price of cover\nClaim: a request for payment\nLapse: a policy that stops before its term', '\\begin{description}\n  \\item[Premium] the price of cover\n  \\item[Claim] a request for payment\n  \\item[Lapse] a policy that stops before its term\n\\end{description}', '\\begin{description} with \\item[Term] meaning.'),
+      () => J('A description list can hold other lists inside an item.', 'Terms:\nAssumptions: two kinds\n  - demographic\n  - economic\nModel: a GLM', '\\begin{description}\n  \\item[Assumptions] two kinds\n  \\begin{itemize}\n    \\item demographic\n    \\item economic\n  \\end{itemize}\n  \\item[Model] a GLM\n\\end{description}', 'An itemize inside a description \\item.'),
+      () => ERRJ("! LaTeX Error: Something's wrong--perhaps a missing \\item.", 'Fix the list so every entry is an item.', 'The broken source was:\n\\begin{itemize}\nCheck the data\n\\item Run the model\n\\end{itemize}', '\\begin{itemize}\n\\item Check the data\n\\item Run the model\n\\end{itemize}', 'Every entry in a list has to start with \\item, the first one too.')
+    ],
+    s: [
+      () => SP('A description list with three terms: "Reserve" meaning "money set aside", "Surplus" meaning "what is left over" and "Basis" meaning "the set of assumptions".', '\\begin{description}\n\\item[Reserve] money set aside\n\\item[Surplus] what is left over\n\\item[Basis] the set of assumptions\n\\end{description}', '\\begin{description} and \\item[Term].')
+    ],
+    q: [
+      () => J('Chess pieces for the beginners\' handout.', 'Pieces:\nKing: one step any way\nKnight: an L shape, and it jumps\nBishop: diagonals only', '\\begin{description}\n\\item[King] one step any way\n\\item[Knight] an L shape, and it jumps\n\\item[Bishop] diagonals only\n\\end{description}', 'A description list.')
+    ]
+  },
+  m1: {
+    q: [
+      () => ERRJ('! Missing $ inserted.', 'Fix the sentence so the maths is in maths mode.', 'The broken line was:\nThe claims X_1 and X_2 are independent.', 'The claims $X_1$ and $X_2$ are independent.', 'A _ only works in maths. Wrap each symbol in $...$.'),
+      () => ERRJ('! Display math should end with $$.', 'The writer mixed up the openers and closers. Use \\[ ... \\] for the display.', 'The broken source was:\nWe have\n\\[ Y = X - d $$', 'We have\n\\[ Y = X - d \\]', 'Open with \\[ and close with \\].')
+    ]
+  },
+  m2: {
+    q: [
+      () => ERRJ('! Double superscript.', 'Fix the power so it means v to the power n+1.', 'The broken source was:\n$v^n^1$', '$v^{n+1}$', 'Two ^ in a row confuse LaTeX. Put the whole power in braces: v^{n+1}.')
+    ]
+  },
+  m3: {
+    g: [
+      () => D('Calligraphic capitals for sets of events and information: \\mathcal{F}.', 'F_s (calligraphic) is a subset of F_t (calligraphic) when s <= t', r`\mathcal{F}_s \subseteq \mathcal{F}_t`, r`\mathcal{F}. \subseteq is "subset or equal".`),
+      () => D('Bold Greek needs \\boldsymbol, because \\mathbf only works on Latin letters.', 'y (bold) = X beta (bold) + epsilon (bold)', r`\mathbf{y} = X\boldsymbol{\beta} + \boldsymbol{\varepsilon}`, r`\mathbf{y} for the Latin letter, \boldsymbol{\beta} and \boldsymbol{\varepsilon} for the Greek ones.`),
+      () => D('Sans-serif P for probability is a common house style: \\mathsf{P}.', 'P (sans serif) of A or B = P(A) + P(B) - P(A and B)', r`\mathsf{P}(A \cup B) = \mathsf{P}(A) + \mathsf{P}(B) - \mathsf{P}(A \cap B)`, r`\mathsf{P}, \cup and \cap.`),
+      () => D('Fraktur letters turn up in algebra and some finance texts: \\mathfrak.', 'g (fraktur) is the Lie algebra of G', r`\mathfrak{g} = \operatorname{Lie}(G)`, r`\mathfrak{g}, and \operatorname for the upright Lie.`)
+    ]
+  },
+  m4: {
+    g: [
+      () => D('\\underbrace puts a brace under part of a formula, with a label below it.', 'S = X_1 + X_2 + ... + X_N with a brace underneath labelled N', r`S = \underbrace{X_1 + X_2 + \cdots + X_N}_{N}`, r`\underbrace{...}_{label}.`),
+      () => D('\\overbrace is the same idea above the formula.', 'v + v^2 + ... + v^n with a brace on top labelled n terms (write n)', r`\overbrace{v + v^2 + \cdots + v^n}^{n}`, r`\overbrace{...}^{label}.`),
+      () => D('Two conditions under a sum go on two lines with \\substack.', 'sum over i from 1 to n, with i not equal to k (two lines under the sum), of x_i', r`\sum_{\substack{1 \leq i \leq n \\ i \neq k}} x_i`, r`\sum_{\substack{line 1 \\ line 2}}.`),
+      () => D('An evaluation bar: \\left. is an invisible left bracket, so only the tall bar on the right shows.', 'the integral result -e^{-delta t} evaluated from 0 to n (tall bar with limits)', r`\left. -e^{-\delta t} \right|_{0}^{n}`, r`\left. ... \right|_{0}^{n}.`),
+      () => D('\\boxed draws a frame round a key result.', 'the final answer x = (-b ± sqrt(b^2 - 4ac)) / 2a in a box', r`\boxed{x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}}`, r`\boxed{...} around the whole formula.`)
+    ]
+  },
+  al: {
+    g: [
+      () => J('\\tag{...} replaces an equation\'s number with your own label.', 'L = product of f(x_i) over i = 1..n, labelled (L) instead of a number', '\\begin{equation}\nL = \\prod_{i=1}^{n} f(x_i) \\tag{L}\n\\end{equation}', '\\tag{L} inside the equation.'),
+      () => J('gather centres several equations, one per line, without lining them up. gather* has no numbers.', 'Three separate equations, each centred, no numbers:\nv = 1/(1+i)\nd = i v\ndelta = ln(1+i)', '\\begin{gather*}\nv = \\frac{1}{1+i} \\\\\nd = iv \\\\\n\\delta = \\ln(1+i)\n\\end{gather*}', 'gather* with \\\\ between lines and no &.', { requires: [req(r`\\begin\s*\{gather\*\}`, 'Use gather*, which centres each line.')] }),
+      () => J('One long equation split over two lines with a single number: split inside equation. & lines the lines up, as in align.', 'One equation over two lines, numbered once:\nPV = sum of v^k from k=1 to n\n   = (1 - v^n)/i', '\\begin{equation}\n\\begin{split}\nPV &= \\sum_{k=1}^{n} v^k \\\\\n   &= \\frac{1 - v^n}{i}\n\\end{split}\n\\end{equation}', '\\begin{equation} \\begin{split} ... \\end{split} \\end{equation}.', { requires: [req(r`\\begin\s*\{split\}`, 'Use split inside the equation.')] }),
+      () => J('Words beside a step: \\quad for a gap and \\text{...} for upright text.', 'a = b + c   (by definition)\n  = 2c      (since b = c)', '\\begin{align*}\na &= b + c \\quad \\text{by definition} \\\\\n  &= 2c \\quad \\text{since } b = c\n\\end{align*}', '\\quad \\text{...}. Put a space inside \\text when maths follows.')
+    ]
+  },
+  mx: {
+    g: [
+      () => D('\\overset puts a small symbol over another: "equal in distribution".', 'X =d Y (a small d above the equals sign)', r`X \overset{d}{=} Y`, r`\overset{top}{symbol}.`),
+      () => D('\\underset puts the small part below.', 'X_n tends to X with "n to infinity" written under the arrow', r`X_n \underset{n \to \infty}{\longrightarrow} X`, r`\underset{below}{symbol}, with \longrightarrow.`)
+    ]
+  },
+  act: {
+    g: [
+      () => { const x = int(20, 90); return D('Estimates wear a hat: \\hat{q}.', `q hat sub ${x} = d_${x} / E_${x}`, `\\hat{q}_{${x}} = \\frac{d_{${x}}}{E_{${x}}}`, r`\hat{q}_{x}. Only the q gets the hat.`); },
+      () => { const x = int(20, 90); return D('Graduated rates often wear a tilde: \\tilde{q}.', `q tilde sub ${x} is the graduated rate, q dot sub ${x} the crude one`, `\\tilde{q}_{${x}} \\approx \\dot{q}_{${x}}`, r`\tilde{q} and \dot{q}.`); },
+      () => D('Vectors with an arrow: \\vec.', 'v (arrow) = (v_1, v_2)', r`\vec{v} = (v_1, v_2)`, r`\vec{v}.`)
+    ]
+  },
+  mac: {
+    g: [
+      () => ({ brief: 'A command with an optional input: [1][n] means one input that defaults to n. Then \\ann prints the angle over n, and \\ann[10] over 10.', start: r`\[ a_{\overline{n}|} \quad \text{and} \quad a_{\overline{10}|} \]`, target: r`\[ a_{\overline{n}|} \quad \text{and} \quad a_{\overline{10}|} \]`, answer: r`\newcommand{\ann}[1][n]{a_{\overline{#1}|}}` + '\n' + r`\[ \ann \quad \text{and} \quad \ann[10] \]`, requires: [req(r`\\newcommand\s*\{?\s*\\ann\s*\}?\s*\[1\]\s*\[`, 'Define \\ann with an optional input: \\newcommand{\\ann}[1][n]{...}.'), req(r`\\ann\s*\[`, 'Use \\ann[10] for the second one.')], hint: r`\newcommand{\ann}[1][n]{a_{\overline{#1}|}}, then \ann and \ann[10].` }),
+      () => ({ brief: 'Your own environment: \\newenvironment{note}{begin code}{end code}. Define note so it starts with a bold "Note:", then use it twice.', start: 'Note: (bold) Check the data first.\n\nNote: (bold) Keep a log.', target: '\\textbf{Note:} Check the data first.\n\n\\textbf{Note:} Keep a log.', answer: r`\newenvironment{note}{\textbf{Note:} }{}` + '\n' + r`\begin{note}Check the data first.\end{note}` + '\n\n' + r`\begin{note}Keep a log.\end{note}`, requires: [req(r`\\newenvironment\s*\{note\}`, 'Define the note environment with \\newenvironment.'), req(r`\\begin\s*\{note\}`, 'Use \\begin{note} for both.', 2)], hint: r`\newenvironment{note}{\textbf{Note:} }{}` }),
+      () => ({ brief: 'An environment with an input: \\newenvironment{task}[1]{...#1...}{}. Make task print a bold "Task N." where N is the input.', start: 'Task 1. (bold) Clean the data.\n\nTask 2. (bold) Fit the model.', target: '\\textbf{Task 1.} Clean the data.\n\n\\textbf{Task 2.} Fit the model.', answer: r`\newenvironment{task}[1]{\textbf{Task #1.} }{}` + '\n' + r`\begin{task}{1}Clean the data.\end{task}` + '\n\n' + r`\begin{task}{2}Fit the model.\end{task}`, requires: [req(r`\\newenvironment\s*\{task\}\s*\[1\]`, 'Define task with one input: \\newenvironment{task}[1]{...}{}.'), req(r`\\begin\s*\{task\}\s*\{`, 'Use \\begin{task}{1} and \\begin{task}{2}.', 2)], hint: r`\newenvironment{task}[1]{\textbf{Task #1.} }{}, then \begin{task}{1}...\end{task}.` }),
+      () => J('Theorem-like environments: \\newtheorem{defn}{Definition} makes a defn environment that numbers itself.', 'Definition 1. A life table lists survivors by age.\nDefinition 2. The force of mortality is the death rate at an instant.', '\\newtheorem{defn}{Definition}\n\\begin{defn}\nA life table lists survivors by age.\n\\end{defn}\n\\begin{defn}\nThe force of mortality is the death rate at an instant.\n\\end{defn}', '\\newtheorem{defn}{Definition} once, then \\begin{defn} ... \\end{defn} for each.'),
+      () => J('A theorem with a name in brackets, and its proof. The proof environment adds "Proof." and the little square at the end.', 'Theorem 1 (Bayes). P(A|B) = P(B|A)P(A)/P(B).\nProof. Apply the definition twice.', '\\newtheorem{thm}{Theorem}\n\\begin{thm}[Bayes]\n$P(A \\mid B) = \\frac{P(B \\mid A) P(A)}{P(B)}$.\n\\end{thm}\n\\begin{proof}\nApply the definition twice.\n\\end{proof}', '\\begin{thm}[Bayes] gives the name in brackets. Then \\begin{proof} ... \\end{proof}.'),
+      () => J('Lemmas that share the theorem counter: \\newtheorem{lem}[thm]{Lemma}. Then they count 1, 2, 3 together.', 'Theorem 1. Premiums are positive.\nLemma 2. Reserves start at zero.\nTheorem 3. Reserves end at zero.', '\\newtheorem{thm}{Theorem}\n\\newtheorem{lem}[thm]{Lemma}\n\\begin{thm}\nPremiums are positive.\n\\end{thm}\n\\begin{lem}\nReserves start at zero.\n\\end{lem}\n\\begin{thm}\nReserves end at zero.\n\\end{thm}', 'The [thm] in \\newtheorem{lem}[thm]{Lemma} shares the counter.'),
+      () => J('\\theoremstyle{definition} before a \\newtheorem keeps the body upright. The default plain style is italic, which suits theorems but not definitions.', 'Definition 1. (body upright, not italic) A lapse is a policy that stops early.', '\\theoremstyle{definition}\n\\newtheorem{defn}{Definition}\n\\begin{defn}\nA lapse is a policy that stops early.\n\\end{defn}', '\\theoremstyle{definition} first, then \\newtheorem.'),
+      () => J('Numbered within sections: \\newtheorem{thm}{Theorem}[section] gives Theorem 1.1, 1.2, then 2.1.', 'Section 1 Basics\nTheorem 1.1. v < 1.\nSection 2 Annuities\nTheorem 2.1. a is less than n.', '\\newtheorem{thm}{Theorem}[section]\n\\section{Basics}\n\\begin{thm}\n$v < 1$.\n\\end{thm}\n\\section{Annuities}\n\\begin{thm}\n$a_{\\overline{n}|} < n$.\n\\end{thm}', '\\newtheorem{thm}{Theorem}[section].'),
+      () => ERRJ('! LaTeX Error: Command \\E already defined.', 'The source defines \\E twice. Keep the first definition and use \\renewcommand for the change the writer wanted.', 'The broken source was:\n\\newcommand{\\E}{\\mathbb{E}}\n\\newcommand{\\E}{\\operatorname{E}}\n$\\E[X]$', '\\newcommand{\\E}{\\mathbb{E}}\n\\renewcommand{\\E}{\\operatorname{E}}\n$\\E[X]$', '\\newcommand can only create. To change an existing command, use \\renewcommand.', { requires: [req(r`\\renewcommand`, 'Use \\renewcommand for the second definition.')] })
+    ],
+    s: [
+      () => SP('Define a theorem-like environment "prop" that prints "Proposition", then write Proposition 1 with the body "Reserves are positive." followed by a proof that says "By induction."', '\\newtheorem{prop}{Proposition}\n\\begin{prop}\nReserves are positive.\n\\end{prop}\n\\begin{proof}\nBy induction.\n\\end{proof}', '\\newtheorem{prop}{Proposition}, then prop and proof.')
+    ],
+    q: [
+      () => J('The chess club\'s puzzle page, numbered automatically.', 'Puzzle 1. White to play and mate in two.\nPuzzle 2. Black to play and win the queen.', '\\newtheorem{puzzle}{Puzzle}\n\\begin{puzzle}\nWhite to play and mate in two.\n\\end{puzzle}\n\\begin{puzzle}\nBlack to play and win the queen.\n\\end{puzzle}', '\\newtheorem{puzzle}{Puzzle}.')
+    ]
+  },
+  tab: {
+    g: [
+      () => J('tabularx stretches to a set width. An X column takes the space that is left and wraps long text.', 'Table as wide as the text. First column left, second column wraps:\nRisk, Comment\nLapse, Higher than expected in the first year, mostly on debit order policies\nMortality, In line with the table', '\\begin{tabularx}{\\textwidth}{lX}\n\\toprule\nRisk & Comment \\\\\n\\midrule\nLapse & Higher than expected in the first year, mostly on debit order policies \\\\\nMortality & In line with the table \\\\\n\\bottomrule\n\\end{tabularx}', '\\begin{tabularx}{\\textwidth}{lX}. The X column wraps.'),
+      () => { const v = () => (int(5, 40) / 10).toFixed(1); const a = v(), b = v(), c = v(), d = v(); return J('\\multirow{2}{*}{text} lets a label span two rows. Leave that cell empty in the row below.', `Columns: Sex, Age, Rate\nMale (spans two rows), 20--39, ${a}\n(empty), 40--59, ${b}\nFemale (spans two rows), 20--39, ${c}\n(empty), 40--59, ${d}`, `\\begin{tabular}{llr}\n\\toprule\nSex & Age & Rate \\\\\n\\midrule\n\\multirow{2}{*}{Male} & 20--39 & ${a} \\\\\n & 40--59 & ${b} \\\\\n\\multirow{2}{*}{Female} & 20--39 & ${c} \\\\\n & 40--59 & ${d} \\\\\n\\bottomrule\n\\end{tabular}`, '\\multirow{2}{*}{Male} in the first row, an empty first cell in the second.'); },
+      () => { const a = int(100, 999), b = int(100, 999); return J('\\rowcolor{gray!20} at the start of a row shades the whole row (xcolor with the table option).', `Header row shaded light grey (gray!20):\nProduct, Policies\nFuneral, ${a}\nLife, ${b}`, `\\begin{tabular}{lr}\n\\rowcolor{gray!20}\nProduct & Policies \\\\\nFuneral & ${a} \\\\\nLife & ${b} \\\\\n\\end{tabular}`, '\\rowcolor{gray!20} before the first cell of the header row.'); },
+      () => { const a = int(80, 99), b = int(101, 130); return J('\\cellcolor{red!20} shades just one cell.', `A/E by product. Shade the cell over 100 red at 20%:\nProduct, A/E\nFuneral, ${a}\nCredit life, ${b} (shaded)`, `\\begin{tabular}{lr}\nProduct & A/E \\\\\nFuneral & ${a} \\\\\nCredit life & \\cellcolor{red!20}${b} \\\\\n\\end{tabular}`, '\\cellcolor{red!20} at the start of that cell.'); },
+      () => { const a = int(10, 99), b = int(10, 99); return J('>{\\bfseries} in front of a column letter makes the whole column bold, so you don\'t write \\textbf in every cell.', `First column bold in every row:\nAge, ${a}\nTerm, ${b}\nSex, F`, `\\begin{tabular}{>{\\bfseries}l r}\nAge & ${a} \\\\\nTerm & ${b} \\\\\nSex & F \\\\\n\\end{tabular}`, '{>{\\bfseries}l r}.', { requires: [req(r`>\s*\{\s*\\bfseries`, 'Use >{\\bfseries} in the column spec instead of \\textbf in each cell.')] }); },
+      () => ERRJ('! Extra alignment tab has been changed to \\cr.', 'A row has more cells than the column spec allows. The table should have three columns.', 'The broken source was:\n\\begin{tabular}{lr}\nAge & Male & Female \\\\\n20 & 0.1 & 0.2 \\\\\n\\end{tabular}', '\\begin{tabular}{lrr}\nAge & Male & Female \\\\\n20 & 0.1 & 0.2 \\\\\n\\end{tabular}', 'Count the columns: three cells per row need three letters in the spec.')
+    ],
+    s: [
+      () => SP('A tabularx as wide as the text with columns l and X. Header row Item and Note, shaded gray!20. Rows: "Data" with "Three years of claims" and "Model" with "Poisson GLM with an offset".', '\\begin{tabularx}{\\textwidth}{lX}\n\\rowcolor{gray!20}\nItem & Note \\\\\nData & Three years of claims \\\\\nModel & Poisson GLM with an offset \\\\\n\\end{tabularx}', 'tabularx, \\rowcolor at the start of the header row.')
+    ],
+    q: [
+      () => J('The chess league table. Shade the leader\'s row yellow at 30%.', 'Player, Points\nTumi, 6.5 (shade the row)\nPieter, 5\nAyesha, 4.5', '\\begin{tabular}{lr}\n\\toprule\nPlayer & Points \\\\\n\\midrule\n\\rowcolor{yellow!30}\nTumi & 6.5 \\\\\nPieter & 5 \\\\\nAyesha & 4.5 \\\\\n\\bottomrule\n\\end{tabular}', '\\rowcolor{yellow!30} before Tumi.')
+    ]
+  },
+  ref: {
+    g: [
+      () => { const s = int(1, 99); return J('Two pictures side by side in one figure: a subfigure for each (subcaption package). Each gets (a), (b) and its own label; \\ref to one prints like 1a.', `One figure, two images side by side, each 45% wide and centred:\n(a) males.png, caption Males\n(b) females.png, caption Females\nMain caption: Mortality by sex\nThen: Figure 1a shows the male rates.`, `\\begin{figure}[h]\n\\centering\n\\begin{subfigure}{0.45\\textwidth}\n\\centering\n\\includegraphics[width=\\textwidth]{males.png}\n\\caption{Males}\n\\label{fig:m${s}}\n\\end{subfigure}\n\\hfill\n\\begin{subfigure}{0.45\\textwidth}\n\\centering\n\\includegraphics[width=\\textwidth]{females.png}\n\\caption{Females}\n\\end{subfigure}\n\\caption{Mortality by sex}\n\\end{figure}\nFigure~\\ref{fig:m${s}} shows the male rates.`, '\\begin{subfigure}{0.45\\textwidth} ... \\end{subfigure} twice, \\hfill between them, then the main \\caption.', { requires: [RU, LB()] }); },
+      () => J('Two separate figures side by side: put each in a minipage. Each caption gets its own figure number.', 'Side by side, each half the width:\nleft: lapses.png, caption Lapses\nright: claims.png, caption Claims', '\\begin{figure}[h]\n\\begin{minipage}{0.5\\textwidth}\n\\centering\n\\includegraphics[width=0.9\\textwidth]{lapses.png}\n\\caption{Lapses}\n\\end{minipage}\n\\begin{minipage}{0.5\\textwidth}\n\\centering\n\\includegraphics[width=0.9\\textwidth]{claims.png}\n\\caption{Claims}\n\\end{minipage}\n\\end{figure}', '\\begin{minipage}{0.5\\textwidth} ... \\end{minipage} twice inside one figure.'),
+      () => { const s = int(1, 99); return J('With hyperref, \\autoref{...} writes the word for you: "Figure 1", "Table 2", "section 3".', '[image: ae.png, 60% width] Caption: A/E by age\nFigure 1 shows a clear trend. (let LaTeX write "Figure 1")', `\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.6\\textwidth]{ae.png}\n\\caption{A/E by age}\n\\label{fig:ae${s}}\n\\end{figure}\n\\autoref{fig:ae${s}} shows a clear trend.`, '\\autoref{fig:...} instead of Figure~\\ref{...}.', { requires: [req(r`\\autoref\s*\{`, 'Use \\autoref so LaTeX writes "Figure" for you.'), LB()] }); },
+      () => J('\\tableofcontents builds the contents list from your numbered headings. Starred headings stay out.', 'Contents (built by LaTeX)\nIntroduction\nData\n  Sources (a subsection)\nResults', '\\tableofcontents\n\n\\section{Introduction}\n\\section{Data}\n\\subsection{Sources}\n\\section{Results}', '\\tableofcontents, then the headings. LaTeX fills in the list.'),
+      () => J('\\listoffigures lists every figure caption.', 'List of figures (built by LaTeX), then two figures:\n[image: a.png] Caption: Claims\n[image: b.png] Caption: Lapses', '\\listoffigures\n\n\\begin{figure}[h]\n\\centering\n\\includegraphics{a.png}\n\\caption{Claims}\n\\end{figure}\n\\begin{figure}[h]\n\\centering\n\\includegraphics{b.png}\n\\caption{Lapses}\n\\end{figure}', '\\listoffigures first. \\listoftables does the same for tables.'),
+      () => J('With hyperref, \\href{address}{text} turns words into a link. \\url{...} prints the address itself.', 'The data is on the CMI website (link the words "CMI website" to https://www.actuaries.org.uk). The raw address is www.actuaries.org.uk (print it).', 'The data is on the \\href{https://www.actuaries.org.uk}{CMI website}. The raw address is \\url{www.actuaries.org.uk}.', '\\href{https://...}{words} and \\url{...}.'),
+      () => { const s = int(1, 99); return ERRJ(`LaTeX Warning: Reference \`fig:clm${s}' on page 1 undefined.`, 'The \\ref points at a label that doesn\'t exist. The figure\'s label is spelled differently. Make them match.', `The broken source was:\n\\begin{figure}[h]\n\\caption{Claims}\n\\label{fig:claims${s}}\n\\end{figure}\nSee Figure~\\ref{fig:clm${s}}.`, `\\begin{figure}[h]\n\\caption{Claims}\n\\label{fig:claims${s}}\n\\end{figure}\nSee Figure~\\ref{fig:claims${s}}.`, 'An undefined reference prints ??. The name in \\ref has to match the \\label exactly.', { requires: [RU, LB()] }); }
+    ],
+    s: [
+      () => SP('A contents list, then a numbered section "Data" with a subsection "Cleaning", then a numbered section "Model". No text needed.', '\\tableofcontents\n\n\\section{Data}\n\\subsection{Cleaning}\n\\section{Model}', '\\tableofcontents, then the headings.')
+    ],
+    q: [
+      () => J('The chess club newsletter links to the club\'s page.', 'Results are on our club page (link "club page" to https://tukschess.co.za).', 'Results are on our \\href{https://tukschess.co.za}{club page}.', '\\href{address}{words}.')
+    ]
+  },
+  bib: {
+    g: [
+      () => J('Without a .bib file, you can write the reference list by hand: thebibliography with one \\bibitem{key} per entry. \\cite works the same way.', 'Text: See [1] and [2].\nReferences:\n[1] H. Gerber, Life Insurance Mathematics, 1997.\n[2] D. Dickson, Actuarial Mathematics, 2013.', 'See \\cite{gerber} and \\cite{dickson}.\n\n\\begin{thebibliography}{9}\n\\bibitem{gerber} H. Gerber, \\emph{Life Insurance Mathematics}, 1997.\n\\bibitem{dickson} D. Dickson, \\emph{Actuarial Mathematics}, 2013.\n\\end{thebibliography}', '\\begin{thebibliography}{9}, then \\bibitem{key} and the text of each entry. Titles in \\emph.', { requires: [req(r`\\cite\s*\{`, 'Use \\cite for the numbers.', 2)] }),
+      () => J('\\bibitem[label]{key} prints your own label instead of a number.', 'Text: As in [Ger97].\nReferences:\n[Ger97] H. Gerber, Life Insurance Mathematics, 1997.', 'As in \\cite{gerber}.\n\n\\begin{thebibliography}{Ger97}\n\\bibitem[Ger97]{gerber} H. Gerber, \\emph{Life Insurance Mathematics}, 1997.\n\\end{thebibliography}', '\\bibitem[Ger97]{gerber}.', { requires: [req(r`\\cite\s*\{`, 'Use \\cite.')] }),
+      () => { const e = pick(LIB); return citeJob('The natbib package gives author-year citations. \\citet is for the text: it prints the name with the year in brackets.', `${e.cite[0]} (${e.cite[1]}) covers this in detail.`, `\\citet{${e.key}} covers this in detail.`, '\\citet{key} prints "Name (Year)".', { requires: [req(r`\\citet\s*\{`, 'Use \\citet so natbib writes the name and year.')] }); },
+      () => { const e = pick(LIB), p = int(10, 400); return citeJob('\\citep puts the whole citation in brackets, and its optional argument adds a page.', `The recursion is well known (${e.cite[0]}, ${e.cite[1]}, p. ${p}).`, `The recursion is well known \\citep[p.~${p}]{${e.key}}.`, '\\citep[p.~45]{key} prints (Name, Year, p. 45).', { requires: [req(r`\\citep\s*\[`, 'Use \\citep with the page in [ ].')] }); },
+      () => { const [a, b] = sample(LIB, 2); return citeJob('Two keys in one \\citep are separated by a comma. natbib puts a semicolon between them.', `Both agree (${a.cite[0]}, ${a.cite[1]}; ${b.cite[0]}, ${b.cite[1]}).`, `Both agree \\citep{${a.key}, ${b.key}}.`, '\\citep{key1, key2}.', { requires: [req(r`\\citep\s*\{`, 'Use one \\citep with both keys.')] }); },
+      () => { const e = pick(LIB); return citeJob('\\citeauthor prints just the name, \\citeyear just the year.', `The book by ${e.cite[0]} came out in ${e.cite[1]}.`, `The book by \\citeauthor{${e.key}} came out in \\citeyear{${e.key}}.`, '\\citeauthor{key} and \\citeyear{key}.', { requires: [req(r`\\citeauthor\s*\{`, 'Use \\citeauthor for the name.'), req(r`\\citeyear\s*\{`, 'Use \\citeyear for the year.')] }); },
+      () => { const e = pick(LIB); return ERRJ(`LaTeX Warning: Citation \`${e.key.slice(0, -4)}' on page 1 undefined.`, 'The \\cite key is missing its year, so it doesn\'t match the .bib entry.', `The broken line was:\nAs shown in \\cite{${e.key.slice(0, -4)}}.`, `As shown in \\cite{${e.key}}.`, `The key must match the .bib entry exactly: ${e.key}.`, { bib: libEntries(), requires: [req(r`\\cite\s*\{`, 'Use \\cite.')] }); }
+    ],
+    s: [
+      () => SP('Write "Credibility theory starts with" followed by an author-year citation of buhlmann1967 that prints Bühlmann (1967), then a full stop. Use natbib.', 'Credibility theory starts with \\citet{buhlmann1967}.', '\\citet{buhlmann1967}.', { bib: libEntries(), requires: [req(r`\\citet\s*\{`, 'Use \\citet.')] })
+    ],
+    q: [
+      () => J('The chess club\'s reading list, written by hand.', 'Text: Start with [1].\nReferences:\n[1] J. Silman, How to Reassess Your Chess, 2010.', 'Start with \\cite{silman}.\n\n\\begin{thebibliography}{9}\n\\bibitem{silman} J. Silman, \\emph{How to Reassess Your Chess}, 2010.\n\\end{thebibliography}', 'thebibliography with one \\bibitem.', { requires: [req(r`\\cite\s*\{`, 'Use \\cite.')] })
+    ]
+  },
+  thesis: {
+    g: [
+      () => { const n = cap(pick(NAMES)); return J('The front of a thesis: title block, abstract, then the contents list, then the first chapter.', `Title: Funeral Lapses in South Africa\nAuthor: ${n} Smit\nDate: November 2026\nAbstract: We model lapses on a funeral book.\nContents (built by LaTeX)\nSection Introduction: "Lapses are costly."`, `\\title{Funeral Lapses in South Africa}\n\\author{${n} Smit}\n\\date{November 2026}\n\\maketitle\n\n\\begin{abstract}\nWe model lapses on a funeral book.\n\\end{abstract}\n\n\\tableofcontents\n\n\\section{Introduction}\nLapses are costly.`, '\\title \\author \\date \\maketitle, the abstract environment, \\tableofcontents, then \\section.'); },
+      () => { const s = int(1, 99); return J('\\appendix switches the section numbers to letters: A, B and so on.', `Section 1 Results: "See Appendix A for the data."\nAppendix A: Data dictionary: "Each column is listed."`, `\\section{Results}\nSee Appendix~\\ref{app:d${s}} for the data.\n\n\\appendix\n\\section{Data dictionary}\n\\label{app:d${s}}\nEach column is listed.`, '\\appendix before the appendix sections. Their numbers become A, B.', { requires: [RU, LB()] }); },
+      () => J('A results chapter with a footnote on a number and a theorem-style result.', 'Results\nThe lapse rate halves after year one [footnote: Funeral book only.].\nProposition 1. Lapse rates fall with duration.', '\\newtheorem{prop}{Proposition}\n\\section{Results}\nThe lapse rate halves after year one\\footnote{Funeral book only.}.\n\\begin{prop}\nLapse rates fall with duration.\n\\end{prop}', '\\footnote right after "one", and \\newtheorem{prop}{Proposition}.'),
+      () => J('The methods chapter with run-in paragraph headings and a code listing.', 'Method\nData. (run-in heading) Three years of claims.\nCode. (run-in heading) The model call was:\n(code block) glm(deaths ~ age, family = poisson)', '\\section{Method}\n\\paragraph{Data.} Three years of claims.\n\n\\paragraph{Code.} The model call was:\n\\begin{verbatim}\nglm(deaths ~ age, family = poisson)\n\\end{verbatim}', '\\paragraph for the run-in headings, verbatim for the code. The ~ prints as is inside verbatim.', { requires: [VB] })
+    ],
+    q: [
+      () => ERRJ('! LaTeX Error: \\begin{itemize} on input line 2 ended by \\end{enumerate}.', 'The list is closed with the wrong name. Fix it.', 'The broken source was:\n\\section{Limitations}\n\\begin{itemize}\n\\item Only three years of data\n\\end{enumerate}', '\\section{Limitations}\n\\begin{itemize}\n\\item Only three years of data\n\\end{itemize}', 'The name in \\end{...} has to match its \\begin{...}.'),
+      () => ERRJ('! Missing } inserted.', 'A brace in the heading never closes. Fix it.', 'The broken source was:\n\\section{Results for \\textbf{2026}\nAll good.', '\\section{Results for \\textbf{2026}}\nAll good.', 'Count the braces: every { needs its }.')
+    ]
+  }
+};
+for (const id in BOOKJOBS) for (const st in BOOKJOBS[id]) { MORE[id] = MORE[id] || {}; MORE[id][st] = (MORE[id][st] || []).concat(BOOKJOBS[id][st]); }
+
 const DECK = ['base', 'base', 'base', 'base', 'base', 'g', 'g', 'g', 'fix', 'spot', 's', 'q', 'mix'];
 function styledGen(id, base, tiers) {
   const pools = MORE[id] || {};
@@ -3671,6 +4407,49 @@ const MOREOV = {
   15: [[r`\begin{quote}` + '\n' + "``All models are wrong.''" + '\n\n' + r`--- George Box` + '\n' + r`\end{quote}`, 'An epigraph: a quote block with an em dash before the name.']]
 };
 for (const k in MOREOV) OV[k].items.push(...MOREOV[k]);
+// ---------- overview items for the commands from the LaTeX book ----------
+const BOOKOV = {
+  0: [[r`\begin{verbatim}` + '\n' + r`x <- 100% # no escaping here` + '\n' + r`\end{verbatim}`, 'A code block prints exactly as typed, in typewriter font. lstlisting from the listings package works the same way.']],
+  1: [[r`\title{Lapse Study}` + '\n' + r`\author{Thandi Nkosi \and Pieter Botha}` + '\n' + r`\date{\today}` + '\n' + r`\maketitle`, 'A title block. \\and separates authors, \\today prints the date.'],
+      [r`Lapses rose\footnote{Mostly in year one.} and then fell.`, 'A footnote, numbered for you. No space before \\footnote.'],
+      [r`\paragraph{Data.} We used the admin extract.`, 'A small bold heading that runs into its paragraph.'],
+      [r`\begin{abstract}` + '\n' + 'A short summary.' + '\n' + r`\end{abstract}`, 'The abstract, with its own heading.'],
+      [r`\begin{flushright}` + '\n' + r`Thandi Nkosi\\` + '\n' + 'Head of Pricing' + '\n' + r`\end{flushright}`, 'Lines against the right margin. flushleft does the left, ragged right.'],
+      [r`\begin{quotation}` + '\n' + 'A long quote.' + '\n\n' + 'Its second paragraph.' + '\n' + r`\end{quotation}`, 'quotation for long quotes with paragraphs. verse is for poems, with \\\\ at the end of each line.']],
+  2: [[r`\textsf{Sans serif} and \textsl{slanted}`, 'Two more font families.'],
+      [r`{\Large Draft} and {\small small print}`, 'Sizes: \\tiny \\scriptsize \\footnotesize \\small \\normalsize \\large \\Large \\LARGE \\huge \\Huge. Keep them in braces.'],
+      [r`\textcolor{red}{112\%} and {\color{blue} a blue sentence.}`, '\\textcolor colours a few words. \\color is a switch until the group ends.'],
+      [r`\colorbox{green!20}{Approved} and \fbox{Confidential}`, 'A coloured background (green!20 is a light tint), and a frame.'],
+      [r`Note that \hl{the basis changed}.`, 'Highlight like a marker pen, from the soul package.'],
+      [r`Name \hfill Date` + '\\\\\n' + r`Coffee \dotfill R40`, '\\hfill pushes to the right edge. \\dotfill fills the gap with dots.']],
+  3: [[r`\begin{description}` + '\n' + r`\item[Premium] the price of cover` + '\n' + r`\end{description}`, 'A glossary: the term in \\item[...] prints bold.']],
+  6: [[r`$\mathcal{F}_s \subseteq \mathcal{F}_t$`, 'Calligraphic letters. \\subseteq is subset or equal.'],
+      [r`$\mathbf{y} = X\boldsymbol{\beta}$`, '\\mathbf for bold Latin letters, \\boldsymbol for bold Greek ones.'],
+      [r`$\mathsf{P}(A)$ and $\mathfrak{g}$`, 'Sans-serif and Fraktur letters.']],
+  7: [[r`\[ \underbrace{X_1 + \cdots + X_N}_{N} \quad \overbrace{v + \cdots + v^n}^{n} \]`, 'Braces under or over part of a formula, with a label.'],
+      [r`\[ \sum_{\substack{i \leq n \\ i \neq k}} x_i \]`, 'Two lines of conditions under a sum.'],
+      [r`\[ \boxed{x = 2} \]`, 'A frame round a key result.']],
+  8: [[r`\begin{equation}` + '\n' + r`L = \prod f(x_i) \tag{L}` + '\n' + r`\end{equation}`, '\\tag puts your own label in place of the number.'],
+      [r`\begin{gather*}` + '\n' + r`v = \frac{1}{1+i} \\` + '\n' + r`d = iv` + '\n' + r`\end{gather*}`, 'gather centres each line without lining them up.'],
+      [r`\begin{equation}` + '\n' + r`\begin{split}` + '\n' + r`a &= b + c \\` + '\n' + r`  &= d` + '\n' + r`\end{split}` + '\n' + r`\end{equation}`, 'split: one equation over lines, with one number.']],
+  9: [[r`\[ X \overset{d}{=} Y \quad X_n \underset{n \to \infty}{\longrightarrow} X \]`, 'A small symbol over or under another.']],
+  10: [[r`\[ \hat{q}_{x} \quad \tilde{q}_{x} \quad \dot{q}_{x} \quad \vec{v} \]`, 'Hats for estimates, tildes for graduated rates, dots and arrows.']],
+  11: [[r`\newcommand{\ann}[1][n]{a_{\overline{#1}|}}`, '[1][n]: one input that defaults to n. \\ann gives n, \\ann[10] gives 10.'],
+       [r`\newenvironment{note}{\textbf{Note:} }{}`, 'Your own environment: what goes at \\begin, then what goes at \\end.'],
+       [r`\newtheorem{thm}{Theorem}[section]` + '\n' + r`\newtheorem{lem}[thm]{Lemma}`, 'Numbered theorems: [section] numbers within sections, [thm] shares a counter.'],
+       [r`\theoremstyle{definition}` + '\n' + r`\newtheorem{defn}{Definition}` + '\n' + r`\begin{defn}A lapse stops early.\end{defn}` + '\n' + r`\begin{proof}By definition.\end{proof}`, 'definition style keeps the body upright. proof ends with a small square.']],
+  12: [[r`\begin{tabularx}{\textwidth}{lX}` + '\n' + r`Risk & A long comment that wraps \\` + '\n' + r`\end{tabularx}`, 'tabularx: the X column takes the space left and wraps.'],
+       [r`\begin{tabular}{lr}` + '\n' + r`\multirow{2}{*}{Male} & 1 \\` + '\n' + r` & 2 \\` + '\n' + r`\end{tabular}`, 'A cell spanning two rows. Leave the cell below empty.'],
+       [r`\begin{tabular}{>{\bfseries}l r}` + '\n' + r`\rowcolor{gray!20}` + '\n' + r`Age & \cellcolor{red!20}40 \\` + '\n' + r`\end{tabular}`, '>{\\bfseries} makes a column bold. \\rowcolor shades a row, \\cellcolor one cell.']],
+  13: [[r`\begin{figure}[h]` + '\n' + r`\begin{subfigure}{0.45\textwidth}` + '\n' + r`\includegraphics[width=\textwidth]{a.png}` + '\n' + r`\caption{Males}` + '\n' + r`\end{subfigure}` + '\n' + r`\end{figure}`, 'Pictures side by side in one figure, labelled (a), (b). A minipage does the same for separate figures.'],
+       [r`\autoref{fig:ae}`, 'With hyperref, writes "Figure 1" for you.'],
+       [r`\tableofcontents` + '\n' + r`\listoffigures`, 'Contents and figure lists, built from your headings and captions. \\listoftables too.'],
+       [r`\href{https://www.actuaries.org.uk}{CMI website} and \url{www.actuaries.org.uk}`, 'A link on words, and an address printed as is.']],
+  14: [[r`\begin{thebibliography}{9}` + '\n' + r`\bibitem{gerber} H. Gerber, \emph{Life Insurance Mathematics}, 1997.` + '\n' + r`\end{thebibliography}`, 'A reference list by hand, no .bib file. \\bibitem[Ger97]{gerber} gives your own label.'],
+       [r`\citet{key}, \citep[p.~4]{key}, \citeauthor{key}, \citeyear{key}`, 'natbib: Name (Year), (Name, Year, p. 4), just the name, just the year.']],
+  15: [[r`\appendix` + '\n' + r`\section{Data dictionary}`, 'After \\appendix, sections are lettered A, B.']]
+};
+for (const k in BOOKOV) OV[k].items.push(...BOOKOV[k]);
 const API = { OV };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TexOverview = API;
 })(typeof window !== 'undefined' ? window : globalThis);
